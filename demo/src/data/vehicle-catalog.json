@@ -1,0 +1,784 @@
+[
+  {
+    "id": "nissan-sentra",
+    "brand": "Nissan",
+    "model": "Sentra",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "nissan-sentra.glb",
+    "bytes": 963232,
+    "paint": {
+      "materials": [
+        "wire_143224087_2"
+      ],
+      "textured": false,
+      "confidence": "média"
+    },
+    "credit": {
+      "author": "Davidson",
+      "authorUrl": "https://sketchfab.com/a0930582398",
+      "license": "CC Attribution",
+      "sourceName": "Nissan Sentra B17",
+      "sourceUrl": "https://sketchfab.com/3d-models/4e261bd2d93a438ebdabf8cc6b41cf58"
+    }
+  },
+  {
+    "id": "nissan-tiida",
+    "brand": "Nissan",
+    "model": "Tiida",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "nissan-tiida.glb",
+    "bytes": 1902816,
+    "paint": {
+      "materials": [
+        "carpaint"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Jean Wally's™",
+      "authorUrl": "https://sketchfab.com/JeanWallace10",
+      "license": "CC Attribution",
+      "sourceName": "2011 Nissan Tiida Hatchback",
+      "sourceUrl": "https://sketchfab.com/3d-models/c5967683515b415583e871b290c6f5b8"
+    }
+  },
+  {
+    "id": "nissan-march",
+    "brand": "Nissan",
+    "model": "March",
+    "years": [
+      2010,
+      2018
+    ],
+    "category": "hatchback",
+    "file": "nissan-march.glb",
+    "bytes": 554204,
+    "paint": {
+      "materials": [
+        "am5eunew1"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Merc_TV",
+      "authorUrl": "https://sketchfab.com/szymonpasterczyk",
+      "license": "CC Attribution",
+      "sourceName": "Nissan Micra K13 2010-2018",
+      "sourceUrl": "https://sketchfab.com/3d-models/d59c474d37894f75bd74a7487215cce7"
+    }
+  },
+  {
+    "id": "mercedes-benz-c180",
+    "brand": "Mercedes-Benz",
+    "model": "C180",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "mercedes-benz-c180.glb",
+    "bytes": 498560,
+    "paint": {
+      "materials": [
+        "Scene_-_Root"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "VovkaProdigy",
+      "authorUrl": "https://sketchfab.com/VovkaProdigy",
+      "license": "CC Attribution",
+      "sourceName": "Mercedes-Benz C180 W202",
+      "sourceUrl": "https://sketchfab.com/3d-models/eceb09909d2a499eb8ed8f4b33208df2"
+    }
+  },
+  {
+    "id": "mercedes-benz-190",
+    "brand": "Mercedes-Benz",
+    "model": "190",
+    "years": [
+      0,
+      0
+    ],
+    "category": "coupe",
+    "file": "mercedes-benz-190.glb",
+    "bytes": 398424,
+    "paint": null,
+    "credit": {
+      "author": "wallon",
+      "authorUrl": "https://sketchfab.com/realwallon",
+      "license": "CC Attribution",
+      "sourceName": "Mercedes Benz 190",
+      "sourceUrl": "https://sketchfab.com/3d-models/none-f379fc4d8efb4754abbab933b4c94e3d"
+    }
+  },
+  {
+    "id": "mercedes-benz-mersedes-e-class",
+    "brand": "Mercedes-Benz",
+    "model": "Mersedes- E-class",
+    "years": [
+      0,
+      0
+    ],
+    "category": "coupe",
+    "file": "mercedes-benz-mersedes-e-class.glb",
+    "bytes": 3199880,
+    "paint": null,
+    "credit": {
+      "author": "Black Snow",
+      "authorUrl": "https://sketchfab.com/BlackSnow02",
+      "license": "CC Attribution",
+      "sourceName": "Mersedes-Benz E-class w212",
+      "sourceUrl": "https://sketchfab.com/3d-models/none-820387a848a8449eb6565ff35e74388a"
+    }
+  },
+  {
+    "id": "bmw-320i",
+    "brand": "BMW",
+    "model": "320i",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "bmw-320i.glb",
+    "bytes": 1300148,
+    "paint": {
+      "materials": [
+        "material_0"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "rifdanzz",
+      "authorUrl": "https://sketchfab.com/rifdanzz",
+      "license": "CC Attribution",
+      "sourceName": "BMW 320i E90 Low Polly",
+      "sourceUrl": "https://sketchfab.com/3d-models/28f0bc2f0083417a8e521150529034d6"
+    }
+  },
+  {
+    "id": "bmw-e39",
+    "brand": "BMW",
+    "model": "E39",
+    "years": [
+      0,
+      0
+    ],
+    "category": "coupe",
+    "file": "bmw-e39.glb",
+    "bytes": 1521176,
+    "paint": {
+      "materials": [
+        "body"
+      ],
+      "textured": false,
+      "confidence": "média"
+    },
+    "credit": {
+      "author": "Black Snow",
+      "authorUrl": "https://sketchfab.com/BlackSnow02",
+      "license": "CC Attribution",
+      "sourceName": "BMW E39 Free",
+      "sourceUrl": "https://sketchfab.com/3d-models/none-531a5a93da5d493d9918eb36f011c20d"
+    }
+  },
+  {
+    "id": "peugeot-405",
+    "brand": "Peugeot",
+    "model": "405",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "peugeot-405.glb",
+    "bytes": 1266536,
+    "paint": {
+      "materials": [
+        "1994_405_Body"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Mehrdad995",
+      "authorUrl": "https://sketchfab.com/Mehrdad995GTa",
+      "license": "CC Attribution",
+      "sourceName": "1994 Peugeot 405 GLX (facelift version)",
+      "sourceUrl": "https://sketchfab.com/3d-models/b9b69099434c45bdb3265417dd720752"
+    }
+  },
+  {
+    "id": "peugeot-406",
+    "brand": "Peugeot",
+    "model": "406",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "peugeot-406.glb",
+    "bytes": 5969892,
+    "paint": {
+      "materials": [
+        "Body1Mtl"
+      ],
+      "textured": true,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "DisneyCars",
+      "authorUrl": "https://sketchfab.com/supercarmodels",
+      "license": "CC Attribution",
+      "sourceName": "1998 Peugeot 406",
+      "sourceUrl": "https://sketchfab.com/3d-models/4b55488b331041c299955a937334113b"
+    }
+  },
+  {
+    "id": "peugeot-206",
+    "brand": "Peugeot",
+    "model": "206",
+    "years": [
+      1998,
+      2010
+    ],
+    "category": "hatchback",
+    "file": "peugeot-206.glb",
+    "bytes": 714772,
+    "paint": {
+      "materials": [
+        "Matte__FF828282__env_15_spec"
+      ],
+      "textured": false,
+      "confidence": "média"
+    },
+    "credit": {
+      "author": "Mona x Supercars",
+      "authorUrl": "https://sketchfab.com/Car2022",
+      "license": "CC Attribution",
+      "sourceName": "Peugeot 206",
+      "sourceUrl": "https://sketchfab.com/3d-models/44ac8a85939f4e3089649d4712275886"
+    }
+  },
+  {
+    "id": "renault-logan",
+    "brand": "Renault",
+    "model": "Logan",
+    "years": [
+      2007,
+      2024
+    ],
+    "category": "sedan",
+    "file": "renault-logan.glb",
+    "bytes": 512984,
+    "paint": {
+      "materials": [
+        "kuzov"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "tiunov.se",
+      "authorUrl": "https://sketchfab.com/tiunov.se",
+      "license": "CC Attribution",
+      "sourceName": "Renault Logan",
+      "sourceUrl": "https://sketchfab.com/3d-models/f5ae16799df040d88ad155fb3fc7aacb"
+    }
+  },
+  {
+    "id": "renault-megane",
+    "brand": "Renault",
+    "model": "Megane",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "renault-megane.glb",
+    "bytes": 1040856,
+    "paint": {
+      "materials": [
+        "Body"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Mona x Supercars",
+      "authorUrl": "https://sketchfab.com/Car2022",
+      "license": "CC Attribution",
+      "sourceName": "Renault Megane Sedan",
+      "sourceUrl": "https://sketchfab.com/3d-models/0c0d6c54a2424feb95447400a5c5e50e"
+    }
+  },
+  {
+    "id": "renault-fluence",
+    "brand": "Renault",
+    "model": "Fluence",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "renault-fluence.glb",
+    "bytes": 1589996,
+    "paint": {
+      "materials": [
+        "sunburst"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Merc_TV",
+      "authorUrl": "https://sketchfab.com/szymonpasterczyk",
+      "license": "CC Attribution",
+      "sourceName": "Renault Fluence 2009-2016",
+      "sourceUrl": "https://sketchfab.com/3d-models/2dc7b05745c743c3aaca6131819bdc4a"
+    }
+  },
+  {
+    "id": "renault-duster",
+    "brand": "Renault",
+    "model": "Duster",
+    "years": [
+      2011,
+      2024
+    ],
+    "category": "suv",
+    "file": "renault-duster.glb",
+    "bytes": 1330200,
+    "paint": {
+      "materials": [
+        "metal"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "razor24",
+      "authorUrl": "https://sketchfab.com/razor24",
+      "license": "CC Attribution",
+      "sourceName": "2011 Dacia (Renault) Duster",
+      "sourceUrl": "https://sketchfab.com/3d-models/30bc2e09de66426bb67be72c95fa2476"
+    }
+  },
+  {
+    "id": "hyundai-elantra",
+    "brand": "Hyundai",
+    "model": "Elantra",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "hyundai-elantra.glb",
+    "bytes": 5747180,
+    "paint": {
+      "materials": [
+        "hHyundai_ElantraNRewardRecycled_2022Coloured_Material1"
+      ],
+      "textured": true,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Maroi Mister Let Me Think Official 3D Studio",
+      "authorUrl": "https://sketchfab.com/homicivan53",
+      "license": "CC Attribution",
+      "sourceName": "2021-2023 Hyundai Elantra N",
+      "sourceUrl": "https://sketchfab.com/3d-models/673a4a83715d411ba713c0c270cdf93f"
+    }
+  },
+  {
+    "id": "hyundai-tucson",
+    "brand": "Hyundai",
+    "model": "Tucson",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "suv",
+    "file": "hyundai-tucson.glb",
+    "bytes": 1152688,
+    "paint": {
+      "materials": [
+        "varnish"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "razor24",
+      "authorUrl": "https://sketchfab.com/razor24",
+      "license": "CC Attribution",
+      "sourceName": "2015 Hyundai Tucson",
+      "sourceUrl": "https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589"
+    }
+  },
+  {
+    "id": "hyundai-i30",
+    "brand": "Hyundai",
+    "model": "i30",
+    "years": [
+      2009,
+      2016
+    ],
+    "category": "hatchback",
+    "file": "hyundai-i30.glb",
+    "bytes": 1380712,
+    "paint": {
+      "materials": [
+        "black_1"
+      ],
+      "textured": false,
+      "confidence": "média"
+    },
+    "credit": {
+      "author": "D3NK",
+      "authorUrl": "https://sketchfab.com/leeyunhe902",
+      "license": "CC Attribution",
+      "sourceName": "2011 Hyundai i30 FD",
+      "sourceUrl": "https://sketchfab.com/3d-models/036a13aefc3f48c5ba996aa2361b429e"
+    }
+  },
+  {
+    "id": "kia-picanto",
+    "brand": "Kia",
+    "model": "Picanto",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "hatchback",
+    "file": "kia-picanto.glb",
+    "bytes": 1346180,
+    "paint": {
+      "materials": [
+        "2021_Kia_Picanto_GT-Line_Titanium_Grey"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Nieve5677",
+      "authorUrl": "https://sketchfab.com/niev",
+      "license": "CC Attribution",
+      "sourceName": "Kia Picanto Morning GT-Line",
+      "sourceUrl": "https://sketchfab.com/3d-models/b4fd928f3e814ef29900c706bccc344d"
+    }
+  },
+  {
+    "id": "kia-sportage",
+    "brand": "Kia",
+    "model": "Sportage",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "suv",
+    "file": "kia-sportage.glb",
+    "bytes": 1151244,
+    "paint": {
+      "materials": [
+        "Bestune_B70_mat_74"
+      ],
+      "textured": false,
+      "confidence": "média"
+    },
+    "credit": {
+      "author": "xnova360",
+      "authorUrl": "https://sketchfab.com/xnova360",
+      "license": "CC Attribution",
+      "sourceName": "Carro KIA Sportage Xnova360",
+      "sourceUrl": "https://sketchfab.com/3d-models/212016fe1b8b47fda3d0c30e1a22af2f"
+    }
+  },
+  {
+    "id": "toyota-corolla",
+    "brand": "Toyota",
+    "model": "Corolla",
+    "years": [
+      1990,
+      2024
+    ],
+    "category": "sedan",
+    "file": "toyota-corolla.glb",
+    "bytes": 375872,
+    "paint": {
+      "materials": [
+        "body"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "PHAC",
+      "authorUrl": "https://sketchfab.com/phac",
+      "license": "CC Attribution",
+      "sourceName": "Toyota Corolla (KE80)",
+      "sourceUrl": "https://sketchfab.com/3d-models/2b30faa611e64177a94a69098d27d1fb"
+    }
+  },
+  {
+    "id": "toyota-camry",
+    "brand": "Toyota",
+    "model": "Camry",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "sedan",
+    "file": "toyota-camry.glb",
+    "bytes": 399908,
+    "paint": {
+      "materials": [
+        "CAMRY"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Ford mondeo",
+      "authorUrl": "https://sketchfab.com/tnikita",
+      "license": "CC Attribution",
+      "sourceName": "Toyota Camry 40",
+      "sourceUrl": "https://sketchfab.com/3d-models/560c174d073f4a10bb153ded41ada8c9"
+    }
+  },
+  {
+    "id": "toyota-hilux",
+    "brand": "Toyota",
+    "model": "Hilux",
+    "years": [
+      2005,
+      2024
+    ],
+    "category": "pickup",
+    "file": "toyota-hilux.glb",
+    "bytes": 2054816,
+    "paint": {
+      "materials": [
+        "vpc_v1_006_carpaint_1"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "David_Holiday",
+      "authorUrl": "https://sketchfab.com/David_Holiday",
+      "license": "CC Attribution",
+      "sourceName": "Toyota Hilux 2007",
+      "sourceUrl": "https://sketchfab.com/3d-models/0234ebed01ee4b87affed0e58673247e"
+    }
+  },
+  {
+    "id": "suzuki-carry",
+    "brand": "Suzuki",
+    "model": "Carry",
+    "years": [
+      1999,
+      2020
+    ],
+    "category": "minivan",
+    "file": "suzuki-carry.glb",
+    "bytes": 1351140,
+    "paint": {
+      "materials": [
+        "S_Boya"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "ProPolyModels",
+      "authorUrl": "https://sketchfab.com/ProPolyModels",
+      "license": "CC Attribution",
+      "sourceName": "Suzuki Carry Minivan",
+      "sourceUrl": "https://sketchfab.com/3d-models/5c0007c0c6ed4d298b8c80646efa09d2"
+    }
+  },
+  {
+    "id": "suzuki-swift",
+    "brand": "Suzuki",
+    "model": "Swift",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "hatchback",
+    "file": "suzuki-swift.glb",
+    "bytes": 2064108,
+    "paint": {
+      "materials": [
+        "M_2022_Suzuki_Swift_Pearl_Ablaze_Red"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Casacade Models",
+      "authorUrl": "https://sketchfab.com/CasacadeOperations",
+      "license": "CC Attribution",
+      "sourceName": "Suzuki Swift",
+      "sourceUrl": "https://sketchfab.com/3d-models/218c3c0c6afd4d0eb343bd50d8868fd0"
+    }
+  },
+  {
+    "id": "lada-2107",
+    "brand": "Lada",
+    "model": "2107",
+    "years": [
+      0,
+      0
+    ],
+    "category": "coupe",
+    "file": "lada-2107.glb",
+    "bytes": 1256064,
+    "paint": null,
+    "credit": {
+      "author": "tiunov.se",
+      "authorUrl": "https://sketchfab.com/tiunov.se",
+      "license": "CC Attribution",
+      "sourceName": "LADA 2107",
+      "sourceUrl": "https://sketchfab.com/3d-models/none-31201f80892b404a8e49c272490a664c"
+    }
+  },
+  {
+    "id": "fiat-uno",
+    "brand": "Fiat",
+    "model": "Uno",
+    "years": [
+      1984,
+      2013
+    ],
+    "category": "hatchback",
+    "file": "fiat-uno.glb",
+    "bytes": 290120,
+    "paint": {
+      "materials": [
+        "Scene_-_Root"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "subishi",
+      "authorUrl": "https://sketchfab.com/subishi",
+      "license": "CC Attribution",
+      "sourceName": "fiat uno - Turbo ie 1995",
+      "sourceUrl": "https://sketchfab.com/3d-models/f5e38b26c0af4ef2ab2f4c4b2e5aad5c"
+    }
+  },
+  {
+    "id": "fiat-tipo",
+    "brand": "Fiat",
+    "model": "Tipo",
+    "years": [
+      2000,
+      2024
+    ],
+    "category": "hatchback",
+    "file": "fiat-tipo.glb",
+    "bytes": 684520,
+    "paint": {
+      "materials": [
+        "body"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "Nieve5677",
+      "authorUrl": "https://sketchfab.com/niev",
+      "license": "CC Attribution",
+      "sourceName": "Fiat Tipo",
+      "sourceUrl": "https://sketchfab.com/3d-models/7de9eb68ea394345931041ffd6b656a5"
+    }
+  },
+  {
+    "id": "daewoo-nexia-cielo",
+    "brand": "Daewoo",
+    "model": "Nexia Cielo",
+    "years": [
+      0,
+      0
+    ],
+    "category": "coupe",
+    "file": "daewoo-nexia-cielo.glb",
+    "bytes": 9706828,
+    "paint": {
+      "materials": [
+        "Body"
+      ],
+      "textured": false,
+      "confidence": "média"
+    },
+    "credit": {
+      "author": "sMoKi",
+      "authorUrl": "https://sketchfab.com/vsevolod_smoki",
+      "license": "CC Attribution",
+      "sourceName": "Daewoo - Nexia\\Cielo",
+      "sourceUrl": "https://sketchfab.com/3d-models/none-90006f59fd594d2b95f1469f651491f1"
+    }
+  },
+  {
+    "id": "skoda-superb",
+    "brand": "Skoda",
+    "model": "Superb",
+    "years": [
+      2008,
+      2024
+    ],
+    "category": "sedan",
+    "file": "skoda-superb.glb",
+    "bytes": 1670852,
+    "paint": {
+      "materials": [
+        "primary"
+      ],
+      "textured": false,
+      "confidence": "alta"
+    },
+    "credit": {
+      "author": "BHP3D",
+      "authorUrl": "https://sketchfab.com/BHP3D",
+      "license": "CC Attribution",
+      "sourceName": "2017 Skoda Superb",
+      "sourceUrl": "https://sketchfab.com/3d-models/2da5059c3068448b9541eafb930a45a0"
+    }
+  },
+  {
+    "id": "cta-mcv-c120",
+    "brand": "MCV",
+    "model": "C120 · Cairo CTA",
+    "category": "bus",
+    "file": "cta-mcv-c120.glb",
+    "bytes": 2262900,
+    "paint": {
+      "materials": [],
+      "textured": true,
+      "confidence": "high"
+    },
+    "credit": {
+      "author": "Galaa Digital Twin",
+      "authorUrl": "https://gate.ahram.org.eg/News/2108785.aspx",
+      "license": "Project reconstruction",
+      "sourceName": "Cairo CTA MCV C120 — reference reconstruction",
+      "sourceUrl": "https://gate.ahram.org.eg/News/2108785.aspx"
+    }
+  }
+]

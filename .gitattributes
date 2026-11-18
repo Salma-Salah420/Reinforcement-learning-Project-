@@ -1,0 +1,7 @@
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.glb binary
+*.jpg binary
+*.png binary
+*.woff binary
+*.woff2 binary

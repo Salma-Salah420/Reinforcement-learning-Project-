@@ -1,0 +1,188 @@
+[
+  {
+    "id": "nissan-sentra",
+    "originalTriangles": 132770,
+    "trafficTriangles": 18319,
+    "primitives": 8
+  },
+  {
+    "id": "nissan-tiida",
+    "originalTriangles": 15570,
+    "trafficTriangles": 15570,
+    "primitives": 16
+  },
+  {
+    "id": "nissan-march",
+    "originalTriangles": 53619,
+    "trafficTriangles": 26382,
+    "primitives": 14
+  },
+  {
+    "id": "mercedes-benz-c180",
+    "originalTriangles": 88766,
+    "trafficTriangles": 23227,
+    "primitives": 4
+  },
+  {
+    "id": "mercedes-benz-190",
+    "originalTriangles": 3955,
+    "trafficTriangles": 3955,
+    "primitives": 1
+  },
+  {
+    "id": "mercedes-benz-mersedes-e-class",
+    "originalTriangles": 121047,
+    "trafficTriangles": 33297,
+    "primitives": 38
+  },
+  {
+    "id": "bmw-320i",
+    "originalTriangles": 13441,
+    "trafficTriangles": 13441,
+    "primitives": 10
+  },
+  {
+    "id": "bmw-e39",
+    "originalTriangles": 81966,
+    "trafficTriangles": 28866,
+    "primitives": 50
+  },
+  {
+    "id": "peugeot-405",
+    "originalTriangles": 10495,
+    "trafficTriangles": 10495,
+    "primitives": 9
+  },
+  {
+    "id": "peugeot-406",
+    "originalTriangles": 27261,
+    "trafficTriangles": 19164,
+    "primitives": 7
+  },
+  {
+    "id": "peugeot-206",
+    "originalTriangles": 74883,
+    "trafficTriangles": 26613,
+    "primitives": 28
+  },
+  {
+    "id": "renault-logan",
+    "originalTriangles": 87607,
+    "trafficTriangles": 29621,
+    "primitives": 17
+  },
+  {
+    "id": "renault-megane",
+    "originalTriangles": 229733,
+    "trafficTriangles": 31875,
+    "primitives": 30
+  },
+  {
+    "id": "renault-fluence",
+    "originalTriangles": 58278,
+    "trafficTriangles": 28070,
+    "primitives": 13
+  },
+  {
+    "id": "renault-duster",
+    "originalTriangles": 38082,
+    "trafficTriangles": 18389,
+    "primitives": 17
+  },
+  {
+    "id": "hyundai-elantra",
+    "originalTriangles": 114488,
+    "trafficTriangles": 31648,
+    "primitives": 26
+  },
+  {
+    "id": "hyundai-tucson",
+    "originalTriangles": 33152,
+    "trafficTriangles": 18304,
+    "primitives": 18
+  },
+  {
+    "id": "hyundai-i30",
+    "originalTriangles": 98040,
+    "trafficTriangles": 34003,
+    "primitives": 55
+  },
+  {
+    "id": "kia-picanto",
+    "originalTriangles": 179695,
+    "trafficTriangles": 25641,
+    "primitives": 20
+  },
+  {
+    "id": "kia-sportage",
+    "originalTriangles": 132329,
+    "trafficTriangles": 31622,
+    "primitives": 17
+  },
+  {
+    "id": "toyota-corolla",
+    "originalTriangles": 55564,
+    "trafficTriangles": 22378,
+    "primitives": 13
+  },
+  {
+    "id": "toyota-camry",
+    "originalTriangles": 18165,
+    "trafficTriangles": 17981,
+    "primitives": 11
+  },
+  {
+    "id": "toyota-hilux",
+    "originalTriangles": 259220,
+    "trafficTriangles": 54884,
+    "primitives": 24
+  },
+  {
+    "id": "suzuki-carry",
+    "originalTriangles": 72494,
+    "trafficTriangles": 31669,
+    "primitives": 15
+  },
+  {
+    "id": "suzuki-swift",
+    "originalTriangles": 182252,
+    "trafficTriangles": 34314,
+    "primitives": 36
+  },
+  {
+    "id": "lada-2107",
+    "originalTriangles": 62361,
+    "trafficTriangles": 31913,
+    "primitives": 16
+  },
+  {
+    "id": "fiat-uno",
+    "originalTriangles": 28254,
+    "trafficTriangles": 18037,
+    "primitives": 5
+  },
+  {
+    "id": "fiat-tipo",
+    "originalTriangles": 122937,
+    "trafficTriangles": 20497,
+    "primitives": 14
+  },
+  {
+    "id": "daewoo-nexia-cielo",
+    "originalTriangles": 18322,
+    "trafficTriangles": 24796,
+    "primitives": 3
+  },
+  {
+    "id": "skoda-superb",
+    "originalTriangles": 66562,
+    "trafficTriangles": 20825,
+    "primitives": 34
+  },
+  {
+    "id": "cta-mcv-c120",
+    "originalTriangles": 22826,
+    "trafficTriangles": 17934,
+    "primitives": 12
+  }
+]

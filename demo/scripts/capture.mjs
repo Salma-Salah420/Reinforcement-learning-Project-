@@ -1,0 +1,13 @@
+import { chromium } from '@playwright/test';
+import fs from 'node:fs/promises';
+await fs.mkdir('qa',{recursive:true});
+const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
+const page=await browser.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+await page.goto('http://127.0.0.1:5173/',{waitUntil:'networkidle'});
+await page.locator('canvas[data-ready="true"]').waitFor();
+await page.getByRole('button',{name:'Pause simulation',exact:true}).click();
+await page.getByRole('button',{name:'Reset simulation',exact:true}).click();
+await page.screenshot({path:'qa/first-desktop.png',fullPage:true});
+console.log(JSON.stringify({errors,overflow:await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,height:document.documentElement.scrollHeight})),canvas:await page.locator('canvas[data-ready="true"]').count()}));
+await browser.close();

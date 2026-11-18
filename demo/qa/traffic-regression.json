@@ -1,0 +1,78 @@
+{
+  "durationSeconds": 3600,
+  "demand": 1.3,
+  "steps": 72000,
+  "pairChecks": 64866238,
+  "overlaps": 0,
+  "redCrossings": 0,
+  "teleports": 0,
+  "interiorSpawns": 0,
+  "interiorDespawns": 0,
+  "completedRoutes": [
+    "bridge-bridge",
+    "bridge-kornish",
+    "bridge-south",
+    "bridge-tahrir",
+    "charles-bridge",
+    "charles-kornish",
+    "charles-south",
+    "charles-tahrir",
+    "kornish-bridge",
+    "kornish-kornish",
+    "kornish-south",
+    "kornish-tahrir",
+    "nil-bridge",
+    "nil-kornish",
+    "nil-south",
+    "nil-tahrir",
+    "tahrir-bridge",
+    "tahrir-kornish",
+    "tahrir-south",
+    "tahrir-tahrir"
+  ],
+  "completedTrips": 477,
+  "pairedQueueResult": [
+    {
+      "route": "tahrir-bridge",
+      "passed": 9,
+      "merged": 5
+    },
+    {
+      "route": "kornish-tahrir",
+      "passed": 9,
+      "merged": 7
+    }
+  ],
+  "windows": [
+    {
+      "seconds": 600,
+      "trips": 69,
+      "active": 42
+    },
+    {
+      "seconds": 1200,
+      "trips": 82,
+      "active": 41
+    },
+    {
+      "seconds": 1800,
+      "trips": 82,
+      "active": 40
+    },
+    {
+      "seconds": 2400,
+      "trips": 82,
+      "active": 45
+    },
+    {
+      "seconds": 3000,
+      "trips": 81,
+      "active": 43
+    },
+    {
+      "seconds": 3600,
+      "trips": 81,
+      "active": 42
+    }
+  ]
+}

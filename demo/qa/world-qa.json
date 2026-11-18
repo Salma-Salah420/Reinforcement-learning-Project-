@@ -1,0 +1,11 @@
+{
+  "errors": [],
+  "waterAnimationChecked": true,
+  "contextMap": "flat",
+  "water": "animated",
+  "render": {
+    "calls": 1682,
+    "triangles": 1882748,
+    "textures": 132
+  }
+}

@@ -1,0 +1,499 @@
+{
+  "date": "2026-11-17",
+  "browser": "157.0.8103.79",
+  "checks": [
+    {
+      "name": "31 vehicle models load; Nissan and CTA previews work",
+      "status": "passed"
+    },
+    {
+      "name": "3D rendering, pause and reset",
+      "status": "passed"
+    },
+    {
+      "name": "Paired green indications and 50-second cycle appear in the dashboard",
+      "status": "passed"
+    },
+    {
+      "name": "4× speed advances phases and paused clock remains fixed",
+      "status": "passed"
+    },
+    {
+      "name": "Approach selection synchronizes control, map and policy explanation",
+      "status": "passed"
+    },
+    {
+      "name": "All five scene layers toggle",
+      "status": "passed"
+    },
+    {
+      "name": "Camera controls change rendered view",
+      "status": "passed"
+    },
+    {
+      "name": "Fullscreen scene and return",
+      "status": "passed"
+    },
+    {
+      "name": "Licensed Sheraton photo opens from the map",
+      "status": "passed"
+    },
+    {
+      "name": "Five inbound controls and identical vehicle identities/positions across 2D/3D",
+      "status": "passed"
+    },
+    {
+      "name": "Navigation and demand selection preserve existing paused vehicles and measured KPIs",
+      "status": "passed"
+    },
+    {
+      "name": "Decision tree node inspection",
+      "status": "passed"
+    },
+    {
+      "name": "All eight expandable panels and Escape dismissal",
+      "status": "passed"
+    },
+    {
+      "name": "Four analytics filters",
+      "status": "passed"
+    },
+    {
+      "name": "Event severity filtering",
+      "status": "passed"
+    },
+    {
+      "name": "Notifications and operator profile",
+      "status": "passed"
+    },
+    {
+      "name": "Geometry provenance dialog",
+      "status": "passed"
+    },
+    {
+      "name": "Snapshot export with consistent simulated metrics",
+      "status": "passed"
+    },
+    {
+      "name": "Six responsive viewports without horizontal overflow",
+      "status": "passed"
+    },
+    {
+      "name": "Recorded steady-state browser frame timings",
+      "status": "passed"
+    },
+    {
+      "name": "Repeated 3D mount/unmount without runtime errors",
+      "status": "passed"
+    },
+    {
+      "name": "Reduced-motion preference starts paused",
+      "status": "passed"
+    },
+    {
+      "name": "No console errors, page errors, or failed network requests",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "failedRequests": [],
+  "viewports": [
+    {
+      "width": 1920,
+      "viewportHeight": 1080,
+      "documentHeight": 1178,
+      "scrollWidth": 1920
+    },
+    {
+      "width": 1600,
+      "viewportHeight": 900,
+      "documentHeight": 1163,
+      "scrollWidth": 1600
+    },
+    {
+      "width": 1440,
+      "viewportHeight": 900,
+      "documentHeight": 1158,
+      "scrollWidth": 1440
+    },
+    {
+      "width": 1366,
+      "viewportHeight": 768,
+      "documentHeight": 1158,
+      "scrollWidth": 1366
+    },
+    {
+      "width": 768,
+      "viewportHeight": 1024,
+      "documentHeight": 2264,
+      "scrollWidth": 768
+    },
+    {
+      "width": 390,
+      "viewportHeight": 844,
+      "documentHeight": 3598,
+      "scrollWidth": 390
+    }
+  ],
+  "profile": {
+    "medianMs": 55.80000000000291,
+    "p95Ms": 69.20000000001164,
+    "samples": 160,
+    "render": {
+      "calls": 1806,
+      "triangles": 1871692,
+      "geometries": 916,
+      "textures": 131,
+      "pixelRatio": 1,
+      "traffic": {
+        "time": 10.25000000000001,
+        "queues": [
+          6,
+          4,
+          5,
+          8
+        ],
+        "queue": 23,
+        "active": 33,
+        "completed": 1,
+        "delay": 46.45795454545354,
+        "occupancy": 21,
+        "volume": 300,
+        "freeTurnsCompleted": 0
+      },
+      "vehicles": [
+        {
+          "id": 2,
+          "route": "kornish-kornish",
+          "s": 410.084267305179,
+          "x": 15.507961468491004,
+          "z": -128.69525059841317,
+          "speed": 7.2,
+          "passedGate": true,
+          "opacity": 1
+        },
+        {
+          "id": 3,
+          "route": "charles-south",
+          "s": 167.3209721431536,
+          "x": 13.333002179300047,
+          "z": 30.16687422858952,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 7,
+          "route": "kornish-bridge",
+          "s": 395.3206850439896,
+          "x": 139.97237834169962,
+          "z": -32.69233087996221,
+          "speed": 7.2,
+          "passedGate": true,
+          "opacity": 1
+        },
+        {
+          "id": 8,
+          "route": "charles-kornish",
+          "s": 161.08720436776434,
+          "x": 11.033259335534273,
+          "z": 35.96095219580817,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 10,
+          "route": "tahrir-kornish",
+          "s": 127.53198595517196,
+          "x": -60.40877272475978,
+          "z": 18.2116006163091,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 13,
+          "route": "charles-bridge",
+          "s": 154.90247044272053,
+          "x": 8.837492052912907,
+          "z": 41.74065876472335,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 15,
+          "route": "tahrir-bridge",
+          "s": 121.32176811567238,
+          "x": -66.47743058586524,
+          "z": 19.530051806687567,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 17,
+          "route": "kornish-south",
+          "s": 181.55106681326257,
+          "x": -19.066748004974507,
+          "z": -16.61007469094496,
+          "speed": 5.1,
+          "passedGate": true,
+          "opacity": 1
+        },
+        {
+          "id": 18,
+          "route": "tahrir-tahrir",
+          "s": 115.08972534541934,
+          "x": -72.56741336366963,
+          "z": 20.853135959155832,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 19,
+          "route": "bridge-bridge",
+          "s": 149.4177396386283,
+          "x": 76.56495656522846,
+          "z": -21.974484044462507,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 20,
+          "route": "kornish-kornish",
+          "s": 135.01426730517628,
+          "x": 5.448008738533673,
+          "z": -47.61375275746783,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 21,
+          "route": "charles-tahrir",
+          "s": 147.25883077308032,
+          "x": 6.467758430754313,
+          "z": 49.00767286252235,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 23,
+          "route": "tahrir-south",
+          "s": 301.23413107632905,
+          "x": -49.134193676495414,
+          "z": 150.83264469927167,
+          "speed": 6.5,
+          "passedGate": true,
+          "opacity": 1
+        },
+        {
+          "id": 24,
+          "route": "bridge-tahrir",
+          "s": 143.21499025142361,
+          "x": 82.570684015245,
+          "z": -23.525406608206573,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 25,
+          "route": "kornish-bridge",
+          "s": 128.8064579242424,
+          "x": 5.195649165778361,
+          "z": -53.8162266722656,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 26,
+          "route": "charles-south",
+          "s": 139.6081550944785,
+          "x": 4.092540500817967,
+          "z": 56.28032531546609,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 27,
+          "route": "nil-tahrir",
+          "s": 135.0320274692172,
+          "x": 58.06142755635267,
+          "z": 57.746256568989146,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 28,
+          "route": "tahrir-kornish",
+          "s": 107.355549301014,
+          "x": -80.12526410652268,
+          "z": 22.495122958040994,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 29,
+          "route": "bridge-south",
+          "s": 136.9912419705342,
+          "x": 88.59674608669057,
+          "z": -25.081580396462886,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 30,
+          "route": "kornish-tahrir",
+          "s": 122.60942364977652,
+          "x": 4.961691766021751,
+          "z": -60.00878861802751,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 31,
+          "route": "charles-kornish",
+          "s": 133.36270436776346,
+          "x": 2.2012444180715076,
+          "z": 62.23209863118116,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 32,
+          "route": "nil-south",
+          "s": 128.81499025142338,
+          "x": 59.35100213096063,
+          "z": 63.828087414778686,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 33,
+          "route": "tahrir-bridge",
+          "s": 99.64815509447848,
+          "x": -87.65696846308366,
+          "z": 24.131429502545657,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 34,
+          "route": "bridge-kornish",
+          "s": 204.5347721468423,
+          "x": 30.06485393943708,
+          "z": -41.82538729167765,
+          "speed": 6.5,
+          "passedGate": true,
+          "opacity": 1
+        },
+        {
+          "id": 35,
+          "route": "kornish-south",
+          "s": 114.88714635393272,
+          "x": 4.692775840212554,
+          "z": -67.72678170028594,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 36,
+          "route": "tahrir-tahrir",
+          "s": 93.42296759158526,
+          "x": -93.74025224729792,
+          "z": 25.453058259722997,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 37,
+          "route": "bridge-bridge",
+          "s": 130.7986129591518,
+          "x": 94.59266649334926,
+          "z": -26.629970383603375,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 38,
+          "route": "kornish-kornish",
+          "s": 107.16636140267411,
+          "x": 4.423931546332864,
+          "z": -75.44271891792893,
+          "speed": 0,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 39,
+          "route": "charles-bridge",
+          "s": 125.91311774984295,
+          "x": 0.06690834455913885,
+          "z": 69.36939145812057,
+          "speed": 2.7022070014844584,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 40,
+          "route": "nil-kornish",
+          "s": 119.6156209942268,
+          "x": 61.25918709965084,
+          "z": 72.82737945306975,
+          "speed": 4.123105625617664,
+          "passedGate": false,
+          "opacity": 1
+        },
+        {
+          "id": 41,
+          "route": "tahrir-south",
+          "s": 17.709499999999984,
+          "x": -166.79996819361392,
+          "z": 45.21115259984767,
+          "speed": 6.5,
+          "passedGate": true,
+          "opacity": 0.8560833333333324
+        },
+        {
+          "id": 42,
+          "route": "bridge-tahrir",
+          "s": 10.677499999999997,
+          "x": 210.44945613100256,
+          "z": -58.33258882179873,
+          "speed": 6.059999999999995,
+          "passedGate": false,
+          "opacity": 0.4431944444444442
+        },
+        {
+          "id": 43,
+          "route": "kornish-bridge",
+          "s": 4.2475,
+          "x": -17.881640509018546,
+          "z": -175.8592681849908,
+          "speed": 3.8999999999999986,
+          "passedGate": false,
+          "opacity": 0.10819444444444443
+        }
+      ]
+    },
+    "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  }
+}
