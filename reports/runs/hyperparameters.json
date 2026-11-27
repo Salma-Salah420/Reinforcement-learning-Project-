@@ -1,0 +1,1 @@
+{"D":36,"H":32,"A":4,"gamma":0.97,"learningRate":0.001,"batch":24,"replay":5000,"targetUpdates":150,"trainingRng":712493,"updates":21028}
