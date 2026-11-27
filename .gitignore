@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+test-output/
+logs/*.log
+.env

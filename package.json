@@ -1,0 +1,12 @@
+{
+  "name": "hekawy-el-midan",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.cjs && python tools/build_story.py",
+    "test": "node tests/illustrated.cjs && node tests/visual.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
