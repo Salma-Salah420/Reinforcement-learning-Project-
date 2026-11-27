@@ -1,0 +1,44 @@
+{
+  "dt": 0.25,
+  "vehicles": 80,
+  "mix": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+  ],
+  "minimumGreen": 6,
+  "extension": 3,
+  "maximumGreen": 24,
+  "fixedGreen": 9,
+  "yellow": 3,
+  "allRed": 2,
+  "maxRed": 72,
+  "decisionSeconds": 3,
+  "heroRoutes": {
+    "g": [
+      "W",
+      "b"
+    ],
+    "s": [
+      "E",
+      "d"
+    ]
+  },
+  "launchInterval": [
+    0.28,
+    0.92
+  ],
+  "trainingSeeds": [
+    1,
+    100
+  ],
+  "evaluationSeeds": [
+    9001,
+    9020
+  ]
+}

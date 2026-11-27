@@ -1,0 +1,7 @@
+file,field,type,unit,description
+network/network.json,roads,object,metres,Directed links with geographic geometry
+network/network.json,lanes,object,metres,Travel lanes and turn connectors keyed by ID
+network/network.json,routes,object,,Allowed sequences by entry and exit
+network/network.json,phases,array,,Compatible approach groups
+network/plate.json,lanes,object,pixels,Illustrated centerline for each traffic lane
+network/plate.json,bypass,object,,Tunnel and U-turn route sequences
