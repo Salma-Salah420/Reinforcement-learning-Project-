@@ -37,6 +37,16 @@ python tools/compile_network.py
 python tools/plate_network.py
 ```
 
+## شبكة SUMO
+
+الشبكة `data/final/network/galaa.net.xml` اتبنت بـ SUMO 1.28.0 (netconvert 1.28.0) من ملف الـ OSM بس، على الشكل المعتمد في `docs/network_decisions.md`. فيها إشارة واحدة `galaa_entries` على المداخل الخمسة، بـ phase-ين. لإعادة بنائها والتأكد من الشروط (محتاج SUMO 1.28.0 و`SUMO_HOME`):
+
+```sh
+sh data/final/network/run_all.sh
+```
+
+نتيجة التحقق بتتكتب في `data/final/network/verify_report.md`. الافتراضات متسجلة في `reports/source_evaluation.md` و`reports/cleaning_changelog.csv`.
+
 لتشغيل اختبارات المتصفح بعد البناء:
 
 ```sh

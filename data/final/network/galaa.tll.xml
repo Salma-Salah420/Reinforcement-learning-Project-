@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- One joint signal for the 5 Galaa entries (docs/network_decisions.md).
+     linkIndex: 0-2 Charles de Gaulle inbound (C, sig_C) | 3-5 Gala Bridge inbound (E, sig_E) | 6-8 El-Mesaha (M, sig_M) | 9-11 Corniche El-Nil inbound (N, sig_N) | 12-14 Tahrir (W, sig_W)
+     P1 = Tahrir green, Mesaha red; P2 = Mesaha green, Tahrir red; bridge, Corniche, CdG green in both.
+     Green 24 s (minDur 6 / maxDur 24 for the agent); yellow 3 s and all-red 2 s only for the entry that stops. -->
+<tlLogics>
+    <tlLogic id="galaa_entries" type="static" programID="rl_2phase" offset="0">
+        <phase duration="24" minDur="6" maxDur="24" state="GGGGGGrrrGGGGGG" name="P1_tahrir"/>
+        <phase duration="3" state="GGGGGGrrrGGGyyy" name="P1_to_P2_yellow_tahrir"/>
+        <phase duration="2" state="GGGGGGrrrGGGrrr" name="P1_to_P2_allred_tahrir"/>
+        <phase duration="24" minDur="6" maxDur="24" state="GGGGGGGGGGGGrrr" name="P2_mesaha"/>
+        <phase duration="3" state="GGGGGGyyyGGGrrr" name="P2_to_P1_yellow_mesaha"/>
+        <phase duration="2" state="GGGGGGrrrGGGrrr" name="P2_to_P1_allred_mesaha"/>
+    </tlLogic>
+</tlLogics>
