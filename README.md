@@ -45,7 +45,7 @@ python tools/plate_network.py
 sh data/final/network/run_all.sh
 ```
 
-نتيجة التحقق بتتكتب في `data/final/network/verify_report.md`. أدوات الواجهة القديمة (`tools/galaa_network.py` و`tools/compile_network.py` و`tools/plate_network.py`) لسه ماشية على التصميم القديم، والمرجع دلوقتي هو `data/final/network`. الافتراضات متسجلة في `reports/source_evaluation.md` و`reports/cleaning_changelog.csv`.
+نتيجة التحقق بتتكتب في `data/final/network/verify_report.md`. أدوات الواجهة القديمة (`tools/galaa_network.py` و`tools/compile_network.py` و`tools/plate_network.py`) لسه ماشية على التصميم القديم، والمرجع دلوقتي هو `data/final/network`. الافتراضات متسجلة في `reports/source_evaluation.md` و`reports/cleaning_changelog.csv`. لو عايز تشوف الشبكة بعربيات بتتحرك في SUMO-GUI: `tools/watch/watch.bat` (الشرح في `tools/watch/watch_README.txt`، وفيه فيديو وصور في `tools/watch/media` و`tools/watch/screenshots`).
 
 لتشغيل اختبارات المتصفح بعد البناء:
 

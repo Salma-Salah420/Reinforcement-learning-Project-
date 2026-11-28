@@ -5,3 +5,4 @@ dist/
 test-output/
 logs/*.log
 .env
+tools/watch/out/
