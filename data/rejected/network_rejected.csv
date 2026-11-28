@@ -1,0 +1,35 @@
+source,record_id,name,type,reject_reason,decided_by,date
+OSM galaa-cartography.osm,way/285588474,شارع لطفي حسونة,way,Removed from the design (docs/network_decisions.md),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/24749289,شارع التحرير,way highway=primary,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/28856309,شارع بولس حنا,way highway=residential,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/28856353,شارع نبيل الوقاد,way highway=residential,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/28857112,شارع ابي امامة,way highway=residential,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/28857131,شارع ابى امامه,way highway=residential,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/46969624,شارع حامد فهمي,way highway=residential,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/50219748,شارع التحرير,way highway=primary,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/50219751,شارع النيل,way highway=primary,access=private; not part of the public road network,member 2 (OSM tag),2026-11-28
+OSM galaa-cartography.osm,way/54669205,شارع بولس حنا,way highway=residential,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/54669249,شارع اسماعيل أبو فتوح,way highway=residential,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/724075962,,way highway=service,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/878980305,,way highway=service,access=private; not part of the public road network,member 2 (OSM tag),2026-11-28
+OSM galaa-cartography.osm,way/878980306,,way highway=service,access=private; not part of the public road network,member 2 (OSM tag),2026-11-28
+OSM galaa-cartography.osm,way/903839544,,way highway=service,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/903839547,,way highway=service,access=private; not part of the public road network,member 2 (OSM tag),2026-11-28
+OSM galaa-cartography.osm,way/1302999351,,way highway=primary_link,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/1329567366,,way highway=service,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/1457556098,شارع هارون,way highway=residential,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,way/1573722829,,way highway=primary_link,Touches the approved network but is not in the approved design (docs/network_design.jpeg),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,node/14333928477,traffic_signals,node highway=traffic_signals,OSM signal tag not used; signals are the 3 approved controllers A/B/C (netconvert --tls.unset),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,node/6788354466,traffic_signals,node highway=traffic_signals,OSM signal tag not used; signals are the 3 approved controllers A/B/C (netconvert --tls.unset),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,node/14333928495,traffic_signals,node highway=traffic_signals,OSM signal tag not used; signals are the 3 approved controllers A/B/C (netconvert --tls.unset),Ali (approved design),2026-11-28
+OSM galaa-cartography.osm,node/14333928476,traffic_signals,node highway=traffic_signals,OSM signal tag not used; signals are the 3 approved controllers A/B/C (netconvert --tls.unset),Ali (approved design),2026-11-28
+netconvert 1.28.0,netconvert/connection 24749394#5_0->28856290#0_1,Ring -> Sad El-Aali exit lane 1,lane connection,"Built 0.10 m long by netconvert (warning); removed in connections.con.xml, ring lane 0 still exits to lanes 0 and 2",member 2,2026-11-28
+netconvert 1.28.0,netconvert/way 802285693,waterway.river,way type,Dropped by netconvert: type not usable for road traffic,netconvert,2026-11-28
+netconvert 1.28.0,netconvert/ptstop 2166923568,,public transport stop,Dropped by netconvert: its edge is not in the kept network,netconvert,2026-11-28
+netconvert 1.28.0,netconvert/ptstop 268923144,,public transport stop,Dropped by netconvert: its edge is not in the kept network,netconvert,2026-11-28
+netconvert 1.28.0,netconvert/ptstop 268971424,,public transport stop,Dropped by netconvert: its edge is not in the kept network,netconvert,2026-11-28
+netconvert 1.28.0,netconvert/ptstop 268971585,,public transport stop,Dropped by netconvert: its edge is not in the kept network,netconvert,2026-11-28
+netconvert 1.28.0,netconvert/ptstop 4979414360,,public transport stop,Dropped by netconvert: its edge is not in the kept network,netconvert,2026-11-28
+netconvert 1.28.0,netconvert/ptstop 7169333076,Infantry House (Heliopolis),public transport stop,Dropped by netconvert: its edge is not in the kept network,netconvert,2026-11-28
+netconvert 1.28.0,netconvert/ptstop 9863723703,Faculty of Engineering (Al Azhar University),public transport stop,Dropped by netconvert: its edge is not in the kept network,netconvert,2026-11-28
+netconvert 1.28.0,netconvert/ptstop 10978361110,Al Garage (Sawah),public transport stop,Dropped by netconvert: its edge is not in the kept network,netconvert,2026-11-28

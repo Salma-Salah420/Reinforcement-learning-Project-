@@ -45,7 +45,7 @@ python tools/plate_network.py
 sh data/final/network/run_all.sh
 ```
 
-نتيجة التحقق بتتكتب في `data/final/network/verify_report.md`. الافتراضات متسجلة في `reports/source_evaluation.md` و`reports/cleaning_changelog.csv`.
+نتيجة التحقق بتتكتب في `data/final/network/verify_report.md`. أدوات الواجهة القديمة (`tools/galaa_network.py` و`tools/compile_network.py` و`tools/plate_network.py`) لسه ماشية على التصميم القديم، والمرجع دلوقتي هو `data/final/network`. الافتراضات متسجلة في `reports/source_evaluation.md` و`reports/cleaning_changelog.csv`.
 
 لتشغيل اختبارات المتصفح بعد البناء:
 

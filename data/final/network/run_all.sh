@@ -4,6 +4,7 @@
 # build.py: clip to the OSM <bounds>, split the 5 signal approaches for stop lines, lanes (ring 4, Mesaha 1, rest 3), speeds,
 #           names from docs/network_design, controllers A/B/C.
 # Stage B: plain XML -> net (+ connections.con.xml); gen_tll.py writes one program per controller from the real link indices.
+# Also writes data/interim/galaa_osm_filtered.*.xml and data/rejected/network_rejected.csv.
 # Then: verify.py (conditions), signals.yaml, heroes.rou.xml, map_anchors.csv and their checks, network_preview.png.
 set -e
 HERE=$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))
@@ -17,6 +18,9 @@ netconvert --osm-files "$GALAA_OSM" --keep-edges.input-file "$HERE/keep.txt" \
   --tls.unset 14333928477,6788354466,14333928495,14333928476 \
   --geometry.remove --roundabouts.guess --no-turnarounds --output.street-names --output.original-names \
   --plain-output-prefix A -o A.net.xml 2> A_log.txt
+# keep the cleaned OSM stage (before build.py edits) in data/interim, and the left-out records in data/rejected
+for k in nod edg con; do cp "A.$k.xml" "$HERE/../../interim/galaa_osm_filtered.$k.xml"; done
+"$PY" "$HERE/make_rejected.py" A_log.txt
 "$PY" "$HERE/build.py"
 OPTS="--roundabouts.guess --no-turnarounds --default.junctions.radius 4 --junctions.minimal-shape --output.street-names"
 netconvert -n "B.nod.xml,$HERE/joins.nod.xml" -e B.edg.xml -x "$HERE/connections.con.xml" $OPTS -o B.net.xml 2> B_log.txt

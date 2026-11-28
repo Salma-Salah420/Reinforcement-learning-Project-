@@ -1,1 +1,1 @@
-Source-specific cleaned datasets before joining the road graph. The current compiler keeps these intermediate geometries in memory.
+Source-specific cleaned datasets before joining the road graph. `galaa_osm_filtered.{nod,edg,con}.xml` is the OSM extract filtered to the approved ways (netconvert plain XML, before clipping, stop lines and lanes), written by `data/final/network/run_all.sh`.
