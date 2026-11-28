@@ -1,15 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- One joint signal for the 5 Galaa entries (docs/network_decisions.md).
-     linkIndex: 0-2 Charles de Gaulle inbound (C, sig_C) | 3-5 Gala Bridge inbound (E, sig_E) | 6-8 El-Mesaha (M, sig_M) | 9-11 Corniche El-Nil inbound (N, sig_N) | 12-14 Tahrir (W, sig_W)
-     P1 = Tahrir green, Mesaha red; P2 = Mesaha green, Tahrir red; bridge, Corniche, CdG green in both.
-     Green 24 s (minDur 6 / maxDur 24 for the agent); yellow 3 s and all-red 2 s only for the entry that stops. -->
+<!-- Three controllers from docs/network_design (A: Tahrir + ring before the Tahrir entry, B: bridge+Charles de Gaulle, C: Corniche), one DQN agent each.
+     An entry that stops gets yellow 3 s then red 2 s; a conflicting entry (A only) starts after that. Green 24 s here; agent limits min 6 / max 24 s; maxRed 72 s in the environment. -->
 <tlLogics>
-    <tlLogic id="galaa_entries" type="static" programID="rl_2phase" offset="0">
-        <phase duration="24" minDur="6" maxDur="24" state="GGGGGGrrrGGGGGG" name="P1_tahrir"/>
-        <phase duration="3" state="GGGGGGrrrGGGyyy" name="P1_to_P2_yellow_tahrir"/>
-        <phase duration="2" state="GGGGGGrrrGGGrrr" name="P1_to_P2_allred_tahrir"/>
-        <phase duration="24" minDur="6" maxDur="24" state="GGGGGGGGGGGGrrr" name="P2_mesaha"/>
-        <phase duration="3" state="GGGGGGyyyGGGrrr" name="P2_to_P1_yellow_mesaha"/>
-        <phase duration="2" state="GGGGGGrrrGGGrrr" name="P2_to_P1_allred_mesaha"/>
+    <!-- controller A: linkIndex 0-3 Ring before the Tahrir entry (R, sig_R) | 4-6 Tahrir (W, sig_W) -->
+    <tlLogic id="A" type="static" programID="rl_A" offset="0">
+        <phase duration="24" minDur="6" maxDur="24" state="rrrrGGG" name="P_tahrir"/>
+        <phase duration="3" state="rrrryyy" name="P_tahrir_to_P_ring_yellow"/>
+        <phase duration="2" state="rrrrrrr" name="P_tahrir_to_P_ring_clear"/>
+        <phase duration="24" minDur="6" maxDur="24" state="GGGGrrr" name="P_ring"/>
+        <phase duration="3" state="yyyyrrr" name="P_ring_to_P_tahrir_yellow"/>
+        <phase duration="2" state="rrrrrrr" name="P_ring_to_P_tahrir_clear"/>
+    </tlLogic>
+    <!-- controller B: linkIndex 0-2 Charles de Gaulle inbound (C, sig_C) | 3-5 Gala Bridge inbound (E, sig_E) -->
+    <tlLogic id="B" type="static" programID="rl_B" offset="0">
+        <phase duration="24" minDur="6" maxDur="24" state="GGGGGG" name="P_both"/>
+        <phase duration="3" state="yyyGGG" name="P_both_to_P_bridge_yellow"/>
+        <phase duration="2" state="rrrGGG" name="P_both_to_P_bridge_clear"/>
+        <phase duration="24" minDur="6" maxDur="24" state="rrrGGG" name="P_bridge"/>
+        <phase duration="3" state="GGGyyy" name="P_bridge_to_P_cdg_yellow"/>
+        <phase duration="2" state="GGGrrr" name="P_bridge_to_P_cdg_clear"/>
+        <phase duration="24" minDur="6" maxDur="24" state="GGGrrr" name="P_cdg"/>
+    </tlLogic>
+    <!-- controller C: linkIndex 0-2 Corniche El-Nil inbound (N, sig_N) -->
+    <tlLogic id="C" type="static" programID="rl_C" offset="0">
+        <phase duration="24" minDur="6" maxDur="24" state="GGG" name="P_green"/>
+        <phase duration="3" state="yyy" name="P_green_to_P_red_yellow"/>
+        <phase duration="2" state="rrr" name="P_green_to_P_red_clear"/>
+        <phase duration="24" minDur="6" maxDur="24" state="rrr" name="P_red"/>
     </tlLogic>
 </tlLogics>

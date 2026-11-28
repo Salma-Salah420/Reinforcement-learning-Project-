@@ -1,0 +1,12 @@
+anchor_id,name_ar,name_en,sumo_x,sumo_y,lon,lat,ui_x,ui_y,notes
+ring_centre,مركز ميدان الجلاء,Gala Square ring centre,317.50,267.02,31.2196798,30.0399967,,,edge 24749394#3 24749394#5 24749394#7 24749394#7_stop 24749394#8; centroid of the outer ring lane; ui_x/ui_y to be filled by member 1
+stop_W,خط وقوف التحرير (داخل),Tahrir stop line,288.80,249.57,31.2193851,30.0398352,,,"edge 30595171#0; signal node sig_W (controller A), end of 30595171#0; ui_x/ui_y to be filled by member 1"
+stop_R,خط وقوف الصينية قبل مدخل التحرير,Ring before the Tahrir entry stop line,293.89,257.79,31.2194366,30.0399101,,,"edge 24749394#7; signal node sig_R (controller A), end of 24749394#7; ui_x/ui_y to be filled by member 1"
+stop_N,خط وقوف كورنيش النيل (داخل),Corniche El-Nil inbound stop line,322.90,303.76,31.2197299,30.0403288,,,"edge 50219740#3; signal node sig_N (controller C), end of 50219740#3; ui_x/ui_y to be filled by member 1"
+stop_E,خط وقوف كوبري الجلاء (داخل),Gala Bridge inbound stop line,351.75,285.73,31.2200319,30.0401702,,,"edge 24749354; signal node sig_E (controller B), end of 24749354; ui_x/ui_y to be filled by member 1"
+stop_C,خط وقوف شارل ديجول (داخل),Charles de Gaulle inbound stop line,333.50,243.45,31.2198495,30.0397863,,,"edge 34888545#2; signal node sig_C (controller B), end of 34888545#2; ui_x/ui_y to be filled by member 1"
+tunnel_north,مدخل نفق العجوزة الشمالي,Al-Agouza tunnel north portal,329.36,362.15,31.2197874,30.0408564,,,edge 50219743 724041960; mid-point of the two tubes' northern tunnel=yes ends (OSM 153834054/153834066); ui_x/ui_y to be filled by member 1
+tunnel_south,مدخل نفق العجوزة الجنوبي,Al-Agouza tunnel south portal,306.12,201.08,31.2195725,30.0394003,,,edge 50219743 724041960; mid-point of the two tubes' southern tunnel=yes ends; ui_x/ui_y to be filled by member 1
+corniche_connector,منتصف وصلة كورنيش النيل,Corniche El-Nil in->out connector midpoint,335.33,342.97,31.2198525,30.0406842,,,"edge 153834018; midpoint of OSM way 153834018 (unsignalled, upstream of signal C); ui_x/ui_y to be filled by member 1"
+mesaha_merge,دخول المساحة على الصينية,"El-Mesaha entry onto the ring (unsignalled, merges with Tahrir)",300.70,248.05,31.2195087,30.0398232,,,"edge 28856741#0; junction 6788354420 (OSM node); El-Mesaha 1 lane, no signal; ui_x/ui_y to be filled by member 1"
+elnil_merge,اندماج شارع النيل في الكوبري,El-Nil St merge onto Gala Bridge outbound,368.46,275.46,31.2202068,30.0400799,,,edge 153834046#0; junction 7924984494 (OSM node); ui_x/ui_y to be filled by member 1

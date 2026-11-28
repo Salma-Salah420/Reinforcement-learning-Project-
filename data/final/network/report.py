@@ -41,7 +41,7 @@ for lab, w in [("Tunnel NB", "50219743"), ("Tunnel SB", "724041960"), ("CdG U-tu
 
 fig, ax = plt.subplots(figsize=(13, 11), dpi=130)
 for e in E:
-    col = "#c03030" if e in ring else "#7a7aa0" if way(e) in ("50219743", "724041960") else "#333"
+    col = "#c03030" if e in ring else "#7a7aa0" if way(e) in ("50219743", "724041960") else "#e08a00" if way(e) == "153834018" else "#333"
     for l in e.getLanes():
         xs, ys = zip(*l.getShape()); ax.plot(xs, ys, color=col, lw=.8, ls="--" if col == "#7a7aa0" else "-")
     sh = e.getShape(); a, b = sh[len(sh)//2 - 1] if len(sh) > 1 else sh[0], sh[len(sh)//2]
@@ -52,10 +52,16 @@ for e in sorted(E, key=lambda e: -e.getLength()):
     if e.getName() in labelled or e.getLength() < 15: continue
     labelled.add(e.getName()); x, y = e.getShape()[len(e.getShape())//2]
     ax.text(x, y, e.getName(), fontsize=9, ha="center", va="center", bbox=dict(fc="white", ec="#999", lw=.5, alpha=.85))
+CTRL_OF = {n: t.getID() for t in net.getTrafficLights() for i, o, k in t.getConnections() for n in [i.getEdge().getToNode()]}
+CCOL = {"A": "#d62728", "B": "#1f77b4", "C": "#2ca02c"}
 for j in J:
     if j.getType() == "traffic_light":
+        c = CTRL_OF.get(j, "?")
+        ax.plot(*j.getCoord(), "o", color=CCOL.get(c, "red"), ms=13, mec="white", zorder=5)
+        ax.annotate(f"{c}  ({j.getID()})", j.getCoord(), xytext=(8, 6), textcoords="offset points", fontsize=10, fontweight="bold", color=CCOL.get(c, "red"), zorder=6)
+        continue
         ax.plot(*j.getCoord(), "o", color="red", ms=10, mec="white", zorder=5)
         ax.annotate(j.getID(), j.getCoord(), xytext=(6, -12), textcoords="offset points", fontsize=8, color="red")
 ax.set_aspect("equal"); ax.set_xlabel("x east (m)"); ax.set_ylabel("y north (m)")
-ax.set_title("galaa.net.xml  |  north up  |  3 lanes everywhere  |  red dots = 5 signals, one TLS galaa_entries  |  red = ring, dashed = tunnel")
+ax.set_title("galaa.net.xml  |  north up  |  3 lanes everywhere  |  5 signals in 3 controllers A (red) / B (blue) / C (green)  |  red = ring, dashed = tunnel")
 fig.tight_layout(); out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "network_preview.png"); fig.savefig(out); print("picture:", out)

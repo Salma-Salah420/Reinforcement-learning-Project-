@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- heroes.rou.xml for galaa.net.xml (member 2 -> member 3). Routes are explicit edge lists from the net.
+     depart="0" is a PLACEHOLDER for both heroes until member 3 fixes the demand and the heroes' scheduled start times.
+     config.yaml heroRoutes (g: W->b, s: E->d) names the same origin/destination pairs but no depart time. -->
+<routes>
+    <vType id="hero_car" vClass="passenger"/>
+    <!-- Galal: Tahrir inbound -> Gala Bridge outbound (team plan p.5) -->
+    <vehicle id="galal" type="hero_car" depart="0" departLane="best" departSpeed="max">
+        <route edges="30595171#0 30595171#0_stop 24749394#8 50219749#0 50219749#2"/>
+    </vehicle>
+    <!-- Samiha: Gala Bridge inbound -> Tahrir outbound toward Dokki (team plan p.5) -->
+    <vehicle id="samiha" type="hero_car" depart="0" departLane="best" departSpeed="max">
+        <route edges="24749354 24749354_stop 33804465#3 24749394#5 24749403#0"/>
+    </vehicle>
+</routes>

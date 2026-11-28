@@ -67,10 +67,11 @@ for nid in list(nodes):
     if nid not in used: nroot.remove(nodes[nid]); del nodes[nid]
 
 # 3) signals: split each entry edge to create a stop-line node
-TL = "galaa_entries"
+# Controllers from docs/network_design (A, B, C): one tl id per controller, one DQN agent each.
+CONTROLLER = {"W": "A", "R": "A", "E": "B", "C": "B", "N": "C"}  # R = ring signal before the Tahrir entry; Mesaha has no signal
 ENTRIES = [  # code, OSM way, node the entry ends at, metres before that node, label
     ("W", "30595171", "6788354420", 12, "Tahrir"),
-    ("M", "28856741", "6788354420", 12, "El-Mesaha"),
+    ("R", "24749394", "6788354420", 12, "Ring before the Tahrir entry"),
     ("N", "50219740", "387185077", 12, "Corniche El-Nil inbound"),
     ("C", "34888545", "638353677", 12, "Charles de Gaulle inbound"),
     ("E", "24749354", "638353681", 4, "Gala Bridge inbound"),  # 4 m before the Corniche-out crossing = ~26 m before the ring
@@ -82,14 +83,14 @@ for code, w, to, back, label in ENTRIES:
     if L <= back + 1: sys.exit(f"entry {code} edge {e.get('id')} too short ({L:.1f} m)")
     up = list(substring(line, 0, L - back).coords); dn = list(substring(line, L - back, L).coords)
     nid = f"sig_{code}"
-    ET.SubElement(nroot, "node", id=nid, x=f"{up[-1][0]:.2f}", y=f"{up[-1][1]:.2f}", type="traffic_light", tl=TL)
+    ET.SubElement(nroot, "node", id=nid, x=f"{up[-1][0]:.2f}", y=f"{up[-1][1]:.2f}", type="traffic_light", tl=CONTROLLER[code])
     nodes[nid] = nroot[-1]
     e2 = ET.SubElement(eroot, "edge", dict(e.attrib)); e2.set("id", f"{e.get('id')}_stop"); e2.set("from", nid)
     for p in e.findall("param"): e2.append(p)
     setgeom(e2, dn); edges[e2.get("id")] = e2
     e.set("to", nid); setgeom(e, up)
     gate_edges[code] = (e.get("id"), label, round(L - back, 1), back)
-    print(f"signal {code} ({label}): node {nid}, upstream edge {e.get('id')} {L-back:.1f} m, stop->junction {back} m")
+    print(f"signal {code} ({label}) controller {CONTROLLER[code]}: node {nid}, upstream edge {e.get('id')} {L-back:.1f} m, stop->junction {back} m")
 
 # 4) lanes, speeds, names (team assumptions)
 NAMES = {"30595171": "التحرير (داخل)", "24749403": "التحرير (خارج)", "28856741": "المساحة (داخل)",
@@ -99,15 +100,16 @@ NAMES = {"30595171": "التحرير (داخل)", "24749403": "التحرير (�
          "34888545": "شارل ديجول (داخل)", "50219737": "شارل ديجول (خارج)", "523721001": "لفة شارل ديجول",
          "24749394": "ميدان الجلاء", "28856290": "السد العالي (خارج)",
          "153834046": "شارع النيل (داخل)", "50219753": "شارع النيل (داخل)",
-         "50219743": "نفق العجوزة", "724041960": "نفق العجوزة"}
+         "50219743": "نفق العجوزة", "724041960": "نفق العجوزة",
+         "153834018": "وصلة كورنيش النيل (داخل → خارج)"}
 for e in edges.values():
     w = way(e.get("id"))
-    e.set("numLanes", "3")
-    e.set("speed", "8.33" if w in ("24749394", "523721001") else "13.89")
+    e.set("numLanes", "1" if w == "28856741" else "4" if w == "24749394" else "3")  # Mesaha 1 lane, ring 4 lanes, rest 3
+    e.set("speed", "8.33" if w in ("24749394", "523721001", "153834018") else "13.89")  # ring, CdG U-turn, Corniche connector: 30 km/h
     e.set("name", NAMES.get(w, e.get("name", "")))
     for l in e.findall("lane"): e.remove(l)
 for n in nodes.values():
-    if n.get("type") == "traffic_light" and n.get("tl") != TL: n.set("type", "priority")
+    if n.get("type") == "traffic_light" and n.get("tl") not in CONTROLLER.values(): n.set("type", "priority")
 ET.indent(nt); ET.indent(et)
 nt.write("B.nod.xml", encoding="UTF-8", xml_declaration=True)
 et.write("B.edg.xml", encoding="UTF-8", xml_declaration=True)

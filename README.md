@@ -39,7 +39,7 @@ python tools/plate_network.py
 
 ## شبكة SUMO
 
-الشبكة `data/final/network/galaa.net.xml` اتبنت بـ SUMO 1.28.0 (netconvert 1.28.0) من ملف الـ OSM بس، على الشكل المعتمد في `docs/network_decisions.md`. فيها إشارة واحدة `galaa_entries` على المداخل الخمسة، بـ phase-ين. لإعادة بنائها والتأكد من الشروط (محتاج SUMO 1.28.0 و`SUMO_HOME`):
+الشبكة `data/final/network/galaa.net.xml` اتبنت بـ SUMO 1.28.0 (netconvert 1.28.0) من ملف الـ OSM بس، على الشكل المعتمد في `docs/network_decisions.md`. فيها 3 وحدات تحكم في الإشارات (A وB وC)، ولكل وحدة وكيل RL. A للتحرير وإشارة على الصينية قبل مدخله، وB للكوبري وشارل ديجول، وC للكورنيش. ملفات الوكلاء والبيئة: `signals.yaml` و`heroes.rou.xml` و`map_anchors.csv` في نفس الفولدر. لإعادة بنائها والتأكد من الشروط (محتاج SUMO 1.28.0 و`SUMO_HOME`):
 
 ```sh
 sh data/final/network/run_all.sh
