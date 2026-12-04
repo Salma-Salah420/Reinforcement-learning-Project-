@@ -7,3 +7,5 @@
 *.ttf binary
 /data/raw/* -text
 /data/raw/MANIFEST.csv text eol=lf
+/scenarios/galaa/*/Traffic.rou.xml -text
+/scenarios/galaa/*/Start.cmd text eol=crlf
