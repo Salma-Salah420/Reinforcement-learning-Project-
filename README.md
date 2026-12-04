@@ -70,6 +70,16 @@ python tools/compile_network.py
 python tools/plate_network.py
 ```
 
+## شبكة SUMO
+
+المرجع هو شبكة الـ٤ وكلاء (التحرير والمساحة وديجول والكوبري) في `scenarios/galaa/`. ملفات الفريق في `data/final/network/` مبنية منها: `galaa.net.xml` (نسخة من `Circle.net.xml`) و`signals.yaml` و`heroes.rou.xml` و`map_anchors.csv`. أعمدة `lon` و`lat` و`ui_x` و`ui_y` فاضية لأن الشبكة مالهاش إسقاط جغرافي. لإعادة بنائها من جذر الريبو (محتاج SUMO 1.28.0):
+
+```sh
+python data/final/network/make_deliverables.py
+```
+
+لو عايز تشوف الشبكة بعربيات بتتحرك في SUMO-GUI: `tools/watch/watch.bat` (الشرح في `tools/watch/watch_README.txt`).
+
 لتشغيل اختبارات المتصفح بعد البناء:
 
 ```sh

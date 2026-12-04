@@ -1,0 +1,9 @@
+anchor_id,name_ar,name_en,sumo_x,sumo_y,lon,lat,ui_x,ui_y,notes
+ring_centre,مركز ميدان الجلاء,Gala Square ring centre,2.06,0.00,,,,,centre of the ring bounding box
+stop_bridge,خط وقوف كوبري الجلاء (داخل),Gala Bridge inbound stop line,47.66,16.80,,,,,end of bridge_in; agent bridge
+stop_tahrir,خط وقوف التحرير (داخل),Tahrir inbound stop line,-47.73,-18.98,,,,,end of tahrir_in_near; agent tahrir
+stop_mesaha,خط وقوف المساحة (داخل),El-Mesaha inbound stop line,-33.30,-36.98,,,,,end of mesaha_in; agent mesaha
+stop_degaulle,خط وقوف شارل ديجول (داخل),Charles de Gaulle inbound stop line,16.68,-47.49,,,,,end of degaulle_in_near; agent degaulle
+tunnel_north,مدخل النفق الشمالي,Tunnel north portal,-5.88,79.62,,,,,edge tun_north_covered
+tunnel_south,مدخل النفق الجنوبي,Tunnel south portal,-5.88,-79.62,,,,,edge tun_north_covered
+nile_merge,دخول شارع النيل على الكوبري,Nile St merge onto the bridge,79.74,15.36,,,,,edge bridge_out

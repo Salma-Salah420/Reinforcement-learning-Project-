@@ -1,0 +1,10 @@
+<viewsettings>
+    <scheme name="galaa_watch">
+        <background backgroundColor="white" showGrid="0"/>
+        <edges laneEdgeMode="0" streetName_show="0" streetName_size="70" streetName_color="0,0,0" edgeName_show="0" showLinkDecals="1" showLinkRules="1" showRails="0"/>
+        <vehicles vehicleMode="0" vehicleQuality="2" vehicle_minSize="1" vehicle_exaggeration="1.5" vehicleName_show="0"/>
+        <junctions junctionMode="0" junctionID_show="0" junctionName_show="0" tlsPhaseIndex_show="1" tlsPhaseIndex_size="60" tlsPhaseName_show="1" tlsPhaseName_size="60" drawLinkTLIndex_show="0"/>
+    </scheme>
+    <viewport zoom="350" x="0" y="0"/>
+    <delay value="100"/>
+</viewsettings>

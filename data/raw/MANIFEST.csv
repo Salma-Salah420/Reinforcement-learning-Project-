@@ -1,3 +1,3 @@
 file,source_url,retrieved_utc,sha256,rows,notes
-galaa-cartography.osm,https://www.openstreetmap.org/,,b5726ecd3224b794f925a4b3e39ed37fcf1c0c59d90092b26bac9313f6e09eae,3802,Retrieval timestamp unavailable in the source snapshot.
+galaa-cartography.osm,https://www.openstreetmap.org/,,b5726ecd3224b794f925a4b3e39ed37fcf1c0c59d90092b26bac9313f6e09eae,3802,Retrieval timestamp unavailable in the source snapshot; verified against live OSM 2026-11-28 (all 18 network ways same version); file added to repo by Amr Yasser in commit 372b82a.
 overture-midan-buildings.json,https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/buildings.pmtiles,,b3c2fd5b46ebe2b893b68f39c08834febeb8bda7e4f031285d6cffe2d2fd2922,70,Retrieval timestamp unavailable in the source snapshot.
