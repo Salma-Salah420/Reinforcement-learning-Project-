@@ -1,1 +1,1 @@
-Place exported rejected rows here with a reject_reason column. `network_rejected.csv` lists the OSM records and netconvert items left out of `data/final/network/galaa.net.xml` (written by `data/final/network/run_all.sh`).
+Place exported rejected rows here with a reject_reason column. The current build does not export rejected records.

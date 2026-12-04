@@ -1,0 +1,12 @@
+step,column,rule,rows_affected,before_after_example
+sumo_network,numLanes,Set the ring to 4 lanes; El-Mesaha 1 lane; every other edge 3 lanes (OSM tags 3 lanes only on Tahrir in/out and El-Nil Street),31,ring 2 lanes -> 4 lanes; Mesaha 1 lane kept; Corniche 2 lanes -> 3 lanes
+sumo_network,speed,Set 50 km/h on approaches/exits/bridge/tunnel and 30 km/h on the ring/U-turn/Corniche connector (no OSM speed tags),31,primary default 100 km/h -> 50 km/h; ring -> 30 km/h
+sumo_network,way,Add the Corniche El-Nil connector (way 153834018) inbound -> outbound without a signal,1,primary_link not in network -> 3 lanes 30 km/h
+sumo_network,traffic_signals,Unset the 4 OSM signal tags and add 3 controllers A (Tahrir + ring) / B (bridge + Charles de Gaulle) / C (Corniche),5,OSM signals 14333928477/6788354466/14333928495/14333928476 -> sig_W/R (A) sig_E/C (B) sig_N (C)
+sumo_network,traffic_signals,Signal on the ring just before the Tahrir entry (controller A); El-Mesaha without signal,1,ring edge 24749394#7 -> 24749394#7 + 24749394#7_stop at sig_R
+sumo_network,stop_line,Stop lines 12 m before the ring / Tahrir entry; bridge stop line 4 m before node 638353681 (about 26 m before the ring),5,approach edge -> upstream edge + _stop edge
+sumo_network,junction,Join three pairs of ring nodes that OSM places 3 to 13 m apart,3,638353677+6788354455+3111520663; 3111520659+387185077; 317252969+268971735
+sumo_network,connection,Remove the 0.10 m link from ring lane 0 to Sad El-Aali exit lane 1,1,24749394#5_0 -> 28856290#0_1 removed
+sumo_network,way,Remove Lotfy Hassouna Street (way 285588474),1,Lotfy Hassouna -> removed
+sumo_network,geometry,Clip the network at the OSM extract bounds,13,full way -> cut at the boundary with a dead-end node
+sumo_network,elevation,Drop OSM layer elevation (tunnel shares no node with the ring),7,layer 1 / -1 -> flat

@@ -72,13 +72,13 @@ python tools/plate_network.py
 
 ## شبكة SUMO
 
-الشبكة `data/final/network/galaa.net.xml` اتبنت بـ SUMO 1.28.0 (netconvert 1.28.0) من ملف الـ OSM بس، على الشكل المعتمد في `docs/network_decisions.md`. فيها 3 وحدات تحكم في الإشارات (A وB وC)، ولكل وحدة وكيل RL. A للتحرير وإشارة على الصينية قبل مدخله، وB للكوبري وشارل ديجول، وC للكورنيش. ملفات الوكلاء والبيئة: `signals.yaml` و`heroes.rou.xml` و`map_anchors.csv` في نفس الفولدر. لإعادة بنائها والتأكد من الشروط (محتاج SUMO 1.28.0 و`SUMO_HOME`):
+المرجع هو شبكة الـ٤ وكلاء (التحرير والمساحة وديجول والكوبري) في `scenarios/galaa/`. ملفات الفريق في `data/final/network/` مبنية منها: `galaa.net.xml` (نسخة من `Circle.net.xml`) و`signals.yaml` و`heroes.rou.xml` و`map_anchors.csv`. أعمدة `lon` و`lat` و`ui_x` و`ui_y` فاضية لأن الشبكة مالهاش إسقاط جغرافي. لإعادة بنائها من جذر الريبو (محتاج SUMO 1.28.0):
 
 ```sh
-sh data/final/network/run_all.sh
+python data/final/network/make_deliverables.py
 ```
 
-نتيجة التحقق بتتكتب في `data/final/network/verify_report.md`. أدوات الواجهة القديمة (`tools/galaa_network.py` و`tools/compile_network.py` و`tools/plate_network.py`) لسه ماشية على التصميم القديم، والمرجع دلوقتي هو `data/final/network`. الافتراضات متسجلة في `reports/source_evaluation.md` و`reports/cleaning_changelog.csv`. لو عايز تشوف الشبكة بعربيات بتتحرك في SUMO-GUI: `tools/watch/watch.bat` (الشرح في `tools/watch/watch_README.txt`، وفيه فيديو وصور في `tools/watch/media` و`tools/watch/screenshots`).
+تصميم الـ٣ متحكمات القديم محفوظ في `data/final/network/old_3controllers/`.
 
 لتشغيل اختبارات المتصفح بعد البناء:
 
