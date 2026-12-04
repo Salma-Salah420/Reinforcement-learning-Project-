@@ -1,0 +1,17 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تشغيل وربط الإشارات بالتعلّم المعزز</title>
+<style>*{box-sizing:border-box}body{background:#f7f8f4;color:#172d32;font:17px/1.65 Tahoma,Arial,sans-serif;margin:0}main{max-width:980px;margin:auto;padding:32px 20px 60px}h1{line-height:1.35}h2{margin:28px 0 8px;font-size:1.3em}p{margin:8px 0}.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;background:white;margin:.5em 0;font-variant-numeric:tabular-nums}th,td{border:1px solid #cfdbd8;padding:.55em;text-align:center}th{background:#244b4a;color:white}tbody tr:nth-child(even){background:#eef3ef}code,pre{direction:ltr;unicode-bidi:isolate}pre{text-align:left;overflow:auto;background:#e6efec;padding:14px}</style><main><h1>تشغيل وربط الإشارات بالتعلّم المعزز</h1><p>شغّل <code>Start.cmd</code> لعرض تجربة مرجعية في SUMO. بايثون 3.9 أو أحدث وSUMO 1.28.0 مطلوبين. مكتبات TraCI وsumolib مرفقة. لو SUMO في مكان مخصص، عيّن <code>SUMO_HOME</code> لمجلّد تثبيته.</p>
+<h2>إشارات الميدان</h2><p>كل وكيل بيتحكم في نقطة واحدة. القرار 0 أو 1 بيختار واحدة من حالتين محليتين. عند المساحة، حركة الميدان عندها أولوية في الحالتين.</p><div class="tbl"><table><thead><tr><th>الوكيل</th><th>الحالة 0</th><th>الحالة 1</th></tr></thead><tbody><tr><td>tahrir</td><td>دخول التحرير</td><td>حركة الميدان عند التحرير</td></tr><tr><td>degaulle</td><td>حركة الميدان عند ديجول</td><td>دخول ديجول</td></tr><tr><td>bridge</td><td>دخول كوبري الجلاء</td><td>حركة الميدان عند الكوبري</td></tr><tr><td>mesaha</td><td>دخول المساحة مع إعطاء الأولوية</td><td>وقوف مدخل المساحة</td></tr></tbody></table></div><h2>حلقة التدريب</h2><p>الواجهة في <code>galaa_env.py</code>. كل خطوة 3 ثواني. بيستقبل كل وكيل عدد العربيات الواقفة في الحارات المرصودة لكل اتجاه، الحالة، مدة فتحها وإمكانية التبديل. مكافأته هي سالب مجموع العددين في نهاية الخطوة. عند طلب التبديل بعد 9 ثواني فتح على الأقل، بتتطبق 3 ثواني أصفر للوقوف قبل فتح الحالة الجديدة. وقت القرار والحد الأدنى للفتح إعدادات ابتدائية لنسخة التدريب.</p>
+<pre>from galaa_env import GalaaEnv
+
+env = GalaaEnv()
+try:
+    obs = env.reset(seed=23423)
+    while True:
+        actions = {agent: policies[agent](state) for agent, state in obs.items()}
+        obs, rewards, terminated, truncated, info = env.step(actions)
+        if terminated or truncated:
+            break
+finally:
+    env.close()</pre>
+<p>عرّف <code>policies</code> بسياسات الوكلاء بتوعك أو استبدل دالة <code>policy</code> في <code>demo.py</code>. <code>terminated</code> معناها إن الشبكة فضيت، و<code>truncated</code> معناها إن المهلة 3600 ثانية انتهت ولسه فيه عربيات. للحكم على أداء السياسات استخدم أوقات الوصول من سجل الرحلات، خصوصًا إن آخر عربية ممكن توصل في نص خطوة القرار.</p>
+<p>البرنامج التجريبي بيرجع قرارات الجدول الثابت عشان تقدر تراجع صحة التوصيل قبل التدريب. اتجرّبت قرارات مختلفة للوكلاء بشكل مستقل، واتعمل تشغيل مرجعي كامل وطابق أوقات وصول الـ444 عربية. الحزمة جاهزة لربط سياسة متعلّمة، والتدريب نفسه لسه ما اتعملش.</p></main></html>
