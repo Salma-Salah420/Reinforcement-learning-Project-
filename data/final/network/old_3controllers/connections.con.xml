@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Sad El-Aali exit from the 4-lane ring: drop the outer-ring-lane-0 -> exit-lane-1 link. netconvert builds it with a 0.10 m
-     internal lane (warning); lane 0 still exits to lane 0 and the inner lanes keep their links. -->
-<connections>
-    <delete from="24749394#5" to="28856290#0" fromLane="0" toLane="1"/>
-</connections>

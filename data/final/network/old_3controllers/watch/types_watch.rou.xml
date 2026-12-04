@@ -1,7 +1,0 @@
-<routes>
-    <!-- Normal traffic: light grey, so the two heroes stand out. -->
-    <vType id="DEFAULT_VEHTYPE" vClass="passenger" color="200,200,200"/>
-    <!-- A few cars through the Al-Agouza tunnel in both directions (no signals there). -->
-    <flow id="tunnel_nb" begin="0" end="900" period="30" from="50219743" to="50219743" color="110,110,110"/>
-    <flow id="tunnel_sb" begin="15" end="900" period="30" from="724041960" to="724041960" color="110,110,110"/>
-</routes>

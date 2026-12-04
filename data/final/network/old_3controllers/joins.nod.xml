@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Entry/exit pairs that meet the ring 3-13 m apart are treated as one junction each. -->
-<nodes>
-    <join nodes="638353677 6788354455 3111520663"/>
-    <join nodes="3111520659 387185077"/>
-    <join nodes="317252969 268971735"/>
-</nodes>
