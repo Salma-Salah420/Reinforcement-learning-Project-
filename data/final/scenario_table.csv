@@ -1,0 +1,4 @@
+scenario,seed,vehicles,cars,buses,trucks,routes_used,first_depart_seconds,last_depart_seconds,demand_unit,time_unit,sha256
+light,23423,266,233,18,15,36,16.17,1952.07,vehicles,seconds,92f05bec9ff6c3b6897877294e723d94d09880712abd15690a7261dd6e23d7ed
+medium,23424,444,403,27,14,36,0.0,1181.45,vehicles,seconds,918154d0bcfa62068d16079c392722be2ffd269f39e998e600e2fe4be066c216
+heavy,23425,666,584,47,35,36,0.0,815.41,vehicles,seconds,734b810b298a3c5dc8c21ed9ff052d23b1e605d357a136fcac03294d8715887d

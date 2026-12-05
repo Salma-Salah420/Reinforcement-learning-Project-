@@ -1,0 +1,83 @@
+﻿[
+  {
+    "scenario": "light",
+    "seed": 23423,
+    "vehicles": 266,
+    "last_depart": 1952.07,
+    "types": {
+      "car": 233,
+      "bus": 18,
+      "truck": 15
+    },
+    "file": "data\\final\\scenarios\\light.rou.xml",
+    "simulation_status": {
+      "final_time_seconds": 3600,
+      "scheduled": 266,
+      "departed": 252,
+      "arrived": 56,
+      "pending": 14,
+      "in_network": 196,
+      "remaining": 210
+    },
+    "units": {
+      "time": "seconds",
+      "vehicles": "vehicles",
+      "simulation_step": "0.1 seconds",
+      "agent_interval": "3 seconds"
+    }
+  },
+  {
+    "scenario": "medium",
+    "seed": 23424,
+    "vehicles": 444,
+    "last_depart": 1181.45,
+    "types": {
+      "car": 403,
+      "bus": 27,
+      "truck": 14
+    },
+    "file": "data\\final\\scenarios\\medium.rou.xml",
+    "simulation_status": {
+      "final_time_seconds": 3600,
+      "scheduled": 444,
+      "departed": 323,
+      "arrived": 80,
+      "pending": 121,
+      "in_network": 243,
+      "remaining": 364
+    },
+    "units": {
+      "time": "seconds",
+      "vehicles": "vehicles",
+      "simulation_step": "0.1 seconds",
+      "agent_interval": "3 seconds"
+    }
+  },
+  {
+    "scenario": "heavy",
+    "seed": 23425,
+    "vehicles": 666,
+    "last_depart": 815.41,
+    "types": {
+      "car": 584,
+      "bus": 47,
+      "truck": 35
+    },
+    "file": "data\\final\\scenarios\\heavy.rou.xml",
+    "simulation_status": {
+      "final_time_seconds": 3600,
+      "scheduled": 666,
+      "departed": 333,
+      "arrived": 98,
+      "pending": 333,
+      "in_network": 235,
+      "remaining": 568
+    },
+    "units": {
+      "time": "seconds",
+      "vehicles": "vehicles",
+      "simulation_step": "0.1 seconds",
+      "agent_interval": "3 seconds"
+    }
+  }
+]
