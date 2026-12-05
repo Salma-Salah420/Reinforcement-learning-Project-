@@ -49,7 +49,10 @@ def load_snapshot(trace_path=TRACE_PATH, time_seconds=None):
             f"No snapshot found at time_seconds={time_seconds}"
         )
 
+    result = {"trace_records": count, "last_record": selected_record}
     if "vehicles" not in selected_record:
+        if time_seconds is None:
+            return result
         raise ValueError(
             "The selected trace record does not contain vehicle snapshots. "
             "Regenerate demo_trace.jsonl using scripts/run_trace.py."
@@ -58,8 +61,7 @@ def load_snapshot(trace_path=TRACE_PATH, time_seconds=None):
     return {
         "time_seconds": selected_record["time_seconds"],
         "vehicles": selected_record["vehicles"],
-        "trace_records": count,
-        "last_record": selected_record,
+        **result,
     }
 
 

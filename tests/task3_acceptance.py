@@ -23,6 +23,14 @@ def trace_records():
 
 
 class Task3Acceptance(unittest.TestCase):
+    def test_legacy_trace_summary(self):
+        legacy = DATA / "trace_run1.jsonl"
+        with legacy.open(encoding="utf-8") as stream:
+            rows = [json.loads(line) for line in stream if line.strip()]
+        self.assertEqual(load_snapshot(legacy), {"trace_records": len(rows), "last_record": rows[-1]})
+        with self.assertRaisesRegex(ValueError, "vehicle snapshots"):
+            load_snapshot(legacy, time_seconds=rows[0]["time_seconds"])
+
     def test_published_demand(self):
         with (DATA / "scenario_table.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = {row["scenario"]: row for row in csv.DictReader(stream)}

@@ -20,6 +20,8 @@
 Demand unit: vehicles.
 Time unit: seconds.
 
+The canonical demand manifest is `data/final/scenarios/manifest.json`. The SHA-256 column in `data/final/scenario_table.csv` covers the checked-out LF route files.
+
 ## 3. End State at 3600 Seconds
 
 | Scenario | Departed | Arrived | Active | Remaining Expected |
@@ -29,6 +31,28 @@ Time unit: seconds.
 | Heavy | 333 | 98 | 235 | 568 |
 
 Remaining expected includes vehicles not yet departed and vehicles currently in the network. Active is the number currently inside the network.
+
+The published light replay uses **`hold_phase_zero`**. All four agents request phase zero for the full hour. Under that policy, 56 of 266 scheduled vehicles arrived and 210 remained at the cutoff.
+
+For the **`fixed_60_3`** comparison, run `python tests/verify_galaa.py`. This uses the original 444-trip demand and alternates 60 seconds of green with a 3-second transition. All 444 arrived; the last arrival was at 1,618.3 simulated seconds.
+
+### Reproduce a decision
+
+From the repository root, Amira can use the following public API. The light, medium and heavy scenario seeds are listed above.
+
+```python
+from src.env.traffic_env import GalaaEnv
+
+env = GalaaEnv()
+try:
+    before = env.reset(scenario="light", seed=23423)
+    actions = {agent: state["phase"] for agent, state in before.items()}
+    after, rewards, terminated, truncated, info = env.step(actions)
+finally:
+    env.close()
+```
+
+For Zeinab and the GUI, `python -m src.env.snapshot --time-seconds 21` selects light replay step 7. The bridge agent observed 18 seconds of green before holding phase zero. The returned vehicle frame is at the end of the decision interval. It contains `light_0022`, whose TripInfo departure was 16.20 s with 0.03 s of delay.
 
 ## 4. Generated Deliverables
 - data/final/demo_trace.jsonl
@@ -54,8 +78,7 @@ Remaining expected includes vehicles not yet departed and vehicles currently in 
 
 ## 6. Known Limitations / Follow-up
 - A changed-seed acceptance test using the demand generator should be run separately; distinct scenario files alone do not prove this test.
-- Actual delayed-entry vehicle cases have not yet been demonstrated.
-- The current demo trace uses a fixed reference policy; it is not a trained RL agent.
+- The light replay includes delayed insertions. For example, `light_0191` was scheduled at 790.32 s and entered at 791.80 s, a delay of 1.48 s.
 - Chapter 1 methodology write-up and explanatory video remain separate deliverables.
 - SUMO_HOME warning appears, but the tested simulations completed successfully.
 
