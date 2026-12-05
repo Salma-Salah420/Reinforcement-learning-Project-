@@ -546,9 +546,16 @@ class GalaaEnv:
                 if scheduled_time is None:
                     continue
 
+                # SUMO TripInfo records the insertion time at the
+                # beginning of the internal simulation step.
+                actual_departure_time = max(
+                    0.0,
+                    actual_time - STEP_LENGTH
+                )
+
                 delay = max(
                     0.0,
-                    actual_time - scheduled_time
+                    actual_departure_time - scheduled_time
                 )
 
                 event = {
@@ -557,7 +564,7 @@ class GalaaEnv:
                         scheduled_time, 3
                     ),
                     "actual_departure_seconds": round(
-                        actual_time, 3
+                        actual_departure_time, 3
                     ),
                     "delay_seconds": round(delay, 3)
                 }

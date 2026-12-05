@@ -1,7 +1,7 @@
 /* Train Double DQN and evaluate matched, held-out traffic demand using the browser engine. */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.join(__dirname,'..'),out=path.join(root,'reports','runs');
-const M=require('../src/engine'), net=M.prep(require('../data/final/network/network.json')), cfg=JSON.parse(fs.readFileSync(path.join(root,'config.yaml'),'utf8'));
+const M=require('../src/engine'), net=M.prep(require('../data/final/network/network.json')), cfg=JSON.parse(fs.readFileSync(path.join(root,'config.web.json'),'utf8'));
 const random=M.rng(712493), H=32, A=net.phases.length;
 const write=(name,v)=>fs.writeFileSync(path.join(out,name),typeof v==='string'?v:JSON.stringify(v));
 const D=new M.Sim(net,cfg,M.scenario(net,cfg,1)).obs().vector.length;

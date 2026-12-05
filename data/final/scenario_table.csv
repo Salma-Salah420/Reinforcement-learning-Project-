@@ -1,4 +1,4 @@
-﻿scenario,seed,vehicles,cars,buses,trucks,routes_used,first_depart_seconds,last_depart_seconds,demand_unit,time_unit,sha256
-light,23423,266,233,18,15,36,16.17,1952.07,vehicles,seconds,8a838cacd8a30cd0f655b8bbf7ca8942f4916d867eb0f9844258fdb3724c26be
-medium,23424,444,403,27,14,36,0.0,1181.45,vehicles,seconds,784316a5f375e82bf0220234d979fe0e2b9033e26ff9a64e9bdf995c306d6059
-heavy,23425,666,584,47,35,36,0.0,815.41,vehicles,seconds,c6fa2fd7968dba156fbdf432cd54f63fd98fae4b9fb04fb7b4dd70421145521f
+scenario,seed,vehicles,cars,buses,trucks,routes_used,first_depart_seconds,last_depart_seconds,demand_unit,time_unit,sha256
+light,23423,266,233,18,15,36,16.17,1952.07,vehicles,seconds,aec496117885884d2d482f876d7e32181cbe4d1571fa306d1b74cf973201f4b6
+medium,23424,444,403,27,14,36,0.0,1181.45,vehicles,seconds,8e5d5ba6eed92a955b8657dc49b0593cd4e09c2f26b1452726c246ad6f901ec5
+heavy,23425,666,584,47,35,36,0.0,815.41,vehicles,seconds,7791e4a72d99431f01d39a5234cf557b0e858b74aea89c5bee581cda14c2daf6

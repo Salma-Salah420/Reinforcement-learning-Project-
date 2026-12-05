@@ -1,7 +1,9 @@
 ﻿
-"""Generate a detailed SUMO demo trace using GalaaEnv."""
+
+
 import sys
 import json
+import copy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,15 +19,12 @@ from galaa_env import GalaaEnv
 SCENARIO = "light"
 SEED = 23423
 
-ROUTE_FILE = (
-    ROOT / "data" / "final" / "scenarios"
-    / f"{SCENARIO}.rou.xml"
-)
-
 TRACE_FILE = ROOT / "data" / "final" / "demo_trace.jsonl"
 
 AGENTS = ("bridge", "tahrir", "mesaha", "degaulle")
 ACTIONS = {agent: 0 for agent in AGENTS}
+
+POLICY = "hold_phase_zero"
 
 TRACE_FILE.parent.mkdir(parents=True, exist_ok=True)
 
@@ -38,23 +37,47 @@ delayed_all = {}
 
 try:
     obs = env.reset(
-        seed=SEED,
-        sumo_args=("--route-files", str(ROUTE_FILE.resolve()))
+        scenario=SCENARIO,
+        seed=SEED
     )
 
     with TRACE_FILE.open("w", encoding="utf-8") as trace:
-
         step_number = 0
 
         while not env.done:
+            obs_before = copy.deepcopy(obs)
 
-            obs, rewards, terminated, truncated, info = env.step(
+            action_mask = {
+                agent: [
+                    bool(
+                        state["can_switch"]
+                        or phase == state["phase"]
+                    )
+                    for phase in (0, 1)
+                ]
+                for agent, state in obs_before.items()
+            }
+
+            obs_after, rewards, terminated, truncated, info = env.step(
                 dict(ACTIONS)
             )
 
             step_number += 1
 
-            # Use all departure events captured inside GalaaEnv.step().
+            vehicles = []
+
+            for vehicle_id in sorted(env.conn.vehicle.getIDList()):
+                x, y = env.conn.vehicle.getPosition(vehicle_id)
+
+                vehicles.append({
+                    "id": vehicle_id,
+                    "x": float(x),
+                    "y": float(y),
+                    "angle": float(
+                        env.conn.vehicle.getAngle(vehicle_id)
+                    )
+                })
+
             departure_events = info["departed_vehicles"]
             delayed_events = info["delayed_departures"]
 
@@ -78,13 +101,20 @@ try:
                 "seed": SEED,
                 "step": step_number,
                 "time_seconds": info["time"],
+                "policy": POLICY,
+
+                "obs_before": obs_before,
+                "action_mask": action_mask,
 
                 "requested_actions": info["requested_actions"],
                 "executed_actions": info["executed_actions"],
                 "action_rejection_reason": info["rejections"],
 
-                "observations": obs,
+                "obs_after": obs_after,
+                "observations": obs_after,
                 "rewards": rewards,
+
+                "vehicles": vehicles,
 
                 "departed_this_step": sorted(departed_now),
                 "departure_events": departure_events,
@@ -110,9 +140,12 @@ try:
                 json.dumps(record, ensure_ascii=False) + "\n"
             )
 
+            obs = obs_after
+
     print("TRACE CREATED:", TRACE_FILE)
     print("Scenario:", SCENARIO)
     print("Seed:", SEED)
+    print("Policy:", POLICY)
     print("Steps:", step_number)
     print("Scheduled vehicles:", len(env.scheduled_departures))
     print("Departed:", len(departed_all))
