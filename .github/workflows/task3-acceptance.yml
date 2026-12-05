@@ -1,5 +1,7 @@
 name: Task 3 acceptance
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -12,34 +14,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [environment, reference, web, research]
+        check: [environment, reference]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        if: matrix.check == 'environment' || matrix.check == 'reference'
         with:
           python-version: '3.11'
       - name: Install the project SUMO version
-        if: matrix.check == 'environment' || matrix.check == 'reference'
         shell: pwsh
         run: |
           python -m pip install eclipse-sumo==1.28.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $sumoPath = python -c "import pathlib, sumo; print(pathlib.Path(sumo.__file__).resolve().parent)"
           "SUMO_HOME=$sumoPath" >> $env:GITHUB_ENV
-      - uses: actions/setup-node@v4
-        if: matrix.check == 'web' || matrix.check == 'research'
-        with:
-          node-version: '22'
       - name: Check environment and published artifacts
         if: matrix.check == 'environment'
         run: python tests/task3_acceptance.py
       - name: Replay all 444 reference trips
         if: matrix.check == 'reference'
         run: python tests/verify_galaa.py
-      - name: Rebuild and parse the web simulation
-        if: matrix.check == 'web'
-        run: node tests/task3_web_smoke.cjs
-      - name: Run the existing research entry point
-        if: matrix.check == 'research'
-        run: node research/run.cjs

@@ -1,1 +1,1 @@
-Exploratory notebooks go here. The runnable demo and network compiler work from the checked-in scripts.
+Exploratory notebooks belong here. Run the SUMO environment and acceptance checks from the repository root.

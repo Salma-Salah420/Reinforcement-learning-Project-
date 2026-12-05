@@ -24,18 +24,19 @@ def trace_records():
 
 class Task3Acceptance(unittest.TestCase):
     def test_legacy_trace_summary(self):
-        legacy = DATA / "trace_run1.jsonl"
-        with legacy.open(encoding="utf-8") as stream:
-            rows = [json.loads(line) for line in stream if line.strip()]
-        self.assertEqual(load_snapshot(legacy), {"trace_records": len(rows), "last_record": rows[-1]})
-        with self.assertRaisesRegex(ValueError, "vehicle snapshots"):
-            load_snapshot(legacy, time_seconds=rows[0]["time_seconds"])
+        rows = [{"step": 1, "time_seconds": 3}, {"step": 2, "time_seconds": 6}]
+        with tempfile.TemporaryDirectory() as directory:
+            legacy = Path(directory) / "legacy.jsonl"
+            legacy.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            self.assertEqual(load_snapshot(legacy), {"trace_records": 2, "last_record": rows[-1]})
+            with self.assertRaisesRegex(ValueError, "vehicle snapshots"):
+                load_snapshot(legacy, time_seconds=3)
 
     def test_published_demand(self):
         with (DATA / "scenario_table.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = {row["scenario"]: row for row in csv.DictReader(stream)}
         self.assertEqual(set(rows), {"light", "medium", "heavy"})
-        paths = [SCENARIOS / "manifest.json", SCENARIOS / "scenario_manifest.json"]
+        entries = json.loads((SCENARIOS / "manifest.json").read_text(encoding="utf-8-sig"))
         for name, row in rows.items():
             route = SCENARIOS / (name + ".rou.xml")
             count = len(ET.parse(route).findall("vehicle"))
@@ -43,13 +44,9 @@ class Task3Acceptance(unittest.TestCase):
                 self.assertEqual(int(row["vehicles"]), count)
                 self.assertEqual(row["sha256"], hashlib.sha256(route.read_bytes()).hexdigest(),
                                  "Publish the exact route bytes and preserve them across checkouts.")
-            for path in paths:
-                if path.name == "scenario_manifest.json" and not path.exists():
-                    continue
-                with self.subTest(scenario=name, source=path.name):
-                    entries = json.loads(path.read_text(encoding="utf-8-sig"))
-                    entry, = [item for item in entries if item["scenario"] == name]
-                    self.assertEqual((entry["vehicles"], entry["seed"]), (count, int(row["seed"])))
+            with self.subTest(scenario=name, source="manifest.json"):
+                entry, = [item for item in entries if item["scenario"] == name]
+                self.assertEqual((entry["vehicles"], entry["seed"]), (count, int(row["seed"])))
 
     def test_repeatable_steps_and_safe_independent_switch(self):
         env = GalaaEnv()

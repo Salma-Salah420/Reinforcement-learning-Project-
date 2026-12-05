@@ -1,3 +1,0 @@
-step,column,rule,rows_affected,before_after_example
-compile,geometry,Clip map geometry to the local simulation frame,,Geographic ways to local metre coordinates
-register,lane_id,Split two surface lanes at the mapped U-turn,2,Parent lane to upstream and downstream intervals

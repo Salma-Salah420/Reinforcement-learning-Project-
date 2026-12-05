@@ -1,3 +1,3 @@
-# Team integration schedule
+# Team handoff
 
-For each change, work on your personal branch, commit the files for one change and open a pull request to main. Rebuild the browser entry point when changing sources or assets. Run both browser tests before merging. When a test fails, record the failing seed, camera or asset path, correct it and rerun the same case before retrying the full suite. The current demo runs on demand.
+Develop changes on a team branch and open a pull request against `main`. Run the [SUMO acceptance checks](docs/task3-acceptance.md) on the candidate commit. Record the scenario, seed and commit SHA when comparing policies. Amira uses the [environment handoff](data/final/HANDOFF.md) for DQN training and Zeinab uses the matching decision records for XAI.

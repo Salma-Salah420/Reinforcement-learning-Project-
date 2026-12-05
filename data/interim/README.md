@@ -1,1 +1,1 @@
-Source-specific cleaned datasets before joining the road graph. The current compiler keeps these intermediate geometries in memory.
+Intermediate datasets for team experiments. The published SUMO route files are in ../final/scenarios/.

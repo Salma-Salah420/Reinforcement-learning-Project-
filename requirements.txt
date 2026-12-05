@@ -1,4 +1,2 @@
-Pillow==12.3.0
-numpy==2.4.6
-scipy==1.18.0
-shapely==2.2.0
+# Optional pip installation of the simulator. A system installation of the same version also works.
+eclipse-sumo==1.28.0
