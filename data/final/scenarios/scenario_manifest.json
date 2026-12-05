@@ -1,0 +1,47 @@
+[
+  {
+    "scenario": "light",
+    "seed": 9001,
+    "vehicles": 150,
+    "departure_window_seconds": [
+      0,
+      1173.2
+    ],
+    "vehicle_mix_percent": {
+      "sedan": 80,
+      "taxi": 15,
+      "van": 5
+    },
+    "file": "light.rou.xml"
+  },
+  {
+    "scenario": "medium",
+    "seed": 9002,
+    "vehicles": 300,
+    "departure_window_seconds": [
+      0,
+      1173.2
+    ],
+    "vehicle_mix_percent": {
+      "sedan": 65,
+      "taxi": 20,
+      "van": 15
+    },
+    "file": "medium.rou.xml"
+  },
+  {
+    "scenario": "heavy",
+    "seed": 9003,
+    "vehicles": 444,
+    "departure_window_seconds": [
+      0,
+      1173.2
+    ],
+    "vehicle_mix_percent": {
+      "sedan": 50,
+      "taxi": 20,
+      "van": 30
+    },
+    "file": "heavy.rou.xml"
+  }
+]
