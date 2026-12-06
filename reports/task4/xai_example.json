@@ -1,0 +1,44 @@
+{
+  "policy": "dqn",
+  "checkpoint": "models/dqn/main/best",
+  "run_id": "dqn|test|medium|d24324|s13",
+  "split": "test",
+  "scenario": "medium",
+  "route_file": "data/splits/test/offset_900/medium.rou.xml",
+  "sumo_seed": 13,
+  "step": 51,
+  "time_s": 150,
+  "agent": "tahrir",
+  "observation": {
+    "queue_0": 0,
+    "queue_1": 1,
+    "phase": 0,
+    "green_seconds": 9,
+    "can_switch": true
+  },
+  "legal_mask": [
+    true,
+    true
+  ],
+  "policy_mask": [
+    true,
+    true
+  ],
+  "q_values": [
+    -1.2357807159423828,
+    -1.1309740543365479
+  ],
+  "requested_action": 1,
+  "executed_action": 1,
+  "rejection": null,
+  "reward": -1.0,
+  "next_observation": {
+    "queue_0": 0,
+    "queue_1": 1,
+    "phase": 1,
+    "green_seconds": 0,
+    "can_switch": false
+  },
+  "terminated": false,
+  "truncated": false
+}

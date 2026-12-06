@@ -1,0 +1,233 @@
+[
+  {
+    "split": "train",
+    "scenario": "light",
+    "seed_offset": 100,
+    "demand_seed": 23523,
+    "sumo_seed": 7,
+    "vehicles": 266,
+    "last_depart": 1935.91,
+    "file": "data/splits/train/offset_100/light.rou.xml",
+    "sha256": "2f640e2afa983d5f3320497fca6e345953039d1887d599149fb2bdf4b80a6c6d"
+  },
+  {
+    "split": "train",
+    "scenario": "medium",
+    "seed_offset": 100,
+    "demand_seed": 23524,
+    "sumo_seed": 7,
+    "vehicles": 444,
+    "last_depart": 1177.75,
+    "file": "data/splits/train/offset_100/medium.rou.xml",
+    "sha256": "c3db88acc3263101d95c9564180c918e110a45ea6ffc5e198be5c1df0acef30f"
+  },
+  {
+    "split": "train",
+    "scenario": "heavy",
+    "seed_offset": 100,
+    "demand_seed": 23525,
+    "sumo_seed": 7,
+    "vehicles": 666,
+    "last_depart": 813.71,
+    "file": "data/splits/train/offset_100/heavy.rou.xml",
+    "sha256": "a072a664612eb2e47c0af6b6c9d9720018c697cea571762ab80d5965ad771bff"
+  },
+  {
+    "split": "train",
+    "scenario": "light",
+    "seed_offset": 110,
+    "demand_seed": 23533,
+    "sumo_seed": 7,
+    "vehicles": 266,
+    "last_depart": 1937.98,
+    "file": "data/splits/train/offset_110/light.rou.xml",
+    "sha256": "a6075a7591c60825f2d0d00637914f42c081a567c6c493250bc6dd22b432b1af"
+  },
+  {
+    "split": "train",
+    "scenario": "medium",
+    "seed_offset": 110,
+    "demand_seed": 23534,
+    "sumo_seed": 7,
+    "vehicles": 444,
+    "last_depart": 1181.3,
+    "file": "data/splits/train/offset_110/medium.rou.xml",
+    "sha256": "fd791a4871c1521776c66f339dcaa97a1329cf3b803a0ba73a649d65c2d660d6"
+  },
+  {
+    "split": "train",
+    "scenario": "heavy",
+    "seed_offset": 110,
+    "demand_seed": 23535,
+    "sumo_seed": 7,
+    "vehicles": 666,
+    "last_depart": 813.06,
+    "file": "data/splits/train/offset_110/heavy.rou.xml",
+    "sha256": "f5ca9edcde60833d8fbffbeaf5b6f99dcbfcaacc2e78ed7e490332b79cd7c77b"
+  },
+  {
+    "split": "train",
+    "scenario": "light",
+    "seed_offset": 120,
+    "demand_seed": 23543,
+    "sumo_seed": 7,
+    "vehicles": 266,
+    "last_depart": 1951.66,
+    "file": "data/splits/train/offset_120/light.rou.xml",
+    "sha256": "e3a3396beb6c2dea4cfa76bcae9e4cff6d5e32a6bae3bab7f5e3e3fba3c818a4"
+  },
+  {
+    "split": "train",
+    "scenario": "medium",
+    "seed_offset": 120,
+    "demand_seed": 23544,
+    "sumo_seed": 7,
+    "vehicles": 444,
+    "last_depart": 1175.16,
+    "file": "data/splits/train/offset_120/medium.rou.xml",
+    "sha256": "4e288f693cc1a1a1a0cdf330e7102fa3b8e659914f11f851c5768448d8867fee"
+  },
+  {
+    "split": "train",
+    "scenario": "heavy",
+    "seed_offset": 120,
+    "demand_seed": 23545,
+    "sumo_seed": 7,
+    "vehicles": 666,
+    "last_depart": 813.02,
+    "file": "data/splits/train/offset_120/heavy.rou.xml",
+    "sha256": "b7841270a002a51f6b8ab5c8e316cc699ba466d7119e4ddc9d1c2612a02ec00e"
+  },
+  {
+    "split": "train",
+    "scenario": "light",
+    "seed_offset": 130,
+    "demand_seed": 23553,
+    "sumo_seed": 7,
+    "vehicles": 266,
+    "last_depart": 1925.1,
+    "file": "data/splits/train/offset_130/light.rou.xml",
+    "sha256": "bebc02896f3b577dab4d06521bd95feb65059d850c0e63cc334c8d079d571a8c"
+  },
+  {
+    "split": "train",
+    "scenario": "medium",
+    "seed_offset": 130,
+    "demand_seed": 23554,
+    "sumo_seed": 7,
+    "vehicles": 444,
+    "last_depart": 1180.62,
+    "file": "data/splits/train/offset_130/medium.rou.xml",
+    "sha256": "d04e4f01f27a57a3198d392ca38c27ffca983db01f3c7866fe5482e98d7282f7"
+  },
+  {
+    "split": "train",
+    "scenario": "heavy",
+    "seed_offset": 130,
+    "demand_seed": 23555,
+    "sumo_seed": 7,
+    "vehicles": 666,
+    "last_depart": 812.92,
+    "file": "data/splits/train/offset_130/heavy.rou.xml",
+    "sha256": "f5647c95bab939d51f559ea92a3183753f5e5ce6e62f895e4b211bbac433903a"
+  },
+  {
+    "split": "val",
+    "scenario": "light",
+    "seed_offset": 500,
+    "demand_seed": 23923,
+    "sumo_seed": 11,
+    "vehicles": 266,
+    "last_depart": 1951.06,
+    "file": "data/splits/val/offset_500/light.rou.xml",
+    "sha256": "fe95687d7e65bb8e98bf375bd7a3ba04370bb153bbe83b55b55416784487729e"
+  },
+  {
+    "split": "val",
+    "scenario": "medium",
+    "seed_offset": 500,
+    "demand_seed": 23924,
+    "sumo_seed": 11,
+    "vehicles": 444,
+    "last_depart": 1181.2,
+    "file": "data/splits/val/offset_500/medium.rou.xml",
+    "sha256": "dce1f5e436f03a1c65d8f5681a816eb8eee982bf538c0ad82b937bc998802bc4"
+  },
+  {
+    "split": "val",
+    "scenario": "heavy",
+    "seed_offset": 500,
+    "demand_seed": 23925,
+    "sumo_seed": 11,
+    "vehicles": 666,
+    "last_depart": 814.06,
+    "file": "data/splits/val/offset_500/heavy.rou.xml",
+    "sha256": "0bdf5f7b1dd4cad12263c9c5138c03e22151f757ae8d4df21e4c0c0c118139f2"
+  },
+  {
+    "split": "test",
+    "scenario": "light",
+    "seed_offset": 900,
+    "demand_seed": 24323,
+    "sumo_seed": 13,
+    "vehicles": 266,
+    "last_depart": 1942.85,
+    "file": "data/splits/test/offset_900/light.rou.xml",
+    "sha256": "3f34d96051faadb1b27eae9069ea9fcfcc53c25999c8acbba83fbd062b12a76f"
+  },
+  {
+    "split": "test",
+    "scenario": "medium",
+    "seed_offset": 900,
+    "demand_seed": 24324,
+    "sumo_seed": 13,
+    "vehicles": 444,
+    "last_depart": 1176.9,
+    "file": "data/splits/test/offset_900/medium.rou.xml",
+    "sha256": "d100da22d5f22268eb3a6d2144cff54cbc0c9e7256f06dca48818960f64e939c"
+  },
+  {
+    "split": "test",
+    "scenario": "heavy",
+    "seed_offset": 900,
+    "demand_seed": 24325,
+    "sumo_seed": 13,
+    "vehicles": 666,
+    "last_depart": 814.37,
+    "file": "data/splits/test/offset_900/heavy.rou.xml",
+    "sha256": "3f5a2db484499c092569f8d18d64d7ff547e6e6755e76dee6bdf8ffc5a5c443e"
+  },
+  {
+    "split": "test",
+    "scenario": "light",
+    "seed_offset": 910,
+    "demand_seed": 24333,
+    "sumo_seed": 13,
+    "vehicles": 266,
+    "last_depart": 1942.91,
+    "file": "data/splits/test/offset_910/light.rou.xml",
+    "sha256": "0ca32c581fa195dff54c9fc627e49f0ae1a0e66e38d2dc65a96a943b4a582198"
+  },
+  {
+    "split": "test",
+    "scenario": "medium",
+    "seed_offset": 910,
+    "demand_seed": 24334,
+    "sumo_seed": 13,
+    "vehicles": 444,
+    "last_depart": 1180.6,
+    "file": "data/splits/test/offset_910/medium.rou.xml",
+    "sha256": "6d29fc3bcf0b3d2ecc7eeafb462905ebdda2bb6db6017baf6d315262b2748a09"
+  },
+  {
+    "split": "test",
+    "scenario": "heavy",
+    "seed_offset": 910,
+    "demand_seed": 24335,
+    "sumo_seed": 13,
+    "vehicles": 666,
+    "last_depart": 813.56,
+    "file": "data/splits/test/offset_910/heavy.rou.xml",
+    "sha256": "1746033f8e948b91c6d9c26bf8fa316eb1773c0dcf99c41955e52a8cebe64eb4"
+  }
+]
