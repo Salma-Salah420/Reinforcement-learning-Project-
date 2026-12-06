@@ -115,10 +115,12 @@ Validation curve used for checkpoint selection: [validation_curve.png](../report
 
       python -m src.rl.replay_decision --record reports/task4/xai_example.json
 
-  The script reruns the frozen policy and prints `MATCH` when observation, masks, requested and executed action and reward equal the record.
+  The script checks the replay time, both observations, masks, actions, rejection, reward, and episode-end flags. Action values must match within a relative tolerance of 1e-5 or an absolute tolerance of 1e-6. A mismatch names the differing fields and exits with status 1.
 * **All decision records** of the held-out runs: `reports/task4/decisions/<policy>_test_<scenario>_d<demand seed>.jsonl.gz` (one JSON line per agent per 3 s step: policy, checkpoint, run id, split, scenario, route file, SUMO seed, step, time, agent, observation, `legal_mask`, `policy_mask`, Q-values, requested and executed action, rejection, reward, next observation, terminated, truncated). Read with `pandas.read_json(path, lines=True)`.
 
 ## 8. Reproduce from a fresh checkout
+
+The published `main/best` checkpoints identify the policies used in the comparison and decision logs. Choose a new run name for each training attempt. The trainer reserves the directory before writing; a repeated name exits without changing prior artifacts.
 
 ```sh
 pip install -r requirements.txt            # eclipse-sumo 1.28.0, numpy, pandas, matplotlib, torch
@@ -132,8 +134,9 @@ python -m src.train --algo sarsa --episodes 2 --val-every 1 --levels light --run
 python -m src.evaluate_rl --policies fixed_time longest_queue models/dqn/smoke/best models/sarsa/smoke/best --levels light --out-name _smoke
 
 # full runs used for the results above (about 35 and 50 minutes on 4 CPU cores)
-python -m src.train --algo dqn   --episodes 70  --val-every 10 --run-name main
-python -m src.train --algo sarsa --episodes 100 --val-every 10 --run-name main
+python -m src.train --algo dqn   --episodes 70  --val-every 10 --run-name reproduction
+python -m src.train --algo sarsa --episodes 100 --val-every 10 --run-name reproduction
+python -m src.evaluate_rl --policies models/dqn/reproduction/best models/sarsa/reproduction/best --out-name _reproduction
 
 # held-out comparison, decision logs, plots, ablation, demo, XAI replay
 python -m src.evaluate_rl --log-decisions

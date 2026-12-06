@@ -24,6 +24,7 @@ import argparse
 import csv
 import json
 import random
+import re
 import shutil
 import time
 from pathlib import Path
@@ -272,7 +273,7 @@ def main(argv=None):
     p.add_argument("--val-every", type=int, default=10)
     p.add_argument("--levels", nargs="+", default=list(LEVELS), choices=LEVELS)
     p.add_argument("--seed", type=int, default=0, help="training seed (exploration, file order, init)")
-    p.add_argument("--run-name", default="main")
+    p.add_argument("--run-name", default="main", help="new directory name under models/<algo>")
     p.add_argument("--gamma", type=float, default=0.99)
     p.add_argument("--max-green", type=int, default=120, help="learned-policy max green (s); 0 disables")
     p.add_argument("--eps-start", type=float, default=1.0)
@@ -291,16 +292,20 @@ def main(argv=None):
     p.add_argument("--hidden", type=int, default=64)
     args = p.parse_args(argv)
 
+    if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", args.run_name) or args.run_name.endswith("."):
+        p.error("--run-name must be a single directory name (letters, numbers, '.', '_' or '-').")
+    out = ROOT / "models" / args.algo / args.run_name
+    try:
+        out.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        p.error(f"Training run already exists: {out}. Choose a new --run-name.")
+
     rng = random.Random(args.seed)
     np.random.seed(args.seed)
     train_rows = [r for r in load_manifest("train") if r["scenario"] in args.levels]
     val_rows = [r for r in load_manifest("val") if r["scenario"] in args.levels]
     learner = SARSALearner(args, rng) if args.algo == "sarsa" else DQNLearner(args, rng)
 
-    out = ROOT / "models" / args.algo / args.run_name
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
     base_meta = {
         "algorithm": args.algo,
         "agents": list(AGENTS),

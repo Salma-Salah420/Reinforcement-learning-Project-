@@ -14,6 +14,7 @@ the agent's observation, legal mask, Q-values and chosen action. With
 """
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -57,6 +58,24 @@ def replay(checkpoint, route_file, sumo_seed, step, agent):
         env.close()
 
 
+def decision_mismatches(actual, expected):
+    fields = ("time_s", "observation", "legal_mask", "policy_mask", "requested_action",
+              "executed_action", "rejection", "reward", "next_observation", "terminated", "truncated")
+    mismatches = [key for key in fields if key not in expected or actual[key] != expected[key]]
+    values = actual["q_values"]
+    logged = expected.get("q_values")
+    if values is None:
+        q_match = "q_values" in expected and logged is None
+    else:
+        q_match = (isinstance(logged, list) and len(logged) == len(values)
+                   and all(type(y) in (int, float) and math.isfinite(y)
+                           and math.isclose(x, y, rel_tol=1e-5, abs_tol=1e-6)
+                           for x, y in zip(values, logged)))
+    if not q_match:
+        mismatches.append("q_values")
+    return mismatches
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--record", help="JSON/JSONL decision record to reproduce and verify")
@@ -82,10 +101,11 @@ def main(argv=None):
     result = replay(args.checkpoint, args.route_file, args.sumo_seed, args.step, args.agent)
     print(json.dumps(result, indent=2, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
     if expected is not None:
-        keys = ["observation", "legal_mask", "policy_mask", "requested_action", "executed_action", "reward"]
-        same = all(json.loads(json.dumps(result[k], default=lambda o: o.item())) == expected[k] for k in keys)
-        print("MATCH: replayed decision equals the logged record" if same else "MISMATCH", file=sys.stderr)
-        sys.exit(0 if same else 1)
+        mismatches = decision_mismatches(result, expected)
+        if mismatches:
+            print("MISMATCH: " + ", ".join(mismatches), file=sys.stderr)
+            sys.exit(1)
+        print("MATCH: replayed decision equals the logged record", file=sys.stderr)
 
 
 if __name__ == "__main__":

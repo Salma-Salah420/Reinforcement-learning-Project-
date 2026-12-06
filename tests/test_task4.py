@@ -5,7 +5,9 @@
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,8 @@ from src.agents.controllers import (  # noqa: E402
     FixedTimeController, LongestQueueController, make_policy, masked_argmax,
 )
 from src.agents.features import AGENTS, legal_mask, sarsa_state  # noqa: E402
+from src import train
+from src.rl.replay_decision import decision_mismatches
 
 CHECKPOINTS = [ROOT / "models/dqn/main/best", ROOT / "models/sarsa/main/best"]
 
@@ -24,6 +28,29 @@ def obs(q0=0, q1=0, phase=0, green=0):
 
 
 class Task4(unittest.TestCase):
+    def test_training_preserves_existing_checkpoint(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(train, "ROOT", Path(tmp)):
+            checkpoint = Path(tmp) / "models/sarsa/main/best/q_tables.npz"
+            checkpoint.parent.mkdir(parents=True)
+            checkpoint.write_bytes(b"published checkpoint")
+            for name in ("main", "../outside", str(Path(tmp).resolve())):
+                with self.subTest(name=name), self.assertRaises(SystemExit) as error:
+                    train.main(["--algo", "sarsa", "--run-name", name])
+                self.assertEqual(error.exception.code, 2)
+                self.assertEqual(checkpoint.read_bytes(), b"published checkpoint")
+
+    def test_replay_checks_q_values_and_full_transition(self):
+        sample = json.loads((ROOT / "reports/task4/xai_example.json").read_text(encoding="utf-8"))
+        rounded = [round(q, 6) for q in sample["q_values"]]
+        self.assertEqual(decision_mismatches(sample, {**sample, "q_values": rounded}), [])
+        for key, incorrect in (("q_values", [10000, -10000]), ("q_values", []),
+                               ("next_observation", {}), ("terminated", True), ("truncated", True)):
+            with self.subTest(field=key, value=incorrect):
+                self.assertEqual(decision_mismatches(sample, {**sample, key: incorrect}), [key])
+        baseline = {**sample, "q_values": None}
+        self.assertEqual(decision_mismatches(baseline, baseline), [])
+        self.assertEqual(decision_mismatches(baseline, {**baseline, "q_values": []}), ["q_values"])
+
     def test_mask_blocks_switch_before_minimum_green(self):
         self.assertEqual(legal_mask(obs(phase=1, green=6)).tolist(), [False, True])
         self.assertEqual(legal_mask(obs(phase=1, green=9)).tolist(), [True, True])
@@ -47,8 +74,7 @@ class Task4(unittest.TestCase):
 
     def test_frozen_policies_reload_in_new_process_and_act_legally(self):
         for ckpt in CHECKPOINTS:
-            if not ckpt.exists():
-                self.skipTest(f"{ckpt} not trained yet")
+            self.assertTrue(ckpt.is_dir(), f"Missing published checkpoint: {ckpt}")
             code = (
                 "import sys, json; sys.path.insert(0, '.');"
                 "from src.agents.controllers import make_policy;"
