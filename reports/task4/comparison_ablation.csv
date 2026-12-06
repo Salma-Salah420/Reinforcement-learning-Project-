@@ -1,0 +1,4 @@
+scenario,controller,runs,mean_waiting_time_s,completion_rate,arrived,scheduled,remaining,truncated_runs,mean_waiting_time_arrived_s,episode_return
+light,longest_queue_max120,2,3.6902443609022533,1.0,532,532,0,0,3.6902443609022533,-370.5
+medium,longest_queue_max120,2,6.020518018018018,1.0,888,888,0,0,6.020518018018018,-815.0
+heavy,longest_queue_max120,2,1833.9348498498507,0.40015015015015015,533,1332,799,2,23.969944265686074,-78371.0

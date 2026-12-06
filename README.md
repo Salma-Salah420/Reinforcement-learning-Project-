@@ -30,6 +30,8 @@
 | [data/final](data/final/) | سجل العرض، جدول البذور وبصمات الملفات، وعدد العربيات عند نهاية الحلقة |
 | [scripts/run_trace.py](scripts/run_trace.py) | إعادة توليد سجل السيناريو الخفيف بسياسة تثبيت المرحلة صفر |
 | [tests](tests/) | اختبارات استلام البيئة وإعادة تشغيل المقارنة المرجعية |
+| [src/agents](src/agents/) و[src/train.py](src/train.py) | التاسك 4: الـ baselines والـ DQN والـ SARSA بواجهة `act(obs, mask)` موحدة، وتدريبهم |
+| [models](models/) و[reports/task4](reports/task4/) | الموديلات المتجمدة، ومقارنة الـ held-out، والرسومات، وسجل القرارات لزينب. [شرح التاسك 4 وأوامر التشغيل](docs/task4-implementation.md) |
 | [docs/team-plan.pdf](docs/team-plan.pdf) | خطة توزيع الشغل الأصلية. الملفات اللي اتسلّمت فعليًا موضحة في دليل البيئة |
 
 ## التحقق من النسخة

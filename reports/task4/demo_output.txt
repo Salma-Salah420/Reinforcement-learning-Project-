@@ -1,0 +1,24 @@
+
+=== DQN (models/dqn/main/best) on data/splits/test/offset_900/medium.rou.xml, SUMO seed 13 ===
+t=  150s | tahrir: q=(0,1) phase=0 green=9s -> request 1 | mesaha: q=(1,0) phase=0 green=150s -> request 0
+t=  153s | tahrir: q=(0,1) phase=1 green=0s -> request 1 | mesaha: q=(0,0) phase=0 green=153s -> request 0
+t=  156s | tahrir: q=(0,0) phase=1 green=3s -> request 1 | mesaha: q=(0,0) phase=0 green=156s -> request 0
+t=  159s | tahrir: q=(0,0) phase=1 green=6s -> request 1 | mesaha: q=(0,0) phase=0 green=159s -> request 0
+t=  162s | tahrir: q=(0,0) phase=1 green=9s -> request 1 | mesaha: q=(0,0) phase=0 green=162s -> request 0
+t=  165s | tahrir: q=(0,0) phase=1 green=12s -> request 1 | mesaha: q=(0,0) phase=0 green=165s -> request 0
+t=  168s | tahrir: q=(0,0) phase=1 green=15s -> request 1 | mesaha: q=(0,0) phase=0 green=168s -> request 0
+t=  171s | tahrir: q=(0,0) phase=1 green=18s -> request 1 | mesaha: q=(0,0) phase=0 green=171s -> request 0
+t=  174s | tahrir: q=(0,0) phase=1 green=21s -> request 1 | mesaha: q=(0,0) phase=0 green=174s -> request 0
+t=  177s | tahrir: q=(0,0) phase=1 green=24s -> request 1 | mesaha: q=(0,0) phase=0 green=177s -> request 0
+t=  180s | tahrir: q=(1,0) phase=1 green=27s -> request 0 | mesaha: q=(0,0) phase=0 green=180s -> request 0
+t=  183s | tahrir: q=(1,0) phase=0 green=0s -> request 0 | mesaha: q=(0,0) phase=0 green=183s -> request 0
+t=  186s | tahrir: q=(0,0) phase=0 green=3s -> request 0 | mesaha: q=(0,0) phase=0 green=186s -> request 0
+t=  189s | tahrir: q=(0,1) phase=0 green=6s -> request 0 | mesaha: q=(0,0) phase=0 green=189s -> request 0
+t=  192s | tahrir: q=(0,1) phase=0 green=9s -> request 1 | mesaha: q=(0,0) phase=0 green=192s -> request 0
+t=  195s | tahrir: q=(0,1) phase=1 green=0s -> request 1 | mesaha: q=(0,0) phase=0 green=195s -> request 0
+t=  198s | tahrir: q=(1,0) phase=1 green=3s -> request 1 | mesaha: q=(0,0) phase=0 green=198s -> request 0
+t=  201s | tahrir: q=(2,0) phase=1 green=6s -> request 1 | mesaha: q=(0,0) phase=0 green=201s -> request 0
+t=  204s | tahrir: q=(2,0) phase=1 green=9s -> request 0 | mesaha: q=(0,0) phase=0 green=204s -> request 0
+t=  207s | tahrir: q=(3,0) phase=0 green=0s -> request 0 | mesaha: q=(0,0) phase=0 green=207s -> request 0
+after 210 s: arrived 55/444, vehicles still expected 389
+

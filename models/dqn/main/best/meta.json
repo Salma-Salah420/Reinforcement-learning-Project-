@@ -1,0 +1,152 @@
+{
+  "algorithm": "dqn",
+  "agents": [
+    "bridge",
+    "tahrir",
+    "mesaha",
+    "degaulle"
+  ],
+  "parameter_sharing": false,
+  "phase_mapping": "action k requests phase k; phase k gives green to the approaches counted in queue_k (k in {0, 1}); the environment inserts the 3 s transition and rejects switches before 9 s of green",
+  "decision_interval_s": 3,
+  "minimum_green_s": 9,
+  "horizon_s": 3600,
+  "reward": "-(queue_0 + queue_1) per agent, divided by reward_scale for learning",
+  "terminal_handling": "natural termination: target=r; 3600 s truncation: bootstrap from s'",
+  "hyperparameters": {
+    "gamma": 0.99,
+    "lr": 0.001,
+    "batch_size": 64,
+    "buffer_size": 50000,
+    "target_update_every_grad_steps": 250,
+    "train_every_env_steps": 2,
+    "warmup_transitions": 1000,
+    "hidden": 64,
+    "loss": "smooth_l1 (Huber)",
+    "optimizer": "Adam",
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_fraction": 0.6,
+    "reward_scale": 10.0
+  },
+  "max_green_s": 120,
+  "policy_mask": "environment mask (switch only after 9 s green) plus, for learned agents, hold removed after max_green_s of green while the other phase has a queue",
+  "training_seed": 0,
+  "train_files": [
+    {
+      "file": "data/splits/train/offset_100/light.rou.xml",
+      "sha256": "2f640e2afa983d5f3320497fca6e345953039d1887d599149fb2bdf4b80a6c6d",
+      "demand_seed": 23523,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_100/medium.rou.xml",
+      "sha256": "c3db88acc3263101d95c9564180c918e110a45ea6ffc5e198be5c1df0acef30f",
+      "demand_seed": 23524,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_100/heavy.rou.xml",
+      "sha256": "a072a664612eb2e47c0af6b6c9d9720018c697cea571762ab80d5965ad771bff",
+      "demand_seed": 23525,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_110/light.rou.xml",
+      "sha256": "a6075a7591c60825f2d0d00637914f42c081a567c6c493250bc6dd22b432b1af",
+      "demand_seed": 23533,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_110/medium.rou.xml",
+      "sha256": "fd791a4871c1521776c66f339dcaa97a1329cf3b803a0ba73a649d65c2d660d6",
+      "demand_seed": 23534,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_110/heavy.rou.xml",
+      "sha256": "f5ca9edcde60833d8fbffbeaf5b6f99dcbfcaacc2e78ed7e490332b79cd7c77b",
+      "demand_seed": 23535,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_120/light.rou.xml",
+      "sha256": "e3a3396beb6c2dea4cfa76bcae9e4cff6d5e32a6bae3bab7f5e3e3fba3c818a4",
+      "demand_seed": 23543,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_120/medium.rou.xml",
+      "sha256": "4e288f693cc1a1a1a0cdf330e7102fa3b8e659914f11f851c5768448d8867fee",
+      "demand_seed": 23544,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_120/heavy.rou.xml",
+      "sha256": "b7841270a002a51f6b8ab5c8e316cc699ba466d7119e4ddc9d1c2612a02ec00e",
+      "demand_seed": 23545,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_130/light.rou.xml",
+      "sha256": "bebc02896f3b577dab4d06521bd95feb65059d850c0e63cc334c8d079d571a8c",
+      "demand_seed": 23553,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_130/medium.rou.xml",
+      "sha256": "d04e4f01f27a57a3198d392ca38c27ffca983db01f3c7866fe5482e98d7282f7",
+      "demand_seed": 23554,
+      "sumo_seed": 7
+    },
+    {
+      "file": "data/splits/train/offset_130/heavy.rou.xml",
+      "sha256": "f5647c95bab939d51f559ea92a3183753f5e5ce6e62f895e4b211bbac433903a",
+      "demand_seed": 23555,
+      "sumo_seed": 7
+    }
+  ],
+  "validation_files": [
+    {
+      "file": "data/splits/val/offset_500/light.rou.xml",
+      "sha256": "fe95687d7e65bb8e98bf375bd7a3ba04370bb153bbe83b55b55416784487729e",
+      "demand_seed": 23923,
+      "sumo_seed": 11
+    },
+    {
+      "file": "data/splits/val/offset_500/medium.rou.xml",
+      "sha256": "dce1f5e436f03a1c65d8f5681a816eb8eee982bf538c0ad82b937bc998802bc4",
+      "demand_seed": 23924,
+      "sumo_seed": 11
+    },
+    {
+      "file": "data/splits/val/offset_500/heavy.rou.xml",
+      "sha256": "0bdf5f7b1dd4cad12263c9c5138c03e22151f757ae8d4df21e4c0c0c118139f2",
+      "demand_seed": 23925,
+      "sumo_seed": 11
+    }
+  ],
+  "command": "python -m src.train --algo dqn --episodes 70 --val-every 10 --run-name main",
+  "episode": 70,
+  "feature_order": [
+    "queue_0",
+    "queue_1",
+    "queue_diff",
+    "phase",
+    "green_seconds",
+    "can_switch"
+  ],
+  "normalization": {
+    "queue_scale": 20.0,
+    "green_scale": 60.0,
+    "green_clip": 2.0
+  },
+  "network": "MLP 6-64-64-2, ReLU",
+  "grad_steps": 23499,
+  "env_steps": 47996,
+  "selected_episode": 70,
+  "selection_rule": "highest mean validation completion rate (ties: lower mean waiting time)",
+  "validation_mean_waiting_time_s": 53.2393484273747,
+  "validation_completion_rate": 1.0,
+  "selected_from": "models/dqn/main/ep_070"
+}

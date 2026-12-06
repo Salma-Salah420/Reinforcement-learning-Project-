@@ -1,2 +1,7 @@
 # Optional pip installation of the simulator. A system installation of the same version also works.
 eclipse-sumo==1.28.0
+# Task 4 (RL training, evaluation and plots)
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+torch>=2.1
