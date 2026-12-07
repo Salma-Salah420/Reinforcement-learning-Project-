@@ -1,0 +1,312 @@
+[
+  {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|medium|d24324|s13",
+    "step": 51,
+    "time_s": 150,
+    "agent": "bridge",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 1,
+      "green_seconds": 6,
+      "can_switch": false
+    },
+    "legal_mask": [
+      false,
+      true
+    ],
+    "policy_mask": [
+      false,
+      true
+    ],
+    "requested_action": 1,
+    "executed_action": 1,
+    "rejection": null,
+    "tree_rule": [
+      "phase > 0.5",
+      "queue_0 <= 1.5",
+      "queue_0 <= 0.5",
+      "queue_1 <= 2.5"
+    ],
+    "tree_phase": 1,
+    "tree_agrees": true,
+    "timing_guard": "minimum green",
+    "masked_tree_phase": 1,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "bridge"
+    },
+    "importance": [
+      {
+        "policy": "dqn",
+        "agent": "bridge",
+        "group": "phase",
+        "eligible": "869",
+        "two_choice": "2878",
+        "change_fraction": "0.35443037974683544",
+        "repeat_sd": "0.004602991944764101",
+        "repeats": "5",
+        "seed": "51"
+      },
+      {
+        "policy": "dqn",
+        "agent": "bridge",
+        "group": "queues",
+        "eligible": "2308",
+        "two_choice": "2878",
+        "change_fraction": "0.11005199306759099",
+        "repeat_sd": "0.005589086827243365",
+        "repeats": "5",
+        "seed": "51"
+      },
+      {
+        "policy": "dqn",
+        "agent": "bridge",
+        "group": "timing",
+        "eligible": "2808",
+        "two_choice": "2878",
+        "change_fraction": "0.06467236467236467",
+        "repeat_sd": "0.0009449073476796002",
+        "repeats": "5",
+        "seed": "51"
+      }
+    ]
+  },
+  {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|medium|d24324|s13",
+    "step": 51,
+    "time_s": 150,
+    "agent": "tahrir",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 1,
+      "phase": 0,
+      "green_seconds": 9,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 1,
+    "executed_action": 1,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "can_switch > 0.5",
+      "queue_1 > 0.5",
+      "queue_0 <= 0.5"
+    ],
+    "tree_phase": 1,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 1,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "tahrir"
+    },
+    "importance": [
+      {
+        "policy": "dqn",
+        "agent": "tahrir",
+        "group": "phase",
+        "eligible": "551",
+        "two_choice": "2834",
+        "change_fraction": "0.3259528130671506",
+        "repeat_sd": "0.01597096188747731",
+        "repeats": "5",
+        "seed": "51"
+      },
+      {
+        "policy": "dqn",
+        "agent": "tahrir",
+        "group": "queues",
+        "eligible": "1687",
+        "two_choice": "2834",
+        "change_fraction": "0.15198577356253706",
+        "repeat_sd": "0.006063645217567011",
+        "repeats": "5",
+        "seed": "51"
+      },
+      {
+        "policy": "dqn",
+        "agent": "tahrir",
+        "group": "timing",
+        "eligible": "2765",
+        "two_choice": "2834",
+        "change_fraction": "0.05439421338155516",
+        "repeat_sd": "0.001244459351470904",
+        "repeats": "5",
+        "seed": "51"
+      }
+    ]
+  },
+  {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|medium|d24324|s13",
+    "step": 51,
+    "time_s": 150,
+    "agent": "bridge",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 1,
+      "green_seconds": 6,
+      "can_switch": false
+    },
+    "legal_mask": [
+      false,
+      true
+    ],
+    "policy_mask": [
+      false,
+      true
+    ],
+    "requested_action": 1,
+    "executed_action": 1,
+    "rejection": null,
+    "tree_rule": [
+      "phase > 0.5",
+      "green_seconds <= 118.5",
+      "queue_1 <= 0.5",
+      "queue_0 <= 0.5",
+      "green_seconds <= 61.5"
+    ],
+    "tree_phase": 1,
+    "tree_agrees": true,
+    "timing_guard": "minimum green",
+    "masked_tree_phase": 1,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "bridge"
+    },
+    "importance": [
+      {
+        "policy": "sarsa",
+        "agent": "bridge",
+        "group": "phase",
+        "eligible": "1209",
+        "two_choice": "2770",
+        "change_fraction": "0.31430934656741105",
+        "repeat_sd": "0.012335055008970893",
+        "repeats": "5",
+        "seed": "51"
+      },
+      {
+        "policy": "sarsa",
+        "agent": "bridge",
+        "group": "queues",
+        "eligible": "2267",
+        "two_choice": "2770",
+        "change_fraction": "0.13745037494486106",
+        "repeat_sd": "0.0055629052564391485",
+        "repeats": "5",
+        "seed": "51"
+      },
+      {
+        "policy": "sarsa",
+        "agent": "bridge",
+        "group": "timing",
+        "eligible": "2688",
+        "two_choice": "2770",
+        "change_fraction": "0.05029761904761905",
+        "repeat_sd": "0.0019741814228305932",
+        "repeats": "5",
+        "seed": "51"
+      }
+    ]
+  },
+  {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|medium|d24324|s13",
+    "step": 51,
+    "time_s": 150,
+    "agent": "tahrir",
+    "observation": {
+      "queue_0": 6,
+      "queue_1": 0,
+      "phase": 1,
+      "green_seconds": 60,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 1,
+    "executed_action": 1,
+    "rejection": null,
+    "tree_rule": [
+      "phase > 0.5",
+      "green_seconds <= 118.5",
+      "queue_0 > 0.5",
+      "queue_0 > 5.5",
+      "queue_1 <= 0.5"
+    ],
+    "tree_phase": 1,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 1,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "tahrir"
+    },
+    "importance": [
+      {
+        "policy": "sarsa",
+        "agent": "tahrir",
+        "group": "phase",
+        "eligible": "2111",
+        "two_choice": "3085",
+        "change_fraction": "0.48318332543818093",
+        "repeat_sd": "0.013729395306669301",
+        "repeats": "5",
+        "seed": "51"
+      },
+      {
+        "policy": "sarsa",
+        "agent": "tahrir",
+        "group": "queues",
+        "eligible": "1775",
+        "two_choice": "3085",
+        "change_fraction": "0.12056338028169014",
+        "repeat_sd": "0.005380207948760932",
+        "repeats": "5",
+        "seed": "51"
+      },
+      {
+        "policy": "sarsa",
+        "agent": "tahrir",
+        "group": "timing",
+        "eligible": "3059",
+        "two_choice": "3085",
+        "change_fraction": "0.06538084341288002",
+        "repeat_sd": "0.0009246247547388669",
+        "repeats": "5",
+        "seed": "51"
+      }
+    ]
+  }
+]

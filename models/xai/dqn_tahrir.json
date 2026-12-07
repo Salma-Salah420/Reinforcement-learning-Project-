@@ -1,0 +1,72 @@
+{
+  "checkpoint": "models/dqn/main/best",
+  "agent": "tahrir",
+  "features": [
+    "queue_0",
+    "queue_1",
+    "phase",
+    "green_seconds",
+    "can_switch"
+  ],
+  "root": {
+    "feature": "phase",
+    "threshold": 0.5,
+    "left": {
+      "feature": "can_switch",
+      "threshold": 0.5,
+      "left": {
+        "phase": 0
+      },
+      "right": {
+        "feature": "queue_1",
+        "threshold": 0.5,
+        "left": {
+          "feature": "green_seconds",
+          "threshold": 16.5,
+          "left": {
+            "phase": 0
+          },
+          "right": {
+            "phase": 1
+          }
+        },
+        "right": {
+          "feature": "queue_0",
+          "threshold": 0.5,
+          "left": {
+            "phase": 1
+          },
+          "right": {
+            "phase": 0
+          }
+        }
+      }
+    },
+    "right": {
+      "feature": "queue_0",
+      "threshold": 0.5,
+      "left": {
+        "phase": 1
+      },
+      "right": {
+        "feature": "green_seconds",
+        "threshold": 118.5,
+        "left": {
+          "feature": "green_seconds",
+          "threshold": 37.5,
+          "left": {
+            "phase": 1
+          },
+          "right": {
+            "phase": 1
+          }
+        },
+        "right": {
+          "phase": 0
+        }
+      }
+    }
+  },
+  "depth": 4,
+  "validation_accuracy": 0.9689873417721518
+}

@@ -1,0 +1,675 @@
+{
+  "dqn_bridge_True": {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|light|d24323|s13",
+    "step": 4,
+    "time_s": 9,
+    "agent": "bridge",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 0,
+      "green_seconds": 9,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "can_switch > 0.5",
+      "queue_1 <= 0.5",
+      "green_seconds <= 37.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "bridge"
+    }
+  },
+  "dqn_bridge_False": {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|light|d24323|s13",
+    "step": 504,
+    "time_s": 1509,
+    "agent": "bridge",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 2,
+      "phase": 0,
+      "green_seconds": 15,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 1,
+    "executed_action": 1,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "can_switch > 0.5",
+      "queue_1 > 0.5",
+      "green_seconds > 10.5",
+      "green_seconds <= 22.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": false,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": false,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "bridge"
+    }
+  },
+  "dqn_tahrir_True": {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|light|d24323|s13",
+    "step": 4,
+    "time_s": 9,
+    "agent": "tahrir",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 0,
+      "green_seconds": 9,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "can_switch > 0.5",
+      "queue_1 <= 0.5",
+      "green_seconds <= 16.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "tahrir"
+    }
+  },
+  "dqn_tahrir_False": {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|light|d24323|s13",
+    "step": 16,
+    "time_s": 45,
+    "agent": "tahrir",
+    "observation": {
+      "queue_0": 1,
+      "queue_1": 0,
+      "phase": 1,
+      "green_seconds": 24,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase > 0.5",
+      "queue_0 > 0.5",
+      "green_seconds <= 118.5",
+      "green_seconds <= 37.5"
+    ],
+    "tree_phase": 1,
+    "tree_agrees": false,
+    "timing_guard": null,
+    "masked_tree_phase": 1,
+    "agrees": false,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "tahrir"
+    }
+  },
+  "dqn_mesaha_True": {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|light|d24323|s13",
+    "step": 4,
+    "time_s": 9,
+    "agent": "mesaha",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 0,
+      "green_seconds": 9,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "queue_0 <= 6.5",
+      "queue_1 <= 0.5",
+      "queue_0 <= 5.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "mesaha"
+    }
+  },
+  "dqn_mesaha_False": {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|heavy|d24325|s13",
+    "step": 38,
+    "time_s": 111,
+    "agent": "mesaha",
+    "observation": {
+      "queue_0": 1,
+      "queue_1": 1,
+      "phase": 0,
+      "green_seconds": 111,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "queue_0 <= 6.5",
+      "queue_1 > 0.5",
+      "green_seconds > 109.5"
+    ],
+    "tree_phase": 1,
+    "tree_agrees": false,
+    "timing_guard": null,
+    "masked_tree_phase": 1,
+    "agrees": false,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "mesaha"
+    }
+  },
+  "dqn_degaulle_True": {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|light|d24323|s13",
+    "step": 4,
+    "time_s": 9,
+    "agent": "degaulle",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 0,
+      "green_seconds": 9,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "queue_1 <= 0.5",
+      "queue_0 <= 2.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "degaulle"
+    }
+  },
+  "dqn_degaulle_False": {
+    "policy": "dqn",
+    "checkpoint": "models/dqn/main/best",
+    "run_id": "dqn|test|heavy|d24325|s13",
+    "step": 107,
+    "time_s": 318,
+    "agent": "degaulle",
+    "observation": {
+      "queue_0": 5,
+      "queue_1": 5,
+      "phase": 0,
+      "green_seconds": 30,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "queue_1 > 0.5",
+      "green_seconds > 28.5",
+      "green_seconds <= 91.5",
+      "queue_1 > 1.5"
+    ],
+    "tree_phase": 1,
+    "tree_agrees": false,
+    "timing_guard": null,
+    "masked_tree_phase": 1,
+    "agrees": false,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "dqn",
+      "agent": "degaulle"
+    }
+  },
+  "sarsa_bridge_True": {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|light|d24323|s13",
+    "step": 4,
+    "time_s": 9,
+    "agent": "bridge",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 0,
+      "green_seconds": 9,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "green_seconds <= 118.5",
+      "green_seconds <= 19.5",
+      "green_seconds > 7.5",
+      "queue_1 <= 0.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "bridge"
+    }
+  },
+  "sarsa_bridge_False": {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|light|d24323|s13",
+    "step": 97,
+    "time_s": 288,
+    "agent": "bridge",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 1,
+      "phase": 0,
+      "green_seconds": 24,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 1,
+    "executed_action": 1,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "green_seconds <= 118.5",
+      "green_seconds > 19.5",
+      "green_seconds <= 40.5",
+      "queue_0 <= 0.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": false,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": false,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "bridge"
+    }
+  },
+  "sarsa_tahrir_True": {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|light|d24323|s13",
+    "step": 4,
+    "time_s": 9,
+    "agent": "tahrir",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 0,
+      "green_seconds": 9,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "green_seconds <= 118.5",
+      "queue_0 <= 0.5",
+      "queue_1 <= 0.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "tahrir"
+    }
+  },
+  "sarsa_tahrir_False": {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|light|d24323|s13",
+    "step": 266,
+    "time_s": 795,
+    "agent": "tahrir",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 1,
+      "phase": 0,
+      "green_seconds": 36,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "green_seconds <= 118.5",
+      "queue_0 <= 0.5",
+      "queue_1 > 0.5",
+      "green_seconds > 7.5"
+    ],
+    "tree_phase": 1,
+    "tree_agrees": false,
+    "timing_guard": null,
+    "masked_tree_phase": 1,
+    "agrees": false,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "tahrir"
+    }
+  },
+  "sarsa_mesaha_True": {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|light|d24323|s13",
+    "step": 4,
+    "time_s": 9,
+    "agent": "mesaha",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 0,
+      "green_seconds": 9,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "queue_1 <= 0.5",
+      "queue_0 <= 0.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "mesaha"
+    }
+  },
+  "sarsa_mesaha_False": {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|heavy|d24325|s13",
+    "step": 34,
+    "time_s": 99,
+    "agent": "mesaha",
+    "observation": {
+      "queue_0": 2,
+      "queue_1": 1,
+      "phase": 0,
+      "green_seconds": 99,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 1,
+    "executed_action": 1,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "queue_1 > 0.5",
+      "green_seconds <= 118.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": false,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": false,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "mesaha"
+    }
+  },
+  "sarsa_degaulle_True": {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|light|d24323|s13",
+    "step": 4,
+    "time_s": 9,
+    "agent": "degaulle",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 0,
+      "green_seconds": 9,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 0,
+    "executed_action": 0,
+    "rejection": null,
+    "tree_rule": [
+      "phase <= 0.5",
+      "queue_1 <= 0.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": true,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": true,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "degaulle"
+    }
+  },
+  "sarsa_degaulle_False": {
+    "policy": "sarsa",
+    "checkpoint": "models/sarsa/main/best",
+    "run_id": "sarsa|test|light|d24323|s13",
+    "step": 106,
+    "time_s": 315,
+    "agent": "degaulle",
+    "observation": {
+      "queue_0": 0,
+      "queue_1": 0,
+      "phase": 1,
+      "green_seconds": 21,
+      "can_switch": true
+    },
+    "legal_mask": [
+      true,
+      true
+    ],
+    "policy_mask": [
+      true,
+      true
+    ],
+    "requested_action": 1,
+    "executed_action": 1,
+    "rejection": null,
+    "tree_rule": [
+      "phase > 0.5",
+      "green_seconds <= 118.5",
+      "queue_1 <= 0.5",
+      "green_seconds > 19.5",
+      "green_seconds <= 22.5"
+    ],
+    "tree_phase": 0,
+    "tree_agrees": false,
+    "timing_guard": null,
+    "masked_tree_phase": 0,
+    "agrees": false,
+    "aggregate_importance": {
+      "file": "reports/task5/importance.csv",
+      "policy": "sarsa",
+      "agent": "degaulle"
+    }
+  }
+}

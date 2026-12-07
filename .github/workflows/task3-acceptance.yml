@@ -38,7 +38,7 @@ jobs:
         run: python -m pip install numpy torch --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Verify learned policies and review regressions
         if: matrix.check == 'policies'
-        run: python tests/test_task4.py
+        run: python -m unittest discover -s tests
       - name: Replay Zeinab's published decision on SUMO
         if: matrix.check == 'policies'
         run: python -m src.rl.replay_decision --record reports/task4/xai_example.json
