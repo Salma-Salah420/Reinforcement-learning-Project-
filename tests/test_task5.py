@@ -1,4 +1,5 @@
 import csv
+import gzip
 import json
 import unittest
 from pathlib import Path
@@ -89,6 +90,51 @@ class Task5Tests(unittest.TestCase):
             self.assertEqual(checks["required_fields"]["failed"], "2")
             self.assertEqual(checks["required_fields"]["passed"], "1")
             self.assertEqual(checks["source"]["passed"], "1")
+
+    def test_corrupt_rows_are_reported_and_next_decision_is_checked(self):
+        route = next(row for row in route_rows() if row["file"] == self.record["route_file"])
+        obs = self.record["observation"]
+        missing_rejection = dict(self.record)
+        del missing_rejection["rejection"]
+        rows = [
+            missing_rejection,
+            dict(self.record, observation=dict(obs, phase=2)),
+            dict(self.record, policy_mask=[]),
+            dict(self.record, executed_action=0),
+            dict(self.record, rejection={"reason": "minimum_green_not_met"}),
+        ]
+        with TemporaryDirectory() as directory:
+            output = Path(directory)
+            source = output / "test.jsonl.gz"
+            with gzip.open(source, "wt", encoding="utf-8") as stream:
+                for row in rows:
+                    stream.write(json.dumps(row) + "\n")
+                stream.write("{bad json}\n")
+                stream.write(json.dumps(self.record) + "\n")
+            with (patch.object(validate, "OUT", output), patch.object(validate, "POLICIES", ("dqn",)),
+                  patch.object(validate, "route_rows", return_value=[route]),
+                  patch.object(validate, "log_path", return_value=source)):
+                with self.assertRaisesRegex(ValueError, "quality_checks.csv"):
+                    validate.main()
+            with (output / "quality_failures.csv").open(newline="") as stream:
+                failures = {(r["line"], r["check"]) for r in csv.DictReader(stream)}
+            for line, check in enumerate(("required_fields", "features", "masks", "execution",
+                                          "execution", "required_fields"), start=1):
+                self.assertIn((str(line), check), failures)
+            with (output / "quality_checks.csv").open(newline="") as stream:
+                counts = {r["check"]: r for r in csv.DictReader(stream)}
+            self.assertEqual(counts["source"]["passed"], "5")
+            self.assertNotIn(("7", "execution"), failures)
+
+    def test_rejected_switch_requires_environment_reason_and_timing(self):
+        obs = dict(self.record["observation"], green_seconds=6, can_switch=False)
+        reason = dict(reason="minimum_green_not_met", green_elapsed_seconds=6,
+                      minimum_green_seconds=9, remaining_seconds=3)
+        row = dict(self.record, observation=obs, requested_action=1, executed_action=0, rejection=reason)
+        self.assertTrue(validate.execution_matches(row))
+        for rejection in (None, {}, dict(reason, remaining_seconds=1), dict(reason, reason="unknown")):
+            self.assertFalse(validate.execution_matches(dict(row, rejection=rejection)))
+        self.assertFalse(validate.execution_matches(dict(row, executed_action=1)))
 
     def test_fidelity_denominators(self):
         with (OUT / "fidelity.csv").open() as stream:

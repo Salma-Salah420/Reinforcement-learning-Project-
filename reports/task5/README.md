@@ -26,6 +26,8 @@ Each bar is the average fraction of choices changed among the decisions eligible
 
 Use Python with the project requirements. For simulation, set SUMO_HOME to a SUMO 1.28.0 installation containing bin/sumo.exe on Windows, or expose the binary on PATH. The simulator runs headless. Commands below can also be run separately.
 
+On Windows with Anaconda, if the importance command exits with OpenMP error #15, set `$env:MKL_THREADING_LAYER = 'SEQUENTIAL'` in the same PowerShell session and rerun the command.
+
 ```sh
 python -m pip install -r requirements.txt
 python -m src.evaluate
@@ -59,4 +61,4 @@ The [rule examples](rules.json) include disagreements. At Bridge on step 504 of 
 
 ## Verification
 
-[Per-check counts](quality_checks.csv) cover required fields, route provenance, decision keys, observation values, masks, actions and complete episode boundaries for training, validation and test. [Missing-field details](quality_missing_fields.csv) identify each affected log, line and field. The validator continues through the remaining rows and writes both reports before returning a failure. Thirteen Task 4/5 unit and integration tests passed, including checks that the GUI explanations match their original decisions, that the full importance rankings and eligible counts match the CSV, and that malformed records are reported. The earlier SUMO run passed seven Task 3 acceptance tests and verified all 444 reference-policy arrivals.
+[Per-check counts](quality_checks.csv) cover all three splits. [Missing fields](quality_missing_fields.csv) and [failure details](quality_failures.csv) identify each affected log, line and reason. The validator checks policy eligibility and SUMO execution separately, continues after a malformed record and returns a failure after writing the reports. See the [review and verification report](review.md) for the regression cases, results and GUI handoff assessment.
