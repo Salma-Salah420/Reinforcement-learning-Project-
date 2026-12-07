@@ -43,3 +43,7 @@ python -m src.env.snapshot --time-seconds 21
 ```
 
 الأمر الأول بيراجع بيانات الطلب وتسجيل قرارات الوكلاء ومواقع العربيات. التاني بيعيد تشغيل المقارنة وبيطابق وصول الـ٤٤٤ عربية. التالت بيعرض لقطة من السجل المحفوظ. [تفاصيل اختبارات الاستلام](docs/task3-acceptance.md)
+
+## Task 5
+
+[Evaluation, XAI results, reproduction commands and demo status](reports/task5/README.md)

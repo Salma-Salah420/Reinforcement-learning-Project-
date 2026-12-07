@@ -1,0 +1,18 @@
+dqn | bridge | 150 s | requested 1, executed 1 | tree 1 (phase > 0.5 and queue_0 <= 1.5 and queue_0 <= 0.5 and queue_1 <= 2.5) | guard: minimum green | agreement after mask: True
+  phase: changed fraction 0.35443037974683544 across 869 eligible decisions
+  queues: changed fraction 0.11005199306759099 across 2308 eligible decisions
+  timing: changed fraction 0.06467236467236467 across 2808 eligible decisions
+dqn | tahrir | 150 s | requested 1, executed 1 | tree 1 (phase <= 0.5 and can_switch > 0.5 and queue_1 > 0.5 and queue_0 <= 0.5) | guard: None | agreement after mask: True
+  phase: changed fraction 0.3259528130671506 across 551 eligible decisions
+  queues: changed fraction 0.15198577356253706 across 1687 eligible decisions
+  timing: changed fraction 0.05439421338155516 across 2765 eligible decisions
+sarsa | bridge | 150 s | requested 1, executed 1 | tree 1 (phase > 0.5 and green_seconds <= 118.5 and queue_1 <= 0.5 and queue_0 <= 0.5 and green_seconds <= 61.5) | guard: minimum green | agreement after mask: True
+  phase: changed fraction 0.31430934656741105 across 1209 eligible decisions
+  queues: changed fraction 0.13745037494486106 across 2267 eligible decisions
+  timing: changed fraction 0.05029761904761905 across 2688 eligible decisions
+sarsa | tahrir | 150 s | requested 1, executed 1 | tree 1 (phase > 0.5 and green_seconds <= 118.5 and queue_0 > 0.5 and queue_0 > 5.5 and queue_1 <= 0.5) | guard: None | agreement after mask: True
+  phase: changed fraction 0.48318332543818093 across 2111 eligible decisions
+  queues: changed fraction 0.12056338028169014 across 1775 eligible decisions
+  timing: changed fraction 0.06538084341288002 across 3059 eligible decisions
+
+Limitation - At Bridge, the decision tree matched DQN on 70.6% of held-out decisions where both phases were available. The displayed rule explains the tree's prediction and may differ from the controller's actual choice.

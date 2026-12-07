@@ -1,0 +1,121 @@
+{
+  "checkpoint": "models/sarsa/main/best",
+  "agent": "degaulle",
+  "features": [
+    "queue_0",
+    "queue_1",
+    "phase",
+    "green_seconds",
+    "can_switch"
+  ],
+  "root": {
+    "feature": "phase",
+    "threshold": 0.5,
+    "left": {
+      "feature": "queue_1",
+      "threshold": 0.5,
+      "left": {
+        "phase": 0
+      },
+      "right": {
+        "feature": "queue_1",
+        "threshold": 1.5,
+        "left": {
+          "feature": "can_switch",
+          "threshold": 0.5,
+          "left": {
+            "phase": 0
+          },
+          "right": {
+            "feature": "green_seconds",
+            "threshold": 22.5,
+            "left": {
+              "phase": 1
+            },
+            "right": {
+              "phase": 1
+            }
+          }
+        },
+        "right": {
+          "feature": "green_seconds",
+          "threshold": 118.5,
+          "left": {
+            "feature": "queue_0",
+            "threshold": 2.5,
+            "left": {
+              "phase": 0
+            },
+            "right": {
+              "phase": 0
+            }
+          },
+          "right": {
+            "phase": 1
+          }
+        }
+      }
+    },
+    "right": {
+      "feature": "green_seconds",
+      "threshold": 118.5,
+      "left": {
+        "feature": "queue_1",
+        "threshold": 0.5,
+        "left": {
+          "feature": "green_seconds",
+          "threshold": 19.5,
+          "left": {
+            "feature": "queue_0",
+            "threshold": 2.5,
+            "left": {
+              "phase": 1
+            },
+            "right": {
+              "phase": 0
+            }
+          },
+          "right": {
+            "feature": "green_seconds",
+            "threshold": 22.5,
+            "left": {
+              "phase": 0
+            },
+            "right": {
+              "phase": 1
+            }
+          }
+        },
+        "right": {
+          "feature": "queue_1",
+          "threshold": 5.5,
+          "left": {
+            "feature": "green_seconds",
+            "threshold": 7.5,
+            "left": {
+              "phase": 1
+            },
+            "right": {
+              "phase": 1
+            }
+          },
+          "right": {
+            "feature": "queue_0",
+            "threshold": 1.5,
+            "left": {
+              "phase": 1
+            },
+            "right": {
+              "phase": 1
+            }
+          }
+        }
+      },
+      "right": {
+        "phase": 0
+      }
+    }
+  },
+  "depth": 5,
+  "validation_accuracy": 0.9689973614775725
+}
