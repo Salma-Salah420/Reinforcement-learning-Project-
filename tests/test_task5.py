@@ -21,7 +21,7 @@ class Task5Tests(unittest.TestCase):
     def test_source_key_and_rule(self):
         row = next(r for r in route_rows() if r["file"] == self.record["route_file"])
         logged = next(r for r in records(log_path("dqn",row)) if r["agent"]=="tahrir" and r["step"]==51)
-        self.assertEqual(logged,self.record)
+        self.assertEqual({key: logged[key] for key in self.record}, self.record)
         policy = load_policy(ROOT / logged["checkpoint"])
         obs = logged["observation"]
         self.assertEqual(policy.controllers["tahrir"].act(obs,policy.mask(obs)),logged["requested_action"])

@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.xai.data import OUT, ROOT, log_path, records, route_rows
+from src.xai.data import OUT, ROOT, PUBLISHED_RUNS, route_rows, run_records, select_run
 
 
 def main():
@@ -30,7 +30,8 @@ def main():
         until = batch.end_time_s.min()
         for policy in policies:
             buckets = {}
-            for rec in records(log_path(policy, r)):
+            selected_run = select_run(PUBLISHED_RUNS, policy, r["demand_seed"])
+            for rec in run_records(PUBLISHED_RUNS, selected_run):
                 if rec["time_s"] >= until:
                     continue
                 for phase in (0, 1):

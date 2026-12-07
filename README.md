@@ -47,3 +47,15 @@ python -m src.env.snapshot --time-seconds 21
 ## Task 5
 
 [Evaluation, XAI results, reproduction commands and demo status](reports/task5/README.md)
+
+### تفسير قرار من تشغيل جديد
+
+شغّل الأمرين من جذر المشروع. الأول بيحفظ جدول النتائج وسجلات القرارات في مجلد التجربة. التاني بيطلع JSON للواجهة من نفس صف التقييم، وفيه معرّف التجربة والإشارة والمرحلة اللي اتنفذت وقاعدة الشجرة.
+
+```sh
+python -m src.evaluate_rl --policies models/dqn/main/best --levels medium --horizon 153 --log-decisions --output-dir reports/gui-run
+python -m src.xai.explain --runs reports/gui-run/runs.csv --policy dqn --demand-seed 24324 --agent tahrir --step 51
+python -m src.rl.plots --runs reports/gui-run/runs.csv
+```
+
+الوكيل بياخد قرار كل ٣ ثواني. اختار مدة من مضاعفات ٣ لحد ٣٦٠٠ ثانية. كل صف في الجدول الجديد فيه بصمة ملف الرحلات ومسار سجل القرارات الخاص بيه. تفسير الشجرة متاح للموديلات المنشورة اللي اتدرّبت لها الأشجار.

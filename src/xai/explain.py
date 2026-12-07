@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from src.agents.features import legal_mask, policy_mask
-from .data import FEATURES, MODELS, OUT, POLICIES, log_path, records, route_rows
+from .data import FEATURES, MODELS, OUT, POLICIES, PUBLISHED_RUNS, route_rows, run_records, select_run
 
 
 def explain(record, tree=None):
@@ -32,6 +32,8 @@ def explain(record, tree=None):
     effective = mask.index(True) if guard else prediction
     keys = ("policy","checkpoint","run_id","step","time_s","agent","observation","legal_mask",
             "policy_mask","requested_action","executed_action","rejection")
+    if "evaluation_id" in record:
+        keys += ("evaluation_id",)
     return {**{k:record[k] for k in keys}, "tree_rule":rule, "tree_phase":prediction,
             "tree_agrees":prediction == record["requested_action"], "timing_guard":guard,
             "masked_tree_phase":effective, "agrees":effective == record["requested_action"],
@@ -47,9 +49,10 @@ def demo():
         ranking = list(csv.DictReader(f))
     result = []
     for policy in POLICIES:
-        for r in records(log_path(policy,row)):
+        selected_run = select_run(PUBLISHED_RUNS, policy, row["demand_seed"])
+        for r in run_records(PUBLISHED_RUNS, selected_run):
             if r["step"] == 51 and r["agent"] in ("tahrir","bridge"):
-                if policy=="dqn" and r["agent"]=="tahrir" and r != reference:
+                if policy=="dqn" and r["agent"]=="tahrir" and any(r.get(k) != v for k, v in reference.items()):
                     raise ValueError("Tahrir decision differs from published replay")
                 output = explain(r)
                 output["importance"] = [x for x in ranking if x["policy"]==policy and x["agent"]==r["agent"]]
@@ -83,6 +86,29 @@ def demo():
     print(summary)
 
 
+def explain_run(table, policy, seed, agent, step, checkpoint=None):
+    run = select_run(table, policy, seed, checkpoint)
+    for record in run_records(table, run):
+        if record["agent"] == agent and record["step"] == step:
+            return explain(record)
+    raise ValueError(f"No decision for {agent} at step {step} in the selected run")
+
+
 if __name__ == "__main__":
-    demo()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runs", type=Path, help="evaluation CSV to read for the GUI")
+    parser.add_argument("--policy", choices=POLICIES)
+    parser.add_argument("--demand-seed", type=int)
+    parser.add_argument("--checkpoint")
+    parser.add_argument("--agent")
+    parser.add_argument("--step", type=int)
+    args = parser.parse_args()
+    if all(value is None for value in vars(args).values()):
+        demo()
+    elif None in (args.runs, args.policy, args.demand_seed, args.agent, args.step):
+        parser.error("provide --runs, --policy, --demand-seed, --agent and --step")
+    else:
+        print(json.dumps(explain_run(args.runs, args.policy, args.demand_seed, args.agent,
+                                     args.step, args.checkpoint), indent=2))
 
