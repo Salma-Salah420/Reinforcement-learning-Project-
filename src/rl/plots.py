@@ -74,12 +74,12 @@ def return_curves(run="main"):
     plt.close(fig)
 
 
-def heldout_plot():
-    runs = pd.read_csv(OUT / "runs.csv")
+def heldout_plot(results_file=None):
+    results_file = Path(results_file) if results_file is not None else OUT / "runs.csv"
+    runs = pd.read_csv(results_file)
     order = [c for c in COLORS if c in set(runs.controller)]
     levels = [l for l in ["light", "medium", "heavy"] if l in set(runs.scenario)]
-    fig, axes = plt.subplots(2, len(levels), figsize=(4.2 * len(levels), 7.2))
-    axes = np.atleast_2d(axes)
+    fig, axes = plt.subplots(2, len(levels), figsize=(4.2 * len(levels), 7.2), squeeze=False)
     for j, level in enumerate(levels):
         sub = runs[runs.scenario == level]
         for i, (metric, title, fmt) in enumerate([
@@ -104,14 +104,18 @@ def heldout_plot():
     fig.suptitle("Held-out test demand (2 unseen route files per level; dots = individual runs)",
                  color=TEXT, fontsize=11)
     fig.tight_layout()
-    fig.savefig(OUT / "heldout_performance.png", dpi=150)
+    fig.savefig(results_file.parent / "heldout_performance.png", dpi=150)
     plt.close(fig)
 
 
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--run", default="main")
+    p.add_argument("--runs", type=Path, help="plot this evaluation CSV alongside its results")
     args = p.parse_args(argv)
+    if args.runs is not None:
+        heldout_plot(args.runs)
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     return_curves(args.run)
     if (OUT / "runs.csv").exists():

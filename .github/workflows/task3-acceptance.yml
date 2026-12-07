@@ -33,10 +33,10 @@ jobs:
       - name: Replay all 444 reference trips
         if: matrix.check == 'reference'
         run: python tests/verify_galaa.py
-      - name: Install CPU policy dependencies
+      - name: Install policy and evaluation dependencies
         if: matrix.check == 'policies'
-        run: python -m pip install numpy torch --extra-index-url https://download.pytorch.org/whl/cpu
-      - name: Verify learned policies and review regressions
+        run: python -m pip install numpy pandas matplotlib torch --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Verify policies and trace a fresh SUMO decision to the GUI
         if: matrix.check == 'policies'
         run: python -m unittest discover -s tests
       - name: Replay Zeinab's published decision on SUMO
