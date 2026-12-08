@@ -1,15 +1,13 @@
 # Hekawy El Midan: art direction and Higgsfield briefs
 
-Status on 2026-12-08: **no artwork was generated.** The Higgsfield connector available in this
-project is read-only (it can list models, browse past generations and read the balance, but it
-cannot generate, edit, upload or export). The workspace has no previous generations. Everything
-below is a ready-to-run brief; every asset slot in the running app is filled by a procedural
-placeholder and is listed as `pending` in `src/live/assets/manifest.json`.
+Status on 2026-12-08:
 
-To run these briefs, add the full Higgsfield connector (https://higgsfield.ai/mcp?tab=claude) or
-paste the prompts into the Higgsfield web app. Use only the features your plan offers for free.
-The account showed 10 credits on the "ultra" plan type when checked; confirm which models are free
-before generating.
+- **Batch 1 generated** (Higgsfield `gpt_image_2_6`, run through the project coordinator's full
+  connector): `facades/upper_0..4`, `facades/shop_0..4`, `materials/asphalt`, `materials/sidewalk`.
+  The user asked for a more realistic look, so batch 1 uses the realistic prompts in section 8
+  instead of the cartoon style lock below. The images were converted to JPG; the shop strips were
+  cropped to the shopfront band. All are wired through `runtime` in `src/live/assets/manifest.json`.
+- Everything else below is still a brief only; those slots stay `pending` with procedural placeholders.
 
 ## 1. Look and feel (style lock)
 
@@ -120,3 +118,22 @@ gesture. Never put dialogue text in the image.
 ```
 
 Any slot left out keeps its procedural placeholder.
+
+## 8. Batch 1 prompts as run (realistic)
+
+Common suffix: "realistic Cairo architecture, orthographic straight-on elevation, flat even daylight,
+no perspective, no sky, edge to edge texture, seamless horizontally, no people, no cars, no text,
+no letters, no logos, no watermark".
+
+- `upper_k` (4:5): "Front facade texture of a Cairo apartment block, exactly 5 window bays wide by 6
+  floors high, evenly spaced identical windows with wooden shutters, small balconies with black iron
+  railings, a few window AC units, slightly weathered plaster, colourway: {C}" + suffix.
+- `shop_k` (21:9, cropped): "Ground-floor shopfront strip of a Cairo building, exactly 5 small shops
+  side by side, plain coloured signboard bands with no writing, half-raised metal roller shutters,
+  glass display windows, colourway: {C}" + suffix.
+- Colourways k=0..4: sand beige with brown shutters; terracotta pink with dark teal shutters; pale
+  sage green with white trim; ochre yellow with cream trim; dusty mauve with cream trim.
+- `asphalt` / `sidewalk` (1:1): seamless top-down worn dark asphalt; beige interlocking paving stones.
+
+When generated facades are present, the app skips its 3D balconies, AC units and awnings, because
+the textures already show them.

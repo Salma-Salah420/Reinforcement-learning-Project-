@@ -218,7 +218,8 @@ function createSquare3D(network, city, assets={}) {
   function facadeTex(kind,style,fallback){
     const file=assets.facades?.[kind]?.[style];
     if(!file)return fallback();
-    const tex=loader.load(file);if('colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;return tex;
+    const tex=loader.load(file);if('colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;
+    tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
   }
   const SHOP=4.4,FLOOR=3.2;
   const walls=buildingStyles.map(()=>({shop:[],shopUv:[],up:[],upUv:[]})), tops=buildingStyles.map(()=>[]);
@@ -232,6 +233,7 @@ function createSquare3D(network, city, assets={}) {
   // shop awnings over the ground floor and a roof parapet. Bays follow the facade texture
   // (round(edge/3.3) bays per edge, one storey per FLOOR above the SHOP band), so slabs sit under windows.
   const slabs=[],rails=[],acs=[],awnings=[],parapets=[];
+  const paintedUpper=!!assets.facades?.upper,paintedShop=!!assets.facades?.shop;
   const AWNING=['#c8553d','#2f6f8f','#e3a63c','#3f7a5a','#8c4a5e'];
   function facadeDetail(ring,height,floors,index,style){
     let area2=0;for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];area2+=a[0]*b[1]-b[0]*a[1]}
@@ -244,9 +246,10 @@ function createSquare3D(network, city, assets={}) {
       const m=at(L/2,.12);parapets.push([m[0],height+.4,-m[1],L+.25,.8,.25,rot,trim]);
       if(height<=SHOP+.7||L<4)continue;
       const bays=Math.max(1,Math.round(L/3.3)),bw=L/bays;
-      const aw=at(L/2,.75);awnings.push([aw[0],SHOP-.55,-aw[1],L*.92,.14,1.5,rot,AWNING[(index+i)%AWNING.length]]);
+      const aw=at(L/2,.75);if(!paintedShop)awnings.push([aw[0],SHOP-.55,-aw[1],L*.92,.14,1.5,rot,AWNING[(index+i)%AWNING.length]]);
       for(let k=1;k<floors;k++)for(let j=0;j<bays;j++){
         const h=idHash(index+':'+i+':'+j+':'+k)%10,base=SHOP+(k-1)*FLOOR,t=(j+.5)*bw;
+        if(paintedUpper)continue; // generated facades already show balconies and AC units
         if((j+index)%2===0&&h<7){
           const c=at(t,.5),f=at(t,.95);
           slabs.push([c[0],base+.06,-c[1],Math.min(2.6,bw*.82),.16,1.0,rot,trim]);

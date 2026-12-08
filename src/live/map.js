@@ -45,15 +45,23 @@ function offsetLine(shape,d){
  return shape.map(([x,y],i,pts)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],sx=b[0]-a[0],sy=b[1]-a[1],n=Math.hypot(sx,sy)||1;return [x-sy*d/n,y+sx*d/n]});
 }
 // skipRamps: the 3D view cuts the ground there and builds the ramps as real geometry.
+// Generated surface textures (assets/manifest.json runtime.materials), tiled every `metres`.
+const PAVE={};
+function paving(g,key,fallback,metres){
+ const img=PAVE[key];if(!img)return fallback;
+ const p=g.createPattern(img,'repeat');p.setTransform(new DOMMatrix().scale(metres/img.width));return p;
+}
 function drawRoads(g,{skipRamps=false}={}){
  const surface=world.lanes.filter(l=>!l.tunnel&&!(skipRamps&&l.ramp));
  const internal=world.internal.filter(l=>!l.tunnel);
  g.lineCap='butt';g.lineJoin='round';
+ const asphalt=paving(g,'asphalt','#4e5557',7);
  for(const l of surface)line(g,l.shape,'#dccfb2',l.width+5.5);   // sidewalk paving
+ if(PAVE.sidewalk){g.save();g.globalAlpha=.45;const p=paving(g,'sidewalk','#dccfb2',3.2);for(const l of surface)line(g,l.shape,p,l.width+5.5);g.restore()}
  for(const l of surface)line(g,l.shape,'#f1ead8',l.width+1.3);   // curb
- for(const j of world.junctions)fill(g,j,'#4e5557');
- for(const l of internal)line(g,l.shape,'#4e5557',l.width+.1);
- for(const l of surface)line(g,l.shape,l.ramp?'#3b4244':'#4e5557',l.width+.12);
+ for(const j of world.junctions)fill(g,j,asphalt);
+ for(const l of internal)line(g,l.shape,asphalt,l.width+.1);
+ for(const l of surface)line(g,l.shape,l.ramp?'#3b4244':asphalt,l.width+.12);
  for(const l of surface){
    if(l.index===l.count-1)continue;
    g.setLineDash([2.4,2.7]);line(g,offsetLine(l.shape,l.width/2),'#c9caba',.18);g.setLineDash([]);
@@ -189,6 +197,9 @@ new ResizeObserver(redraw).observe(map);
   redraw();
   let assets={};
   try{assets=await (await fetch('/assets/manifest.json')).json()}catch(_){}
+  for(const [key,src] of Object.entries(assets.runtime?.materials||{})){
+    const img=new Image();img.src=src;try{await img.decode();PAVE[key]=img}catch(_){}
+  }
   try{
     view3d=createSquare3D(world,district,assets.runtime||{});
     view3d.onRide=showRide;

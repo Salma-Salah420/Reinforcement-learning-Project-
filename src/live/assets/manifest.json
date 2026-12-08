@@ -1,6 +1,27 @@
 {
- "note": "Every slot is pending: the Higgsfield connector in this project is read-only, so nothing was generated or exported. See docs/hekawy/art-direction.md for the prompts.",
- "runtime": {},
+ "note": "Every slot is pending: the Higgsfield connector in this project is read-only, so nothing was generated or exported. See docs/hekawy/art-direction.md for the prompts. Batch 1 (facades, asphalt, sidewalk) generated 2026-12-08.",
+ "runtime": {
+  "facades": {
+   "upper": [
+    "/assets/facades/upper_0.jpg",
+    "/assets/facades/upper_1.jpg",
+    "/assets/facades/upper_2.jpg",
+    "/assets/facades/upper_3.jpg",
+    "/assets/facades/upper_4.jpg"
+   ],
+   "shop": [
+    "/assets/facades/shop_0.jpg",
+    "/assets/facades/shop_1.jpg",
+    "/assets/facades/shop_2.jpg",
+    "/assets/facades/shop_3.jpg",
+    "/assets/facades/shop_4.jpg"
+   ]
+  },
+  "materials": {
+   "asphalt": "/assets/materials/asphalt.jpg",
+   "sidewalk": "/assets/materials/sidewalk.jpg"
+  }
+ },
  "slots": [
   {
    "group": "style",
@@ -21,10 +42,11 @@
   {
    "group": "material",
    "id": "materials/asphalt.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
    "usage": "3D surface material",
-   "placeholder": "Flat colours in scene3d.js"
+   "placeholder": "Flat colours in scene3d.js",
+   "file": "materials/asphalt.jpg"
   },
   {
    "group": "material",
@@ -37,10 +59,11 @@
   {
    "group": "material",
    "id": "materials/sidewalk.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
    "usage": "3D surface material",
-   "placeholder": "Flat colours in scene3d.js"
+   "placeholder": "Flat colours in scene3d.js",
+   "file": "materials/sidewalk.jpg"
   },
   {
    "group": "material",
@@ -69,82 +92,92 @@
   {
    "group": "facade",
    "id": "facades/upper_0.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
    "usage": "Upper-floor facade, colourway 0",
-   "placeholder": "upperCanvas() in scene3d.js"
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_0.jpg"
   },
   {
    "group": "facade",
    "id": "facades/shop_0.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
    "usage": "Ground-floor shopfront, colourway 0",
-   "placeholder": "shopCanvas() in scene3d.js"
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_0.jpg"
   },
   {
    "group": "facade",
    "id": "facades/upper_1.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
    "usage": "Upper-floor facade, colourway 1",
-   "placeholder": "upperCanvas() in scene3d.js"
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_1.jpg"
   },
   {
    "group": "facade",
    "id": "facades/shop_1.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
    "usage": "Ground-floor shopfront, colourway 1",
-   "placeholder": "shopCanvas() in scene3d.js"
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_1.jpg"
   },
   {
    "group": "facade",
    "id": "facades/upper_2.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
    "usage": "Upper-floor facade, colourway 2",
-   "placeholder": "upperCanvas() in scene3d.js"
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_2.jpg"
   },
   {
    "group": "facade",
    "id": "facades/shop_2.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
    "usage": "Ground-floor shopfront, colourway 2",
-   "placeholder": "shopCanvas() in scene3d.js"
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_2.jpg"
   },
   {
    "group": "facade",
    "id": "facades/upper_3.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
    "usage": "Upper-floor facade, colourway 3",
-   "placeholder": "upperCanvas() in scene3d.js"
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_3.jpg"
   },
   {
    "group": "facade",
    "id": "facades/shop_3.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
    "usage": "Ground-floor shopfront, colourway 3",
-   "placeholder": "shopCanvas() in scene3d.js"
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_3.jpg"
   },
   {
    "group": "facade",
    "id": "facades/upper_4.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
    "usage": "Upper-floor facade, colourway 4",
-   "placeholder": "upperCanvas() in scene3d.js"
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_4.jpg"
   },
   {
    "group": "facade",
    "id": "facades/shop_4.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
    "usage": "Ground-floor shopfront, colourway 4",
-   "placeholder": "shopCanvas() in scene3d.js"
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_4.jpg"
   },
   {
    "group": "roof",
