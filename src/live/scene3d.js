@@ -228,6 +228,35 @@ function createSquare3D(network, city, assets={}) {
     const A=[a[0],h0,-a[1]],B=[b[0],h0,-b[1]],C=[b[0],h1,-b[1]],D=[a[0],h1,-a[1]];
     triangle(pos,A,B,C);triangle(pos,A,C,D);uvs.push(0,v0,u,v0,u,v1,0,v0,u,v1,0,v1);
   }
+  // 3D facade detail near the square: balconies with railings on the painted window bays, split AC units,
+  // shop awnings over the ground floor and a roof parapet. Bays follow the facade texture
+  // (round(edge/3.3) bays per edge, one storey per FLOOR above the SHOP band), so slabs sit under windows.
+  const slabs=[],rails=[],acs=[],awnings=[],parapets=[];
+  const AWNING=['#c8553d','#2f6f8f','#e3a63c','#3f7a5a','#8c4a5e'];
+  function facadeDetail(ring,height,floors,index,style){
+    let area2=0;for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];area2+=a[0]*b[1]-b[0]*a[1]}
+    const sgn=area2>0?1:-1,trim=buildingStyles[style][2],wall=buildingStyles[style][1];
+    for(let i=0;i<ring.length;i++){
+      const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+      if(L<1.2)continue;
+      const tx=dx/L,ty=dy/L,nx=ty*sgn,ny=-tx*sgn,rot=Math.atan2(dy,dx);
+      const at=(t,out)=>[a[0]+tx*t+nx*out,a[1]+ty*t+ny*out];
+      const m=at(L/2,.12);parapets.push([m[0],height+.4,-m[1],L+.25,.8,.25,rot,trim]);
+      if(height<=SHOP+.7||L<4)continue;
+      const bays=Math.max(1,Math.round(L/3.3)),bw=L/bays;
+      const aw=at(L/2,.75);awnings.push([aw[0],SHOP-.55,-aw[1],L*.92,.14,1.5,rot,AWNING[(index+i)%AWNING.length]]);
+      for(let k=1;k<floors;k++)for(let j=0;j<bays;j++){
+        const h=idHash(index+':'+i+':'+j+':'+k)%10,base=SHOP+(k-1)*FLOOR,t=(j+.5)*bw;
+        if((j+index)%2===0&&h<7){
+          const c=at(t,.5),f=at(t,.95);
+          slabs.push([c[0],base+.06,-c[1],Math.min(2.6,bw*.82),.16,1.0,rot,trim]);
+          rails.push([f[0],base+.6,-f[1],Math.min(2.6,bw*.82),.9,.06,rot,'#3a4144']);
+        }else if(h<3){
+          const c=at(t+bw*.28,.22);acs.push([c[0],base+.75,-c[1],.8,.55,.32,rot,'#ecebe5']);
+        }
+      }
+    }
+  }
   city.buildings.forEach(([closed,x,y,area],index)=>{
     const ring=closed.slice(0,-1);if(ring.length<3)return;
     const style=index%buildingStyles.length;
@@ -243,6 +272,7 @@ function createSquare3D(network, city, assets={}) {
       quad(w.shop,w.shopUv,a,b,0,SHOP,u,0,1);
       quad(w.up,w.upUv,a,b,SHOP,height,u,0,(floors-1)/6);
     }
+    facadeDetail(ring,height,floors,index,style);
     if(area>160){
       const side=Math.min(4,Math.sqrt(area)*.13);
       roofs.push([x,height+1.2,-y,side*1.4,2.4,side,index*.3,buildingStyles[style][1]]);           // stair room
@@ -264,6 +294,7 @@ function createSquare3D(network, city, assets={}) {
     meshFrom(tops[style],new T.MeshLambertMaterial({color:buildingStyles[style][2],side:T.DoubleSide}),nature);
   }
   batch(nature,unitBox,lamp('#ffffff'),roofs);
+  for(const items of [slabs,rails,acs,awnings,parapets])batch(nature,unitBox,lamp('#ffffff'),items);
   batch(nature,new T.CylinderGeometry(.5,.5,1,12),lamp('#ffffff'),tanks);
   batch(nature,new T.CylinderGeometry(.5,.1,1,12),lamp('#e7e3d8'),dishes);
 
@@ -325,21 +356,30 @@ function createSquare3D(network, city, assets={}) {
   }
 
   // ---------- Traffic signals: one pole per physical approach, on the right-hand curb ----------
-  const signalBulbs=[],dark=lamp('#2b3536'),pole=lamp('#3f4c4a');
-  const bulbGeo=new T.SphereGeometry(.17,12,8),visor=new T.CylinderGeometry(.2,.2,.18,12,1,true,0,Math.PI);
-  const ON={red:'#ff4a3d',amber:'#ffb52e',green:'#3df08a'},OFF={red:'#4d2a27',amber:'#4f3d22',green:'#22412f'};
+  // Housing modelled on Cairo heads: black three-aspect body, hoods over each lamp, black back plate
+  // with a white border, on a grey pole with black/yellow bands at the base.
+  const signalBulbs=[],housing=lamp('#15191a'),pole=lamp('#6d7577'),band=[lamp('#1b1f20'),lamp('#e9b73d')];
+  const bulbGeo=new T.CylinderGeometry(.15,.15,.05,18);bulbGeo.rotateX(Math.PI/2);
+  const hoodGeo=new T.CylinderGeometry(.2,.2,.3,16,1,true,Math.PI/2,Math.PI);hoodGeo.rotateX(Math.PI/2);
+  const hoodMat=new T.MeshLambertMaterial({color:'#15191a',side:T.DoubleSide});
+  const ON={red:'#ff3b30',amber:'#ffb11f',green:'#2cf07f'},OFF={red:'#3b1d1b',amber:'#3d2f17',green:'#163225'};
   for(const ap of network.approaches){
     const [x,y]=ap.pole,h=ap.heading*Math.PI/180;
     const g=new T.Group();g.position.set(x,0,-y);g.rotation.y=-h;scene.add(g);
-    put(g,new T.CylinderGeometry(.09,.11,4.4,8),pole,0,2.2,0);
-    put(g,unitBox,lamp('#e3b14e'),0,.6,0,.26,1.2,.26);
+    put(g,new T.CylinderGeometry(.08,.1,4.6,10),pole,0,2.3,0);
+    for(let i=0;i<4;i++)put(g,new T.CylinderGeometry(.115,.115,.25,10),band[i%2],0,.15+i*.25,0);
+    put(g,new T.CylinderGeometry(.14,.16,.08,10),pole,0,.02,0);
     ap.heads.forEach((head,i)=>{
-      const lx=(i-(ap.heads.length-1)/2)*.62;
-      put(g,unitBox,dark,lx,3.55,.2,.5,1.35,.34);
-      put(g,unitBox,lamp('#e7e2d2'),lx,3.55,.08,.66,1.5,.06);           // back plate
+      const lx=(i-(ap.heads.length-1)/2)*.66;
+      put(g,unitBox,lamp('#f2f0ea'),lx,3.6,.06,.68,1.58,.04);        // white border
+      put(g,unitBox,housing,lx,3.6,.085,.6,1.5,.03);                // black back plate
+      put(g,unitBox,housing,lx,3.6,.2,.42,1.3,.22);                 // body
+      put(g,unitBox,pole,lx,4.32,.12,.08,.16,.08);                  // bracket
       for(const [k,color] of [[0,'red'],[1,'amber'],[2,'green']]){
+        const yy=4.02-k*.42;
         const m=new T.MeshBasicMaterial({color:OFF[color]});
-        put(g,bulbGeo,m,lx,4.0-k*.44,.39,1,1,.6);
+        put(g,bulbGeo,m,lx,yy,.325);
+        put(g,hoodGeo,hoodMat,lx,yy+.02,.46);
         signalBulbs.push([head.links[0],color,m]);
       }
     });
@@ -372,28 +412,135 @@ function createSquare3D(network, city, assets={}) {
   }
 
   // ---------- Vehicles ----------
-  // Part list per kind in vehicle-local units: [back-centre (fraction of length), centre height (m),
-  // width (fraction), height (m), length (fraction), colour key]. Local -z is forward.
-  const KINDS={
-    car:[[.5,.55,1,.62,1,'paint'],[.56,1.1,.86,.5,.5,'glass'],[.57,1.38,.82,.08,.42,'paint']],
-    taxi:[[.5,.55,1,.62,1,'paint'],[.5,.66,1.02,.16,.72,'checker'],[.56,1.1,.86,.5,.5,'glass'],[.57,1.38,.82,.08,.42,'paint'],[.56,1.5,.36,.16,.16,'sign']],
-    minibus:[[.52,.98,1,1.5,.96,'paint'],[.55,1.32,1.02,.46,.78,'glass'],[.04,1.2,.9,.55,.06,'glass'],[.52,.72,1.02,.14,.96,'blue']],
-    bus:[[.5,1.6,1,2.7,1,'paint'],[.5,2.1,1.02,.8,.9,'glass'],[.5,1.05,1.02,.28,1,'red'],[.5,2.98,.94,.12,.96,'blue'],[.02,1.9,.9,1.2,.04,'glass']],
-    pickup:[[.21,.9,1,1.25,.4,'paint'],[.2,1.25,1.02,.46,.3,'glass'],[.7,.62,1,.6,.6,'paint'],[.7,.96,.8,.12,.54,'dark'],[.72,1.12,.7,.36,.42,'cargo']]
+  // Bodies are extruded side profiles. Profile x is the fraction of the vehicle length from the front
+  // bumper (local z=0) to the rear (local z=len); profile y is metres above the road. Local -z is forward.
+  // Each kind: nominal length L, wheel radius r, wheel stations, lower body, glasshouse (width fraction),
+  // and detail boxes [station, y, x (width fraction), w (width fraction), h (m), l (length fraction), key].
+  const lights=(y,x,w,h,ty=y,tx=x)=>[[.004,y,x,w,h,.02,'head'],[.004,y,-x,w,h,.02,'head'],[.996,ty,tx,w*.9,h,.02,'tail'],[.996,ty,-tx,w*.9,h,.02,'tail']];
+  const PROFILES={
+    car:{L:4.5,r:.31,wheels:[.17,.79],
+      body:[[0,.3],[0,.62],[.025,.73],[.08,.8],[.3,.86],[.75,.88],[.95,.85],[1,.73],[1,.3]],
+      glass:[[.29,.85],[.43,1.36],[.69,1.37],[.84,.87]],gw:.86,
+      parts:[[.56,1.4,0,.8,.07,.25,'paint'],[.006,.42,0,1.02,.16,.03,'trim'],[.994,.42,0,1.02,.16,.03,'trim'],
+        [.006,.6,0,.34,.1,.02,'grille'],[.33,.95,.53,.08,.08,.03,'paint'],[.33,.95,-.53,.08,.08,.03,'paint'],
+        ...lights(.68,.34,.2,.1,.74,.36)]},
+    minibus:{L:5.4,r:.34,wheels:[.17,.8],
+      body:[[0,.32],[0,.92],[.05,1.06],[1,1.06],[1,.32]],
+      glass:[[.04,1.02],[.17,1.74],[.985,1.74],[.985,1.02]],gw:.99,
+      parts:[[.59,1.87,0,.97,.26,.81,'paint'],[.55,.86,0,1.02,.12,.9,'stripe'],[.006,.42,0,1.02,.18,.025,'trim'],
+        [.994,.42,0,1.02,.18,.025,'trim'],[.006,.68,0,.4,.12,.02,'grille'],[.12,1.2,.53,.07,.1,.03,'paint'],[.12,1.2,-.53,.07,.1,.03,'paint'],
+        ...lights(.74,.36,.18,.12,.95,.44)]},
+    bus:{L:12,r:.5,wheels:[.17,.74,.86],
+      body:[[0,.4],[0,1.32],[1,1.32],[1,.4]],
+      glass:[[.004,1.28],[.012,2.52],[.998,2.52],[.998,1.28]],gw:1.012,
+      parts:[[.5,2.76,0,1,.5,1,'paint'],[.5,1.12,0,1.02,.2,1,'stripe'],[.004,2.36,0,.62,.22,.01,'sign'],
+        [.003,.55,0,1.02,.24,.012,'trim'],[.997,.55,0,1.02,.24,.012,'trim'],...lights(.8,.38,.14,.16,1.1,.42)]},
+    pickup:{L:4.8,r:.34,wheels:[.17,.78],
+      body:[[0,.34],[0,.8],[.035,.9],[.24,.96],[1,.96],[1,.34]],
+      glass:[[.24,.95],[.32,1.55],[.5,1.55],[.53,.95]],gw:.86,
+      parts:[[.42,1.58,0,.8,.07,.17,'paint'],[.775,1.13,.47,.06,.34,.44,'paint'],[.775,1.13,-.47,.06,.34,.44,'paint'],
+        [.99,1.13,0,1,.34,.02,'paint'],[.77,.98,0,.88,.04,.44,'trim'],[.78,1.24,0,.66,.42,.3,'cargo'],
+        [.006,.44,0,1.02,.16,.03,'trim'],[.994,.44,0,1.02,.16,.03,'trim'],[.006,.66,0,.38,.12,.02,'grille'],
+        ...lights(.72,.35,.18,.12,.8,.44)]}
   };
-  const FIXED={glass:'#55747d',checker:'#1d2325',sign:'#f3c74e',blue:'#2f6f8f',red:'#c8553d',dark:'#3a4244',cargo:'#cdb48a'};
-  const solid=new T.MeshLambertMaterial({color:'#ffffff'}),outline=new T.MeshBasicMaterial({color:'#1d2527',side:T.BackSide});
-  const wheelGeo=new T.CylinderGeometry(.5,.5,1,12);wheelGeo.rotateZ(Math.PI/2);
+  PROFILES.taxi={...PROFILES.car,parts:[...PROFILES.car.parts,
+    [.53,.7,0,1.02,.1,.55,'checker'],[.56,1.52,0,.34,.15,.11,'sign']]};
+  const FIXED={glass:'#2f444c',checker:'#1d2325',sign:'#f3c74e',stripe:'#2f6f8f',trim:'#2c3133',grille:'#1f2426',
+    cargo:'#c9ad7d',head:'#fff6d8',tail:'#c8262b'};
+  const STRIPE={minibus:'#2f6f8f',bus:'#c8553d'};
+  function profileGeometry(points,base){
+    const shape=new T.Shape();shape.moveTo(points[0][0],points[0][1]);
+    for(const p of points.slice(1))shape.lineTo(p[0],p[1]);
+    if(base){ // underside, rear to front, with an arch over each wheel
+      const y0=points[0][1],ra=base.r+.08;
+      for(const w of [...base.wheels].sort((a,b)=>b-a))
+        for(let i=0;i<=10;i++){const t=i/10*Math.PI;shape.lineTo(w+Math.cos(t)*ra/base.L,y0+Math.sin(t)*(base.r+ra-y0))}
+    }
+    shape.lineTo(points[0][0],points[0][1]);
+    const geo=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,curveSegments:1});
+    geo.translate(0,0,-.5);geo.rotateY(-Math.PI/2); // profile x -> local z (front 0, rear 1); extrusion -> width
+    return geo;
+  }
+  const paintMat=new T.MeshLambertMaterial({color:'#ffffff'}),
+        glassMat=new T.MeshPhongMaterial({color:FIXED.glass,specular:'#9fb8bf',shininess:70}),
+        outline=new T.MeshBasicMaterial({color:'#1d2527',side:T.BackSide});
+  const bodyGeo={},glassGeo={};
+  for(const [kind,p] of Object.entries(PROFILES)){bodyGeo[kind]=profileGeometry(p.body,p);glassGeo[kind]=profileGeometry(p.glass)}
+  const wheelGeo=new T.CylinderGeometry(.5,.5,1,16);wheelGeo.rotateZ(Math.PI/2);
   let capacity=0;const meshes={};
+  function instanced(key,geo,mat,count,colored){
+    if(meshes[key]){scene.remove(meshes[key]);meshes[key].dispose?.()}
+    const m=new T.InstancedMesh(geo,mat,count);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.count=0;
+    if(colored)m.setColorAt(0,new T.Color('#fff'));scene.add(m);meshes[key]=m;m._n=0;
+  }
   function allocate(count){
     if(count<=capacity)return;
-    capacity=Math.max(count,capacity*2,512);
-    for(const [key,geo,mat] of [['solid',unitBox,solid],['outline',unitBox,outline],['wheels',wheelGeo,lamp('#2b3133')]]){
-      if(meshes[key]){scene.remove(meshes[key]);meshes[key].dispose?.()}
-      const m=new T.InstancedMesh(geo,mat,capacity);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.count=0;
-      if(key==='solid')m.setColorAt(0,new T.Color('#fff'));scene.add(m);meshes[key]=m;
+    capacity=Math.max(count,capacity*2,256);
+    for(const kind of Object.keys(PROFILES)){
+      instanced('body_'+kind,bodyGeo[kind],paintMat,capacity,true);
+      instanced('glass_'+kind,glassGeo[kind],glassMat,capacity);
+      instanced('line_'+kind,bodyGeo[kind],outline,capacity);
     }
+    instanced('parts',unitBox,paintMat,capacity*18,true);
+    instanced('tyres',wheelGeo,lamp('#1f2325'),capacity*3);
+    instanced('hubs',wheelGeo,lamp('#b9bec0'),capacity*3);
   }
+  function push(key,matrix,color){
+    const m=meshes[key];m.setMatrixAt(m._n,matrix);if(color)m.setColorAt(m._n,color);m._n++;
+  }
+
+  // Egyptian plates: white plate, coloured top band (light blue private, orange taxi and microbus,
+  // red goods, grey bus) with EGYPT and مصر, Eastern Arabic digits on the left, Arabic letters on the right.
+  const PLATE_LETTERS='أبجدرسصطعفقلمنهوى',DIGITS='٠١٢٣٤٥٦٧٨٩';
+  const BAND={car:'#62b3ea',taxi:'#f08a24',minibus:'#f08a24',pickup:'#d8433a',bus:'#8e989b'};
+  function plateText(id){
+    let h=idHash(id+'plate');const pick=(set)=>{const c=set[h%set.length];h=Math.floor(h/set.length)+7919;return c};
+    const giza=h%2===0;h=Math.floor(h/2);
+    const letters=Array.from({length:giza?2:3},()=>pick(PLATE_LETTERS));
+    const digits=Array.from({length:giza?4:3},(_,i)=>i===0?pick(DIGITS.slice(1)):pick(DIGITS));
+    return {letters:letters.join(' '),digits:digits.join(' ')};
+  }
+  const plateTextures=new Map();
+  function plateTexture(id,kind){
+    let tex=plateTextures.get(id);if(tex)return tex;
+    if(plateTextures.size>260){const [old,t]=plateTextures.entries().next().value;t.dispose();plateTextures.delete(old)}
+    const cv=document.createElement('canvas');cv.width=320;cv.height=140;const g=cv.getContext('2d');
+    g.fillStyle='#202426';g.fillRect(0,0,320,140);
+    g.fillStyle='#f8f8f3';g.fillRect(5,5,310,130);
+    g.fillStyle=BAND[kind]||BAND.car;g.fillRect(5,5,310,40);
+    g.fillStyle='#111';g.textBaseline='middle';
+    g.font='bold 25px Arial, sans-serif';g.textAlign='left';g.fillText('EGYPT',16,26);
+    g.font='bold 30px Tahoma, Arial, sans-serif';g.textAlign='right';g.fillText('مصر',304,24);
+    g.fillRect(158,52,4,76);
+    const {letters,digits}=plateText(id);
+    g.textAlign='center';g.font='bold 52px Tahoma, Arial, sans-serif';
+    g.fillText(digits,82,92,140);g.fillText(letters,240,90,140);
+    tex=texture(cv);plateTextures.set(id,tex);return tex;
+  }
+  const PLATE_SLOTS=30,plateGeo=new T.PlaneGeometry(.46,.2),plates=[];
+  const blankPlate=texture(Object.assign(document.createElement('canvas'),{width:4,height:2}));
+  for(let i=0;i<PLATE_SLOTS*2;i++){
+    const m=new T.Mesh(plateGeo,new T.MeshBasicMaterial({map:blankPlate}));
+    m.matrixAutoUpdate=false;m.visible=false;scene.add(m);plates.push(m);
+  }
+  const PLATE_Y={car:[.5,.56],taxi:[.5,.56],minibus:[.55,.62],bus:[.72,.95],pickup:[.52,.6]};
+  const flip=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
+  let near=[];
+  function placePlates(){
+    near.sort((a,b)=>a.d-b.d);
+    let slot=0;
+    for(const c of near.slice(0,PLATE_SLOTS)){
+      const tex=plateTexture(c.id,c.kind),[fy,ry]=PLATE_Y[c.kind];
+      for(const [y,z,rot] of [[fy,-.07,flip],[ry,c.len+.07,qi]]){
+        const m=plates[slot++];
+        if(m.material.map!==tex){m.material.map=tex;m.material.needsUpdate=true}
+        pv.set(0,y,z);m.matrix.compose(pv,rot,one).premultiply(c.matrix);m.visible=true;
+      }
+    }
+    for(;slot<plates.length;slot++)plates[slot].visible=false;
+    near=[];
+  }
+
   const colorCache=new Map();const C=v=>{let c=colorCache.get(v);if(!c){c=new T.Color(v);colorCache.set(v,c)}return c};
   const carMatrix=new T.Matrix4(),partMatrix=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),
         pv=new T.Vector3(),sv=new T.Vector3(),one=new T.Vector3(1,1,1),qi=new T.Quaternion();
@@ -417,11 +564,11 @@ function createSquare3D(network, city, assets={}) {
   }
   function cars(now){
     if(!state?.cars)return;
-    allocate(state.cars.length*6+8);
+    allocate(state.cars.length+8);
     retarget();
     driverPose=null;
-    let ns=0,nw=0;
-    const k=Math.min(1,(now-arrival)/frameTime);
+    for(const m of Object.values(meshes))m._n=0;
+    const k=Math.min(1,(now-arrival)/frameTime),cam=camera.position;
     for(const c of state.cars){
       const [id,x,y,a,len,width,type,under,z]=c;
       const old=previous.get(id);
@@ -441,23 +588,28 @@ function createSquare3D(network, city, assets={}) {
       if(riding&&tracked===id){
         driverPose={matrix:carMatrix.clone(),kind,len,id,lane:c[10],under,trip:c[9],z:zz};continue;
       }
-      const paint=vehicleColor(id,kind);
-      for(const [cz,cy,w,hh,l,key] of KINDS[kind]){
-        const height=hh;
-        pv.set(0,cy,cz*len);sv.set(w*width,height,l*len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
-        meshes.solid.setMatrixAt(ns,partMatrix);meshes.solid.setColorAt(ns,C(key==='paint'?paint:FIXED[key]));ns++;
-        if(key==='paint'||key==='glass'&&kind!=='bus'){
-          sv.set(w*width+.12,height+.1,l*len+.12);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);meshes.outline.setMatrixAt(nw++,partMatrix);
-        }
+      const p=PROFILES[kind],paint=C(vehicleColor(id,kind));
+      pv.set(0,0,0);sv.set(width,1,len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
+      push('body_'+kind,partMatrix,paint);
+      sv.set(width*p.gw,1,len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);push('glass_'+kind,partMatrix);
+      pv.set(0,-.03,-.06);sv.set(width+.1,1.05,len+.12);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
+      push('line_'+kind,partMatrix);
+      for(const [s,cy,cx,w,hh,l,key] of p.parts){
+        pv.set(cx*width,cy,s*len);sv.set(w*width,hh,l*len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
+        push('parts',partMatrix,key==='paint'?paint:C(key==='stripe'?STRIPE[kind]||FIXED.stripe:FIXED[key]));
       }
-      const r=kind==='bus'?.52:kind==='pickup'&&len>6?.45:.34;
-      for(const f of (len>9?[.16,.72,.86]:[.18,.8])){
-        pv.set(0,r,f*len);sv.set(width*1.02,2*r,2*r);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
-        meshes.wheels.setMatrixAt(meshes.wheels._n=(meshes.wheels._n||0),partMatrix);meshes.wheels._n++;
+      const wheels=len>9||kind!=='bus'?p.wheels:p.wheels.slice(0,2);
+      for(const f of wheels){
+        pv.set(0,p.r,f*len);sv.set(width*.97,2*p.r,2*p.r);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);push('tyres',partMatrix);
+        sv.set(width*.985,1.1*p.r,1.1*p.r);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);push('hubs',partMatrix);
       }
+      const d=Math.hypot(px-cam.x,-py-cam.z,h-cam.y);
+      if(d<75)near.push({d,id,kind,len,matrix:carMatrix.clone()});
     }
-    meshes.solid.count=ns;meshes.outline.count=nw;meshes.wheels.count=meshes.wheels._n||0;meshes.wheels._n=0;
-    for(const m of Object.values(meshes)){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+    for(const m of Object.values(meshes)){
+      m.count=m._n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
+    }
+    placePlates();
     updateSignals();
   }
   const eye=new T.Vector3(),look=new T.Vector3();

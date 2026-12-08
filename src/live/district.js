@@ -71,7 +71,7 @@ function vehicleKind(id,type){
  const r=idHash(id)%100;
  return r<22?'taxi':r<34?'minibus':r<40?'pickup':'car';
 }
-const carPaints=['#c8553d','#2f6f8f','#e8e2d0','#8a9ba0','#3b4a52','#b98a3e','#6f8f5c','#9c4b5a','#d9cfb8','#4f5d75'];
+const carPaints=['#f2f2ee','#f2f2ee','#c9cdcf','#c9cdcf','#9ea4a7','#2a2e31','#565d62','#7c2025','#25416b','#e7e2d4','#b5ae9f','#3e5646'];
 function vehicleColor(id,kind){
  if(kind==='taxi')return '#f4f1e8';
  if(kind==='minibus')return ['#f2efe6','#e9e4d6','#dfe7ea'][idHash(id)%3];
