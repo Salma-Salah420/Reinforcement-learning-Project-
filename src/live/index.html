@@ -7,6 +7,17 @@
 <div class="map-tools"><button id="full" aria-label="ملء الشاشة">⛶</button><button id="plus" aria-label="تكبير">＋</button><button id="minus" aria-label="تصغير">−</button><button id="reset" aria-label="إعادة ضبط الكاميرا">↺</button></div>
 <div class="camera-bar" aria-label="الكاميرات"><button id="threeMode" aria-pressed="true">مجسّم</button><button id="twoMode" aria-pressed="false">من أعلى</button><button id="ride" aria-pressed="false">من العربية</button></div>
 <div class="ride-hud" id="rideHud" hidden><div><b id="rideId" dir="ltr">—</b><span id="rideKind"></span></div><div id="rideWhere">—</div><div id="rideSignal" class="ride-signal" hidden><i></i><em></em></div><div class="ride-actions"><button id="rideNext">عربية تانية</button><button id="rideTunnel">عربية رايحة النفق</button></div></div>
+<section id="intro" class="intro" hidden aria-label="صفحة العرض"><div class="intro-card">
+<div class="intro-kicker"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i>مشروع التعلّم المعزّز · ميدان الجلاء</div>
+<h1 class="intro-title">حكاوي الميدان</h1>
+<p class="intro-lead">أربع وكلاء <bdi>DQN</bdi> بيتحكموا في إشارات ميدان الجلاء: الكوبري، والتحرير، والمساحة، وشارل ديجول. كل عربية هنا رحلة حقيقية من <bdi>SUMO</bdi>، والإشارات بتتغيّر بقرار الوكيل في نفس اللحظة.</p>
+<div class="intro-stats" id="introStats">
+<div class="intro-stat"><b id="introCut">—</b><span>أقل في متوسط الانتظار من الإشارات الثابتة (زحمة متوسطة)</span></div>
+<div class="intro-stat"><b id="introWait">—</b><span>متوسط انتظار العربية مع <bdi>DQN</bdi> مقابل <em id="introFixed">—</em> للإشارات الثابتة</span></div>
+<div class="intro-stat"><b>٤</b><span>وكلاء، واحد لكل تقاطع، بنفس الشبكة اللي قدامك</span></div></div>
+<div class="intro-actions"><button id="introEnter" class="primary">ادخل الميدان</button><button id="introPresent">وضع العرض ⛶</button><button id="introXai">ليه الإشارة اختارت كده؟</button></div>
+<small class="intro-note">الأرقام من نتائج التقييم المسجّلة على نفس الرحلات لكل طريقة.</small></div></section>
+<div id="presentBar" class="present-bar" hidden><span class="live">محاكاة مباشرة</span><time id="presentClock" dir="ltr">--:--</time><span><b id="presentActive">—</b> عربية في الميدان</span><span id="presentSignal"></span><button id="presentExit">خروج من العرض (Esc)</button></div>
 <div id="sheet" role="status">جاري تجهيز الميدان…</div></div>
 <div class="caption"><span id="cameraHelp">اسحب لتدوير الميدان</span><span dir="ltr">© OpenStreetMap · Overture Maps</span></div></section>
 <aside><section class="stats"><h2>حركة المرور <small class="badge live-badge">مباشر</small></h2><div class="clockline"><span>وقت المحاكاة</span><time id="clock" dir="ltr">--:--</time></div>

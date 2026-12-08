@@ -164,7 +164,7 @@ async function poll(){
   el('active').textContent=next.active;el('arrived').textContent=next.arrived;
   dashboard.update(next);view3d?.retarget?.();
   el('liveText').textContent=next.paused?'متوقفة مؤقتًا':'محاكاة مباشرة';
-  updateSignalList(next);updateRideSignal();
+  updateSignalList(next);updateRideSignal();updatePresentBar(next);
  }catch(e){sheet.hidden=false;sheet.textContent='تعذّر الاتصال بالمحاكاة · '+e.message}
  finally{setTimeout(poll,document.hidden?600:75)}
 }
@@ -252,3 +252,34 @@ window.addEventListener('hashchange',()=>{if(view3d)applyHash()});
 // Read-only hook for automated review checks (tracked ID, lane, z).
 window.hekawy={get state(){return state},get view(){return view3d},
  ride(){const id=view3d?.tracked,c=state?.cars?.find(c=>c[0]===id);return c&&{id,lane:c[10],z:c[8],under:c[7],trip:c[9],t:state.time}}};
+
+// ---------- Opening page and presentation mode ----------
+const intro=el('intro');let presenting=false;
+function showIntro(show){intro.hidden=!show}
+function present(on){
+ presenting=on;document.body.classList.toggle('present',on);el('presentBar').hidden=!on;showIntro(false);
+ if(on){selectMode(true);view3d&&view3d.reset();document.documentElement.requestFullscreen?.().catch(()=>{})}
+ else if(document.fullscreenElement)document.exitFullscreen();
+}
+el('introEnter').onclick=()=>showIntro(false);
+el('introPresent').onclick=()=>present(true);
+el('introXai').onclick=()=>{showIntro(false);el('explanations').scrollIntoView({behavior:'smooth'})};
+el('presentExit').onclick=()=>present(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(presenting)present(false);else showIntro(false)}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&presenting)present(false)});
+// Slow orbit while presenting, unless someone is dragging or riding along.
+(function drift(){if(presenting&&view3d?.active&&el('rideHud').hidden)view3d.camera.yaw-=.0007;requestAnimationFrame(drift)})();
+fetch('/reports').then(r=>r.ok?r.json():null).then(d=>{
+ const rows=(d?.evaluation||[]).filter(r=>r.scenario==='medium');
+ const dqn=rows.find(r=>r.controller==='dqn'),fixed=rows.find(r=>r.controller==='fixed_time');
+ if(!dqn||!fixed)return;
+ const fmt=v=>Number(v).toLocaleString('ar-EG',{maximumFractionDigits:1});
+ el('introCut').textContent=fmt(100*(1-dqn.wait_seconds/fixed.wait_seconds))+'٪';
+ el('introWait').textContent=fmt(dqn.wait_seconds)+' ث';
+ el('introFixed').textContent=fmt(fixed.wait_seconds)+' ث';
+}).catch(()=>{});
+if(!location.hash||location.hash==='#intro')showIntro(true);
+function updatePresentBar(next){
+ if(!presenting)return;
+ el('presentClock').textContent=el('clock').textContent;el('presentActive').textContent=el('active').textContent;
+}
