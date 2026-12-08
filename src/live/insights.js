@@ -7,7 +7,7 @@ const dashboard = (() => {
   const number = (value, digits=0) => Number(value).toLocaleString('ar-EG',{maximumFractionDigits:digits});
   const percent = value => number(100 * value,1) + '٪';
   const text = (id, value) => { byId(id).textContent = value; };
-  let report, latest, lastKey;
+  let report, latest, lastKey, labels = {};
   const source = byId('decisionSource'), agent = byId('decisionAgent'), scenario = byId('scenario');
   function selectAgents() {
     const previous = agent.value || 'tahrir';
@@ -23,20 +23,27 @@ const dashboard = (() => {
     byId('decisionData').hidden = !record;
     byId('decisionLoading').hidden = Boolean(record);
     if (!record) return;
-    const obs = record.observation;
-    text('decisionTime', 'لحظة القرار · ' + number(record.time_s,1) + ' ث');
-    text('actualDecision', (obs.phase === record.requested_action ? 'تثبيت المرحلة ' : 'تغيير إلى المرحلة ') + number(record.requested_action));
-    text('execution', 'طلب الوكيل ' + number(record.requested_action) + '  ·  نفّذت البيئة ' + number(record.executed_action));
-    text('queuePair', 'طابور ٠: ' + number(obs.queue_0) + '   ·   طابور ١: ' + number(obs.queue_1) + '   ·   الأخضر: ' + number(obs.green_seconds) + ' ث');
+    const obs = record.observation, L = labels[id] || {q:['طابور ٠','طابور ١'], p:['المرحلة ٠','المرحلة ١']};
+    const live = source.value === 'live';
+    byId('decisionBadge').textContent = live ? 'آخر قرار مكتمل · مباشر' : 'مثال من تجربة مسجّلة';
+    byId('decisionBadge').className = 'badge ' + (live ? 'live-badge' : 'rec-badge');
+    text('decisionTime', (live ? 'آخر قرار مكتمل عند ' : 'لحظة القرار المسجّل · ') + number(record.time_s,1) + ' ث من بداية المحاكاة');
+    const phaseName = k => L.p[k] || ('المرحلة ' + number(k));
+    text('actualDecision', (obs.phase === record.requested_action ? 'تثبيت: ' : 'تغيير إلى: ') + phaseName(record.requested_action));
+    const same = record.requested_action === record.executed_action;
+    text('execution', 'المرحلة المطلوبة: ' + phaseName(record.requested_action) + '  ·  المرحلة المنفّذة: ' + phaseName(record.executed_action) + (same ? '' : '  (البيئة رفضت الطلب)'));
+    text('queuePair', L.q[0] + ': ' + number(obs.queue_0) + ' عربية واقفة   ·   ' + L.q[1] + ': ' + number(obs.queue_1) + ' عربية واقفة   ·   الأخضر الحالي بقاله ' + number(obs.green_seconds) + ' ث');
     const guard = {'minimum green':'الحد الأدنى لمدة الأخضر فرض استمرار المرحلة الحالية.', 'maximum green with opposing demand':'بلغ الأخضر مدته القصوى وفي الاتجاه المقابل عربيات منتظرة.'};
-    text('guard', guard[record.timing_guard] || 'المرحلتان كانتا متاحتين وقت الاختيار.');
+    text('guard', record.timing_guard ? 'قيد التوقيت: ' + (guard[record.timing_guard] || record.timing_guard) : 'مفيش قيد توقيت: المرحلتين كانوا متاحين وقت الاختيار.');
     const conditions = record.tree_rule.map(rule => {
       const [feature, op, value] = rule.split(' ');
-      return features[feature] + (op === '>' ? ' أكبر من ' : ' أقل من أو يساوي ') + number(value,2);
+      const name = feature === 'queue_0' ? L.q[0] : feature === 'queue_1' ? L.q[1] : features[feature];
+      return name + (op === '>' ? ' أكبر من ' : ' أقل من أو يساوي ') + number(value,2);
     });
     text('treePath', conditions.join(' ← ') || 'الشجرة لها نتيجة واحدة.');
-    text('treeResult','توقّع الشجرة: مرحلة ' + number(record.tree_phase) + ' · ' +
-      (record.tree_agrees ? 'تطابق مع الوكيل' : 'اختلف عن الوكيل'));
+    text('treeResult','توقّع الشجرة: ' + phaseName(record.tree_phase) + ' · ' +
+      (record.tree_agrees ? '✓ الشجرة وافقت الوكيل' : '✗ الشجرة اختلفت عن الوكيل'));
+    byId('treeResult').className = record.tree_agrees ? 'agree' : 'disagree';
     text('reward',record.reward === undefined ? '' : 'مكافأة الوكيل لهذه الخطوة: ' + number(record.reward,2));
   }
   function renderImportance() {
@@ -71,7 +78,19 @@ const dashboard = (() => {
   fetch('/reports').then(response=>{if (!response.ok) throw Error();return response.json()}).then(data=>{
     report=data;selectAgents();renderDecision();renderImportance();renderResults();
   }).catch(()=>{text('reportStatus','تعذّر تحميل نتائج الاختبارات المحفوظة. حدّث الصفحة للمحاولة مرة أخرى.')});
-  return { update(state) {
+  function setNetwork(world) {
+    const [p0, , p1] = world.phases || [];
+    if (!p0 || !p1) return;
+    for (const agent of Object.keys(names)) {
+      const aps = world.approaches.filter(a => a.agent === agent);
+      const green = p => aps.filter(a => /[Gg]/.test(p[a.links[0]])).map(a => a.name);
+      const g0 = green(p0), g1 = green(p1);
+      labels[agent] = {q:[g0.length ? 'طابور ' + g0.join(' و') : 'طابور ٠', g1.length ? 'طابور ' + g1.join(' و') : 'طابور ١ (مفيش مدخل متحكَّم فيه)'],
+                       p:[g0.length ? 'أخضر ' + g0.join(' و') : 'المرحلة ٠', g1.length ? 'أخضر ' + g1.join(' و') : 'المرحلة ١ (أحمر للمدخل)']};
+    }
+    renderDecision(); renderImportance();
+  }
+  return { setNetwork, update(state) {
     latest=state.decisions;
     text('progressCount', number(state.arrived)+' من '+number(state.scheduled)+' عربية');
     byId('tripProgress').max=state.scheduled;byId('tripProgress').value=state.arrived;

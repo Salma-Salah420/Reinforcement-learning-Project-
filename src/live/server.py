@@ -1,5 +1,6 @@
 """Serve a browser-rendered map and read-only traffic snapshots from headless SUMO."""
 import argparse
+import math
 import json
 import threading
 import time
@@ -13,29 +14,123 @@ from src.live.insights import decisions, reports
 from src.agents.controllers import make_policy
 from src.env.traffic_env import GalaaEnv
 import traci.constants as tc
+from shapely.geometry import LineString
+from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SCENARIO = ROOT / "scenarios/galaa/03-Multi-Agent-RL"
 ROUTE = ROOT / "data/splits/test/offset_900/medium.rou.xml"
-LIGHTS = {"bridge": 0, "tahrir": 4, "mesaha": 8, "degaulle": 9}
-VEHICLE_FIELDS = (tc.VAR_POSITION, tc.VAR_ANGLE, tc.VAR_LENGTH, tc.VAR_WIDTH, tc.VAR_TYPE, tc.VAR_LANE_ID)
+JUNCTION_NODES = {"bridge": "j11", "tahrir": "j208", "mesaha": "j234", "degaulle": "j298"}
+VEHICLE_FIELDS = (tc.VAR_POSITION3D, tc.VAR_ANGLE, tc.VAR_LENGTH, tc.VAR_WIDTH, tc.VAR_TYPE, tc.VAR_LANE_ID)
 
 
-def points(element):
-    return [[float(n) for n in p.split(",")[:2]] for p in element.get("shape","").split()]
+# Arabic names for the street each signalised approach comes from.
+APPROACH_NAMES = {
+    "bridge_in": "كوبري الجلاء", "ring_351": "الحلقة قبل الكوبري",
+    "tahrir_in_near": "شارع التحرير", "ring_175": "الحلقة قبل التحرير",
+    "mesaha_in": "شارع المساحة",
+    "degaulle_in_near": "شارل ديجول", "ring_246": "الحلقة قبل شارل ديجول",
+}
+TUNNEL_PREFIXES = ("tun_north_covered_", "tun_south_covered_", ":portal_")
+
+
+def points(element, attribute="shape"):
+    """Return SUMO shape points as [x, y, z]; 2D shapes get z = 0."""
+    result = []
+    for p in element.get(attribute, "").split():
+        values = [float(n) for n in p.split(",")]
+        result.append(values[:3] if len(values) > 2 else values + [0.0])
+    return result
+
+
+def flat(shape):
+    return [p[:2] for p in shape]
+
+
+def _unit(a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dy) or 1.0
+    return dx / n, dy / n
+
+
+def approaches(net, lanes_by_id, junction_owner):
+    """Group signal links by the physical approach (incoming edge and stop line).
+
+    One pole per approach on the right-hand curb, facing oncoming traffic. A head is
+    added per distinct movement direction only when the approach has more than one.
+    """
+    groups = {}
+    for link in net.findall("connection"):
+        if link.get("tl") != "Galaa":
+            continue
+        edge = link.get("from")
+        g = groups.setdefault(edge, dict(edge=edge, links=[], lanes=set(), dirs={}))
+        index = int(link.get("linkIndex"))
+        g["links"].append(index)
+        g["lanes"].add(int(link.get("fromLane")))
+        g["dirs"].setdefault(link.get("dir"), []).append(index)
+    edges = {e.get("id"): e for e in net.findall("edge")}
+    result = []
+    for edge, g in groups.items():
+        lanes = sorted(g["lanes"])
+        right = lanes_by_id[f"{edge}_{lanes[0]}"]
+        left = lanes_by_id[f"{edge}_{lanes[-1]}"]
+        a, b = right["shape"][-2], right["shape"][-1]
+        ux, uy = _unit(a, b)
+        rx, ry = uy, -ux                      # right-hand normal of the travel direction
+        off = right["width"] / 2 + 1.1
+        ahead = 1.2                           # just past the stop line, so a stopped driver still sees it
+        pole = [b[0] + rx * off + ux * ahead, b[1] + ry * off + uy * ahead]
+        lb = left["shape"][-1]
+        loff = left["width"] / 2
+        stop = [[b[0] + rx * right["width"] / 2, b[1] + ry * right["width"] / 2],
+                [lb[0] - rx * loff, lb[1] - ry * loff]]
+        heads = [dict(dir=d, links=sorted(ix)) for d, ix in sorted(g["dirs"].items())]
+        if len(heads) > 1 and len({tuple(h["links"]) for h in heads}) == 1:
+            heads = heads[:1]
+        result.append(dict(id=edge, name=APPROACH_NAMES.get(edge, edge),
+                           agent=junction_owner.get(edges[edge].get("to")),
+                           pole=[round(v, 2) for v in pole], heading=round(math.degrees(math.atan2(ux, uy)), 1),
+                           stop=stop, links=sorted(g["links"]), heads=heads))
+    return sorted(result, key=lambda r: r["links"][0])
+
+
+def tunnel_data(net):
+    """Open trenches (ramps), covered tubes and portal frames, all with SUMO z."""
+    trenches, portals = [], []
+    for edge in net.findall("edge"):
+        name = edge.get("id")
+        if not name.startswith("tun_") or name.endswith("_covered"):
+            continue
+        polys = [LineString(flat(points(l))).buffer(float(l.get("width", 3.2)) / 2 + .35, cap_style=2, join_style=2)
+                 for l in edge.findall("lane")]
+        shape = unary_union(polys).simplify(.05)
+        trenches.append(dict(edge=name, ring=[[round(x, 2), round(y, 2)] for x, y in shape.exterior.coords]))
+    for junction in net.findall("junction"):
+        jid = junction.get("id")
+        if jid.startswith("portal_"):
+            portals.append(dict(id=jid, x=float(junction.get("x")), y=float(junction.get("y")),
+                                z=float(junction.get("z", 0))))
+    return dict(trenches=trenches, portals=portals)
 
 
 def map_data():
     net = ET.parse(SCENARIO/"Circle.net.xml")
     lanes = []
-    signals = []
+    internal = []
     for edge in net.findall("edge"):
         name = edge.get("id")
-        if edge.get("function") == "internal": continue
+        if edge.get("function") == "internal":
+            for lane in edge.findall("lane"):
+                internal.append(dict(id=lane.get("id"), shape=points(lane), width=float(lane.get("width", 3.2)),
+                                     tunnel=name.startswith(":portal_")))
+            continue
         for lane in edge.findall("lane"):
-            lanes.append(dict(id=lane.get("id"),shape=points(lane),width=float(lane.get("width",3.2)),
-                              index=int(lane.get("index")),count=len(edge.findall("lane")),tunnel=name.endswith("_covered")))
+            lanes.append(dict(id=lane.get("id"), edge=name, shape=points(lane), width=float(lane.get("width", 3.2)),
+                              index=int(lane.get("index")), count=len(edge.findall("lane")),
+                              tunnel=name.endswith("_covered"),
+                              ramp=name.startswith("tun_") and not name.endswith("_covered")))
     surface_edges = [e for e in net.findall("edge") if e.get("function") != "internal"]
     starts = {e.get("from") for e in surface_edges}
     ends = {e.get("to") for e in surface_edges}
@@ -46,22 +141,22 @@ def map_data():
         if not (incoming or outgoing):
             continue
         for lane in edge.findall("lane"):
-            shape = points(lane)
+            shape = flat(points(lane))
             tip, near = (shape[0], shape[1]) if incoming else (shape[-1], shape[-2])
-            extensions.append(dict(tip=tip, near=near, width=float(lane.get("width",3.2))))
+            extensions.append(dict(tip=tip, near=near, width=float(lane.get("width", 3.2))))
     by_id = {lane["id"]: lane for lane in lanes}
-    for link in net.findall("connection"):
-        if link.get("tl") != "Galaa": continue
-        lane=by_id[link.get("from")+"_"+link.get("fromLane")]
-        signals.append([int(link.get("linkIndex")),lane["shape"][-2:]])
+    owner = {node: agent for agent, node in JUNCTION_NODES.items()}
     scenery = []
     for poly in ET.parse(SCENARIO/"Scenery.add.xml").findall("poly"):
-        scenery.append(dict(id=poly.get("id"),shape=points(poly),layer=float(poly.get("layer")),
+        scenery.append(dict(id=poly.get("id"), shape=flat(points(poly)), layer=float(poly.get("layer")),
                             color="rgb("+poly.get("color")+")"))
-    junctions = [points(j) for j in net.findall("junction") if j.get("type")!="internal"
+    junctions = [flat(points(j)) for j in net.findall("junction") if j.get("type") != "internal"
                  and not j.get("id").startswith("portal_") and points(j)]
     bounds = [float(v) for v in net.find("location").get("convBoundary").split(",")]
-    return dict(bounds=bounds,extensions=extensions,lanes=lanes,junctions=junctions,polygons=sorted(scenery,key=lambda s:s["layer"]),signals=signals)
+    return dict(bounds=bounds, extensions=extensions, lanes=lanes, internal=internal, junctions=junctions,
+                polygons=sorted(scenery, key=lambda s: s["layer"]),
+                approaches=approaches(net, by_id, owner), tunnel=tunnel_data(net),
+                phases=[p.get("state") for p in net.findall("tlLogic/phase")])
 
 
 class Simulation:
@@ -103,7 +198,13 @@ class Simulation:
                 obs,info=decision_step(obs)
                 arrived+=len(info["arrived_vehicles"])
             conn=env.conn
-            for vehicle in conn.vehicle.getIDList(): conn.vehicle.subscribe(vehicle,VEHICLE_FIELDS)
+            trips={}
+            def track(vehicle):
+                conn.vehicle.subscribe(vehicle,VEHICLE_FIELDS)
+                route=conn.vehicle.getRoute(vehicle)
+                trips[vehicle]=("N" if any(e.startswith("tun_north") for e in route) else
+                                "S" if any(e.startswith("tun_south") for e in route) else "")
+            for vehicle in conn.vehicle.getIDList(): track(vehicle)
             advance=conn.simulationStep
             def tick():
                 nonlocal arrived
@@ -116,17 +217,19 @@ class Simulation:
                 if self.stop.is_set(): raise InterruptedError()
                 start=time.monotonic()
                 advance()
-                for vehicle in conn.simulation.getDepartedIDList():
-                    conn.vehicle.subscribe(vehicle,VEHICLE_FIELDS)
-                arrived+=len(conn.simulation.getArrivedIDList())
+                for vehicle in conn.simulation.getDepartedIDList(): track(vehicle)
+                done=conn.simulation.getArrivedIDList()
+                arrived+=len(done)
+                for vehicle in done: trips.pop(vehicle,None)
                 cars=[]
                 for key,v in conn.vehicle.getAllSubscriptionResults().items():
-                    x,y=v[tc.VAR_POSITION]
+                    x,y,z=v[tc.VAR_POSITION3D]
                     cars.append([key,round(x,3),round(y,3),round(v[tc.VAR_ANGLE],2),v[tc.VAR_LENGTH],
-                                 v[tc.VAR_WIDTH],v[tc.VAR_TYPE],v[tc.VAR_LANE_ID].startswith(("tun_north_covered_", "tun_south_covered_", ":portal_"))])
+                                 v[tc.VAR_WIDTH],v[tc.VAR_TYPE],v[tc.VAR_LANE_ID].startswith(TUNNEL_PREFIXES),round(z,3),
+                                 trips.get(key,""),v[tc.VAR_LANE_ID]])
                 lights=conn.trafficlight.getRedYellowGreenState("Galaa")
                 state=dict(time=round(conn.simulation.getTime(),1),active=len(cars),arrived=arrived,cars=cars,
-                           scheduled=scheduled, decisions=last_decisions, lightString=lights,lights={a:lights[i] for a,i in LIGHTS.items()})
+                           scheduled=scheduled, decisions=last_decisions, lightString=lights)
                 with self.lock:self.state=state
                 self.stop.wait(max(0,.1/speed-(time.monotonic()-start)))
             conn.simulationStep=tick
@@ -145,6 +248,12 @@ class Handler(BaseHTTPRequestHandler):
             data=file.read_bytes()
             kind = {"/":"text/html", "/city.css":"text/css", "/city.json":"application/json",
                     "/lalezar.ttf":"font/ttf"}.get(path,"text/javascript")
+        elif path.startswith("/assets/"):
+            file=(HERE/path.lstrip("/")).resolve()
+            types={".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".json":"application/json"}
+            if (HERE/"assets").resolve() not in file.parents or file.suffix not in types or not file.is_file():
+                self.send_error(404); return
+            data=file.read_bytes(); kind=types[file.suffix]
         elif path=="/reports":
             data=self.server.reports
             kind="application/json"
@@ -162,7 +271,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         self.send_response(200)
-        self.send_header("Content-Type",kind+"; charset=utf-8")
+        self.send_header("Content-Type",kind if kind.startswith("image/") else kind+"; charset=utf-8")
         self.send_header("Cache-Control","no-store")
         self.send_header("Content-Length",str(len(data)))
         self.end_headers()
