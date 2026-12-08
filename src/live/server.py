@@ -14,7 +14,7 @@ from src.live.insights import decisions, reports
 from src.agents.controllers import make_policy
 from src.env.traffic_env import GalaaEnv
 import traci.constants as tc
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
@@ -54,7 +54,7 @@ def _unit(a, b):
     return dx / n, dy / n
 
 
-def approaches(net, lanes_by_id, junction_owner):
+def approaches(net, lanes_by_id, junction_owner, clear_of=()):
     """Group signal links by the physical approach (incoming edge and stop line).
 
     One pole per approach on the right-hand curb, facing oncoming traffic. A head is
@@ -79,9 +79,20 @@ def approaches(net, lanes_by_id, junction_owner):
         a, b = right["shape"][-2], right["shape"][-1]
         ux, uy = _unit(a, b)
         rx, ry = uy, -ux                      # right-hand normal of the travel direction
-        off = right["width"] / 2 + 1.1
-        ahead = 1.2                           # just past the stop line, so a stopped driver still sees it
-        pole = [b[0] + rx * off + ux * ahead, b[1] + ry * off + uy * ahead]
+        # Prefer a spot a little past the stop line (visible to a stopped driver); step back
+        # and outward until the pole is clear of every lane, internal turns and exits included.
+        pole, side = None, "right"
+        for ahead in (3.0, 2.2, 1.4, .6, 0, -1, -2, -3, -4.5, -6):
+            for off in (right["width"] / 2 + 1.1, right["width"] / 2 + 1.7, right["width"] / 2 + 2.4):
+                cand = (b[0] + rx * off + ux * ahead, b[1] + ry * off + uy * ahead)
+                if all(l.distance(Point(cand)) > 2.3 for l in clear_of):
+                    pole = list(cand); break
+            if pole: break
+        if pole is None:                      # right curb is taken by an exit: island side instead
+            side = "left"
+            lb0 = left["shape"][-1]
+            off = left["width"] / 2 + 1.1
+            pole = [lb0[0] - rx * off + ux * .6, lb0[1] - ry * off + uy * .6]
         lb = left["shape"][-1]
         loff = left["width"] / 2
         stop = [[b[0] + rx * right["width"] / 2, b[1] + ry * right["width"] / 2],
@@ -91,7 +102,7 @@ def approaches(net, lanes_by_id, junction_owner):
             heads = heads[:1]
         result.append(dict(id=edge, name=APPROACH_NAMES.get(edge, edge),
                            agent=junction_owner.get(edges[edge].get("to")),
-                           pole=[round(v, 2) for v in pole], heading=round(math.degrees(math.atan2(ux, uy)), 1),
+                           pole=[round(v, 2) for v in pole], side=side, heading=round(math.degrees(math.atan2(ux, uy)), 1),
                            stop=stop, links=sorted(g["links"]), heads=heads))
     return sorted(result, key=lambda r: r["links"][0])
 
@@ -146,6 +157,7 @@ def map_data():
             extensions.append(dict(tip=tip, near=near, width=float(lane.get("width", 3.2))))
     by_id = {lane["id"]: lane for lane in lanes}
     owner = {node: agent for agent, node in JUNCTION_NODES.items()}
+    lane_lines = [LineString(flat(l["shape"])) for l in lanes + internal if len(l["shape"]) > 1 and not l["tunnel"]]
     scenery = []
     for poly in ET.parse(SCENARIO/"Scenery.add.xml").findall("poly"):
         scenery.append(dict(id=poly.get("id"), shape=flat(points(poly)), layer=float(poly.get("layer")),
@@ -155,7 +167,7 @@ def map_data():
     bounds = [float(v) for v in net.find("location").get("convBoundary").split(",")]
     return dict(bounds=bounds, extensions=extensions, lanes=lanes, internal=internal, junctions=junctions,
                 polygons=sorted(scenery, key=lambda s: s["layer"]),
-                approaches=approaches(net, by_id, owner), tunnel=tunnel_data(net),
+                approaches=approaches(net, by_id, owner, lane_lines), tunnel=tunnel_data(net),
                 phases=[p.get("state") for p in net.findall("tlLogic/phase")])
 
 

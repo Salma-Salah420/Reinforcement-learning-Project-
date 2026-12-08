@@ -465,7 +465,7 @@ function createSquare3D(network, city, assets={}) {
     if(riding&&driverPose){
       const {matrix,kind,len}=driverPose;
       const big=kind==='bus',van=kind==='minibus'||kind==='pickup';
-      eye.set(-.35,big?2.55:van?1.85:1.42,big?1.0:1.45).applyMatrix4(matrix);
+      eye.set(-.35,big?2.55:van?1.85:1.42,big?1.0:van?1.5:2.0).applyMatrix4(matrix);
       look.set(-.35,big?2.2:van?1.6:1.25,-40).applyMatrix4(matrix);
       camera.position.copy(eye);camera.lookAt(look);
       onRide?.(driverPose);return;
@@ -482,7 +482,7 @@ function createSquare3D(network, city, assets={}) {
     const W=map.clientWidth,H=map.clientHeight;if(!W||!H)return;
     if(W!==lastW||H!==lastH){renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();lastW=W;lastH=H}
     cars(now);updateCamera();
-    camera.near=riding?.15:.6;camera.fov=riding&&driverPose?56:41;camera.updateProjectionMatrix();
+    camera.near=riding?.15:.6;camera.fov=riding&&driverPose?60:41;camera.updateProjectionMatrix();
     renderer.render(scene,camera);
   }
   return {active:false,draw,zoom,reset,camera:cameraState,center,
