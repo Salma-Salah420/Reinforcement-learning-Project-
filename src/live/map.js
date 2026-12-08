@@ -58,6 +58,17 @@ function drawRoads(g,{skipRamps=false}={}){
    if(l.index===l.count-1)continue;
    g.setLineDash([2.4,2.7]);line(g,offsetLine(l.shape,l.width/2),'#c9caba',.18);g.setLineDash([]);
  }
+ // Stop line where SUMO stops the queue, zebra crossing just past it at the mouth of the approach.
+ for(const ap of world.approaches||[]){
+   const [a,b]=ap.stop,h=ap.heading*Math.PI/180,ux=Math.sin(h),uy=Math.cos(h);
+   const back=(p,d)=>[p[0]-ux*d,p[1]-uy*d];
+   line(g,[back(a,.3),back(b,.3)],'#f4f1e6',.45);
+   const dx=b[0]-a[0],dy=b[1]-a[1],w=Math.hypot(dx,dy);
+   for(let s=.45;s<w-.2;s+=1.1){
+     const p=[a[0]+dx*s/w,a[1]+dy*s/w];
+     line(g,[back(p,-.7),back(p,-3.7)],'#ece8da',.55);
+   }
+ }
  // Ramp retaining walls (2D only) and the route of the covered tunnel below ground.
  if(!skipRamps)for(const l of world.lanes.filter(l=>l.ramp)){
    if(l.index===0)line(g,offsetLine(l.shape,-l.width/2-.35),'#d8cdb2',.7);

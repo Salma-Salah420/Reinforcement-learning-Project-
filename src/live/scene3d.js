@@ -250,7 +250,7 @@ function createSquare3D(network, city, assets={}) {
         if((j+index)%2===0&&h<7){
           const c=at(t,.5),f=at(t,.95);
           slabs.push([c[0],base+.06,-c[1],Math.min(2.6,bw*.82),.16,1.0,rot,trim]);
-          rails.push([f[0],base+.6,-f[1],Math.min(2.6,bw*.82),.9,.06,rot,'#3a4144']);
+          rails.push([f[0],base+.6,-f[1],Math.min(2.6,bw*.82),.9,.06,rot,wall]);
         }else if(h<3){
           const c=at(t+bw*.28,.22);acs.push([c[0],base+.75,-c[1],.8,.55,.32,rot,'#ecebe5']);
         }
