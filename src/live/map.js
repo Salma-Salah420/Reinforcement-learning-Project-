@@ -22,16 +22,16 @@ function redraw(){
  m=Math.max(w/(east-west),h/(north-south),fit*zoom);
  dx=Math.max(w/2-east*m,Math.min(-w/2-west*m,dx));
  dy=Math.max(h/2+south*m,Math.min(-h/2+north*m,dy));
- const g=backing.getContext('2d');g.fillStyle='#e9e3d6';g.fillRect(0,0,backing.width,backing.height);worldTransform(g);
+ const g=backing.getContext('2d');g.fillStyle='#8a857a';g.fillRect(0,0,backing.width,backing.height);worldTransform(g);
  const left=(-w/2-dx)/m, bottom=(dy-h/2)/m;
  const bounds=[left,bottom,left+w/m,bottom+h/m];
  const scenery=el('scenery').checked;
  if(scenery){drawRiver(g);drawCity(g,district,bounds,m)}
  drawRoads(g);drawTunnelRoute(g,.8);
  if(scenery){
-   circ(g,0,0,35,'#c0af8d');circ(g,0,0,34,'#97aa79');
+   circ(g,0,0,35,'#d9b45a');circ(g,0,0,34,paving(g,'grass','#4f6b3a',6));const pool=paving(g,'water','#2f5a5c',12);
    for(const [x,y,r] of [[-13,-11,7],[7,-14,9],[-15,5,4],[7,11,5]]){
-     circ(g,x,y,r+1,'#e0ceb1');circ(g,x,y,r,'#b8a484');
+     circ(g,x,y,r+1,'#cfc6b6');circ(g,x,y,r,pool);
    }
  }
  if(m<.65){paintFrame(performance.now());return}
@@ -48,7 +48,10 @@ function offsetLine(shape,d){
 // Generated surface textures (assets/manifest.json runtime.materials), tiled every `metres`.
 const PAVE={};
 function paving(g,key,fallback,metres){
- const img=PAVE[key];if(!img)return fallback;
+ let img=PAVE[key];if(!img)return fallback;
+ if(img.width>256){ // tiles are drawn small; a 256 px copy keeps large fills fast
+   const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(img,0,0,256,256);PAVE[key]=img=c;
+ }
  const p=g.createPattern(img,'repeat');p.setTransform(new DOMMatrix().scale(metres/img.width));return p;
 }
 function drawRoads(g,{skipRamps=false}={}){
@@ -56,9 +59,9 @@ function drawRoads(g,{skipRamps=false}={}){
  const internal=world.internal.filter(l=>!l.tunnel);
  g.lineCap='butt';g.lineJoin='round';
  const asphalt=paving(g,'asphalt','#4e5557',7);
- for(const l of surface)line(g,l.shape,'#dccfb2',l.width+5.5);   // sidewalk paving
- if(PAVE.sidewalk){g.save();g.globalAlpha=.45;const p=paving(g,'sidewalk','#dccfb2',3.2);for(const l of surface)line(g,l.shape,p,l.width+5.5);g.restore()}
- for(const l of surface)line(g,l.shape,'#f1ead8',l.width+1.3);   // curb
+ for(const l of surface)line(g,l.shape,'#b8b1a3',l.width+5.5);   // sidewalk paving
+ if(PAVE.sidewalk){g.save();g.globalAlpha=.45;const p=paving(g,'sidewalk','#b8b1a3',3.2);for(const l of surface)line(g,l.shape,p,l.width+5.5);g.restore()}
+ for(const l of surface)line(g,l.shape,'#cfc9bb',l.width+1.3);   // curb
  for(const j of world.junctions)fill(g,j,asphalt);
  for(const l of internal)line(g,l.shape,asphalt,l.width+.1);
  for(const l of surface)line(g,l.shape,l.ramp?'#3b4244':asphalt,l.width+.12);

@@ -19,9 +19,18 @@
   },
   "materials": {
    "asphalt": "/assets/materials/asphalt.jpg",
-   "sidewalk": "/assets/materials/sidewalk.jpg"
+   "sidewalk": "/assets/materials/sidewalk.jpg",
+   "grass": "/assets/materials/grass.jpg",
+   "concrete": "/assets/materials/concrete.jpg",
+   "water": "/assets/materials/water.jpg",
+   "paving": "/assets/materials/paving.jpg"
   },
-  "vehicleSides": "/assets/vehicles/sides.json"
+  "vehicleSides": "/assets/vehicles/sides.json",
+  "sky": "/assets/env/sky.jpg",
+  "trees": {
+   "tree": "/assets/trees/tree.png",
+   "palm": "/assets/trees/palm.png"
+  }
  },
  "slots": [
   {
@@ -272,6 +281,62 @@
    "source": "pending (no Higgsfield generation access)",
    "usage": "Character reference + expression frames",
    "placeholder": "not shown"
+  },
+  {
+   "group": "environment",
+   "id": "env/sky.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 21:9 sky, 2026-12-08, via the project coordinator; laid into a 2:1 equirectangular map with a cross-faded seam and a hazy ground half",
+   "usage": "Background and reflections",
+   "placeholder": "flat sky colour"
+  },
+  {
+   "group": "material",
+   "id": "materials/grass.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, via the project coordinator",
+   "usage": "realistic surface",
+   "placeholder": "flat colour"
+  },
+  {
+   "group": "material",
+   "id": "materials/concrete.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, via the project coordinator",
+   "usage": "realistic surface",
+   "placeholder": "flat colour"
+  },
+  {
+   "group": "material",
+   "id": "materials/water.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, via the project coordinator",
+   "usage": "realistic surface",
+   "placeholder": "flat colour"
+  },
+  {
+   "group": "material",
+   "id": "materials/paving.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, via the project coordinator",
+   "usage": "realistic surface",
+   "placeholder": "flat colour"
+  },
+  {
+   "group": "environment",
+   "id": "trees/tree.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 on white, 2026-12-08, via the project coordinator; background keyed to alpha",
+   "usage": "crossed-plane tree billboards",
+   "placeholder": "simple trunk and crown"
+  },
+  {
+   "group": "environment",
+   "id": "trees/palm.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 on white, 2026-12-08, via the project coordinator; background keyed to alpha",
+   "usage": "crossed-plane tree billboards",
+   "placeholder": "simple trunk and crown"
   }
  ]
 }

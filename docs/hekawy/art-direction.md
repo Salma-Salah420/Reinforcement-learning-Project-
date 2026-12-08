@@ -148,3 +148,23 @@ silhouette traced into `assets/vehicles/sides.json` (64 columns, top and bottom 
 extrudes the body from that silhouette so the photo covers both sides exactly. Private cars are tinted
 per vehicle from the white sedan. A GLB reader is in `scene3d.js` (`assets.vehicles`) for models
 added later.
+
+## 10. Realistic redesign (batch 3)
+
+The cartoon palette is replaced by a photographic one. All images below were generated with
+`gpt_image_2_6` and post-processed locally:
+
+- `assets/env/sky.jpg`: a 21:9 Cairo skyline at golden hour, stretched into a 2:1 equirectangular
+  map (seam cross-faded, lower half a horizon-to-ground gradient). It is the scene background and,
+  through PMREM, the image-based lighting for all PBR materials.
+- `assets/trees/tree.png`, `palm.png`: photographed trees on white, keyed to alpha and drawn as two
+  crossed cut-out planes with alpha-tested shadows.
+- `assets/materials/grass.jpg`, `concrete.jpg`, `paving.jpg`, `water.jpg`: tiling surfaces for lawns,
+  open ground and rooftops, footpaths and the Nile.
+
+Rendering: ACES tone mapping, a single warm sun with 4096 px soft shadows, every surface a
+`MeshStandardMaterial`. The UI is a dark glass dashboard over a full-screen 3D view.
+Canvas patterns are drawn from 256 px copies of the textures (`paving()` in `map.js`): filling the
+whole ground with a 1024 px pattern hung the page.
+
+Screens: `screens/19` to `screens/24`.

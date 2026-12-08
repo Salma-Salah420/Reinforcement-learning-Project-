@@ -34,23 +34,22 @@ function buildCity(city,network){
  }
  city.trees=trees;
 }
+// Overhead map in the realistic palette: river, lawns, rooftops and tree crowns as seen from above.
+// Generated textures (PAVE, loaded by map.js) are used where present.
 function drawRiver(g){
- for(const ring of district.water){
-  fill(g,ring,'#74bcbc');line(g,ring,'#bdc9a3',2.1);
-  g.save();path(g,ring,true);g.clip();g.lineCap='round';
-  for(let y=-380;y<385;y+=6)for(let x=30+(Math.abs(y*7)%22);x<465;x+=19)
-    line(g,[[x,y],[x+2.5,y+.32],[x+5,y+.2]],'#a4d5c7',.35);
-  g.restore();
- }
+ const water=typeof paving==='function'?paving(g,'water','#2c5a5d',40):'#2c5a5d';
+ for(const ring of district.water){fill(g,ring,water);line(g,ring,'#6f6a5e',1.6)}
 }
 function drawCity(g,city,bounds,scale){
- for(const ring of city.green)fill(g,ring,'#a4bd82');
- for(const [kind,pts] of city.streets)line(g,pts,kind==='path'?'#d8c49b':'#ada69b',kind==='major'?6:3);
- for(const [ring,x,y,area] of city.buildings){
-  g.save();g.translate(1.6,-2.6);fill(g,ring,'#ad9e84');g.restore();
-  fill(g,ring,buildingStyles[Math.abs(Math.round(x+y))%5][0]);line(g,ring,'#b3997e',.55);
+ const tex=(k,c,m)=>typeof paving==='function'?paving(g,k,c,m):c;
+ const grass=tex('grass','#5f7a43',6),asphalt=tex('asphalt','#55595a',7),roof=tex('concrete','#a19b8f',14);
+ for(const ring of city.green)fill(g,ring,grass);
+ for(const [kind,pts] of city.streets)line(g,pts,kind==='path'?'#b4ad9f':asphalt,kind==='major'?6:3);
+ for(const [ring] of city.buildings){
+  g.save();g.translate(2.2,-3.2);g.globalAlpha=.45;fill(g,ring,'#1d2124');g.restore();
+  fill(g,ring,roof);line(g,ring,'#6d685f',.5);
  }
- for(const tree of city.trees)circ(g,tree.x,tree.y,tree.r,tree.tone>.5?'#739b72':'#8da56b');
+ for(const tree of city.trees){circ(g,tree.x+1,tree.y-1.4,tree.r*1.05,'rgba(20,24,20,.35)');circ(g,tree.x,tree.y,tree.r,tree.tone>.5?'#3d5a35':'#4e6a3a')}
 }
 
 // SUMO places the tunnel portals only ~1.3-1.6 m below grade (and the mid-tunnel at -5 m),

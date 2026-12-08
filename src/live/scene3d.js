@@ -5,10 +5,23 @@ function createSquare3D(network, city, assets={}) {
   const renderer=new T.WebGLRenderer({canvas:gl,antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));
   if('outputColorSpace' in renderer) renderer.outputColorSpace=T.SRGBColorSpace;
-  const scene=new T.Scene(), sky='#bfe0dc';
-  scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,520,1500);
-  scene.add(new T.HemisphereLight(0xfff3db,0x8e877a,1.45));
-  const sun=new T.DirectionalLight(0xffdec0,1.36);sun.position.set(-90,165,80);scene.add(sun);
+  // Photographic look: filmic tone mapping, a warm low sun with soft shadows, sky light, haze.
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  const scene=new T.Scene(), sky='#c8d6dc';
+  scene.background=new T.Color(sky);scene.fog=new T.Fog('#cdd6d8',380,1500);
+  scene.add(new T.HemisphereLight(0xd6e6f2,0x6f675a,1.25));
+  const sun=new T.DirectionalLight(0xffe2c2,3.1);sun.position.set(-150,140,95);
+  sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+  Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:600});
+  sun.shadow.bias=-.0004;sun.shadow.normalBias=.35;scene.add(sun,sun.target);
+  if(assets.sky){ // generated equirectangular sky: background and image-based reflections
+    new T.TextureLoader().load(assets.sky,tex=>{
+      tex.mapping=T.EquirectangularReflectionMapping;if('colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;
+      scene.background=tex;scene.environment=new T.PMREMGenerator(renderer).fromEquirectangular(tex).texture;
+      if('environmentIntensity' in scene)scene.environment&&(scene.environmentIntensity=.55);
+    });
+  }
   const camera=new T.PerspectiveCamera(41,1,.3,1900);
   const center=new T.Vector3(), temp=new T.Object3D(), cameraState={};
   // Default orbit: from the south-west, looking north-east over the island to the bridge
@@ -40,14 +53,14 @@ function createSquare3D(network, city, assets={}) {
 
   const nature=new T.Group();scene.add(nature);
   const unitBox=new T.BoxGeometry(1,1,1);
-  const lamp=color=>new T.MeshLambertMaterial({color});
+  const lamp=color=>new T.MeshStandardMaterial({color,roughness:.82,metalness:0});
   function texture(canvas){
     const tex=new T.CanvasTexture(canvas);
     if('colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;else tex.encoding=T.sRGBEncoding;
     tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
   }
   function put(group,geom,material,x,y,z,sx=1,sy=1,sz=1){
-    const o=new T.Mesh(geom,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);group.add(o);return o;
+    const o=new T.Mesh(geom,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=o.receiveShadow=true;group.add(o);return o;
   }
   function batch(group,geometry,material,items){
     if(!items.length)return;
@@ -56,11 +69,11 @@ function createSquare3D(network, city, assets={}) {
       temp.position.set(x,y,z);temp.rotation.set(0,angle||0,0);temp.scale.set(sx,sy,sz);temp.updateMatrix();
       m.setMatrixAt(i,temp.matrix);if(color)m.setColorAt(i,new T.Color(color));
     });
-    group.add(m);return m;
+    m.castShadow=m.receiveShadow=true;group.add(m);return m;
   }
   function meshFrom(positions,material,group=scene){
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.computeVertexNormals();
-    const mesh=new T.Mesh(geo,material);group.add(mesh);return mesh;
+    const mesh=new T.Mesh(geo,material);mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);return mesh;
   }
 
   // ---------- Ground, cut open over the tunnel ramps ----------
@@ -68,10 +81,15 @@ function createSquare3D(network, city, assets={}) {
     const c=document.createElement('canvas');const density=Math.min(4.2,renderer.capabilities.maxTextureSize/960);
     c.width=Math.floor(960*density);c.height=Math.floor(800*density);
     const g=c.getContext('2d');g.setTransform(density,0,0,-density,c.width/2,c.height/2);
-    g.fillStyle=withScenery?'#cdbfa4':'#e3ded0';g.fillRect(-480,-400,960,800);
+    g.fillStyle=withScenery?'#8a857a':'#d9d6cc';g.fillRect(-480,-400,960,800);
     if(withScenery){
-      drawRiver(g);drawCity(g,city,cityBounds,1);
-      g.save();g.translate(3.5,-5);for(const [ring] of city.buildings)fill(g,ring,'#b3a389');g.restore();
+      const dirt=paving(g,'concrete',null,9);
+      if(dirt){g.save();g.globalAlpha=.7;g.fillStyle=dirt;g.fillRect(-480,-400,960,800);g.restore()}
+      for(const ring of city.water)fill(g,ring,'#2c5658');
+      const grass=paving(g,'grass','#6f8a4e',6),path=paving(g,'paving','#b9b2a3',3),road=paving(g,'asphalt','#55595a',7);
+      for(const ring of city.green)fill(g,ring,grass);
+      for(const [kind,pts] of city.streets)line(g,pts,kind==='path'?path:road,kind==='major'?6:3);
+      for(const [ring] of city.buildings)fill(g,ring,'#8f897e');
     }
     for(const e of network.extensions){
       const [tip,end]=extensionPoints(e,195);
@@ -86,18 +104,50 @@ function createSquare3D(network, city, assets={}) {
     return texture(c);
   }
   const groundMaps=[groundCanvas(false),groundCanvas(true)];
-  const floorMaterial=new T.MeshBasicMaterial({map:groundMaps[1]});
+  const floorMaterial=new T.MeshStandardMaterial({map:groundMaps[1],roughness:.95,metalness:0});
   {
     const shape=new T.Shape([[-480,-400],[480,-400],[480,400],[-480,400]].map(([x,y])=>new T.Vector2(x,y)));
     for(const t of network.tunnel.trenches)shape.holes.push(new T.Path(t.ring.map(([x,y])=>new T.Vector2(x,y))));
     const geo=new T.ShapeGeometry(shape);
     const pos=geo.attributes.position,uv=geo.attributes.uv;
     for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)+480)/960,(pos.getY(i)+400)/800);
-    const floor=new T.Mesh(geo,floorMaterial);floor.rotation.x=-Math.PI/2;scene.add(floor);
+    const floor=new T.Mesh(geo,floorMaterial);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
     const outer=new T.Shape([[-1600,-1600],[1600,-1600],[1600,1600],[-1600,1600]].map(([x,y])=>new T.Vector2(x,y)));
     outer.holes.push(new T.Path([[-479,-399],[-479,399],[479,399],[479,-399]].map(([x,y])=>new T.Vector2(x,y))));
-    const horizon=new T.Mesh(new T.ShapeGeometry(outer),new T.MeshBasicMaterial({color:'#d8d5c7'}));
+    const horizon=new T.Mesh(new T.ShapeGeometry(outer),new T.MeshStandardMaterial({color:'#9c978b',roughness:1}));
     horizon.rotation.x=-Math.PI/2;horizon.position.y=-.05;scene.add(horizon);
+  }
+
+  // ---------- The Nile: a reflective water surface over the river polygons ----------
+  const waterTex=assets.materials?.water?new T.TextureLoader().load(assets.materials.water):null;
+  if(waterTex){waterTex.wrapS=waterTex.wrapT=T.RepeatWrapping;if('colorSpace' in waterTex)waterTex.colorSpace=T.SRGBColorSpace}
+  const waterMat=new T.MeshStandardMaterial({color:waterTex?'#ffffff':'#2f6466',map:waterTex,roughness:.12,metalness:.25,transparent:true,opacity:.96});
+  for(const ring of city.water||[]){
+    const geo=new T.ShapeGeometry(new T.Shape(ring.map(([x,y])=>new T.Vector2(x,y))));
+    const pos=geo.attributes.position,uv=geo.attributes.uv;
+    for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/40,pos.getY(i)/40);
+    const w=new T.Mesh(geo,waterMat);w.rotation.x=-Math.PI/2;w.position.y=.06;w.receiveShadow=true;scene.add(w);
+  }
+
+  // Bridge deck: the bridge lanes (and their extension east) are lifted above the water surface and
+  // sample the same ground texture, so their lane markings stay continuous with the square.
+  {
+    const pos=[],uv=[],deckY=.16;
+    const quad=(a,b,w)=>{
+      const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1,ox=-dy/n*w/2,oy=dx/n*w/2;
+      const P=[[a[0]+ox,a[1]+oy],[b[0]+ox,b[1]+oy],[b[0]-ox,b[1]-oy],[a[0]-ox,a[1]-oy]];
+      for(const i of [0,1,2,0,2,3]){pos.push(P[i][0],deckY,-P[i][1]);uv.push((P[i][0]+480)/960,(P[i][1]+400)/800)}
+    };
+    for(const l of network.lanes.filter(l=>/^bridge_/.test(l.edge)))
+      for(let i=1;i<l.shape.length;i++)quad(l.shape[i-1],l.shape[i],l.width+.5);
+    for(const e of network.extensions.filter(e=>e.tip[0]>150)){ // the bridge carries on east over the Nile
+      const [tip,end]=extensionPoints(e,195);quad(tip,end,e.width+.6);
+    }
+    if(pos.length){
+      const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+      geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+      const deck=new T.Mesh(geo,floorMaterial);deck.receiveShadow=true;scene.add(deck);
+    }
   }
 
   // ---------- Tunnel: ramps, retaining walls, portals, covered tube ----------
@@ -109,8 +159,8 @@ function createSquare3D(network, city, assets={}) {
   function strip(store,A,B){ // A,B: matching arrays of [X,Y,Z]
     for(let i=0;i<A.length-1;i++){store.push(...A[i],...B[i],...B[i+1],...A[i],...B[i+1],...A[i+1])}
   }
-  const asphalt=lamp('#4b5254'),tubeWall=lamp('#8b8a80'),tubeRoof=lamp('#5e625f'),retaining=lamp('#d9c8a4'),
-        parapetMat=lamp('#c27d55'),laneMark=new T.MeshBasicMaterial({color:'#d8d6c4'});
+  const asphalt=lamp('#3f4344'),tubeWall=lamp('#8b8a84'),tubeRoof=lamp('#55585a'),retaining=lamp('#b9b4a8'),
+        parapetMat=lamp('#9d9a92'),laneMark=new T.MeshBasicMaterial({color:'#e8e6dc'});
   const roadTris=[],markTris=[],wallTris=[],parapetTris=[],tubeWallTris=[],tubeRoofTris=[],tubeLights=[];
   const tunnelLanes=network.lanes.filter(l=>l.ramp||l.tunnel);
   for(const l of tunnelLanes){
@@ -158,12 +208,12 @@ function createSquare3D(network, city, assets={}) {
       }
     }
   }
-  meshFrom(roadTris,new T.MeshLambertMaterial({color:'#4b5254',side:T.DoubleSide}));
+  meshFrom(roadTris,new T.MeshStandardMaterial({color:'#3f4344',roughness:.9,side:T.DoubleSide}));
   meshFrom(markTris,laneMark);
-  meshFrom(wallTris,new T.MeshLambertMaterial({color:'#d9c8a4',side:T.DoubleSide}));
-  meshFrom(parapetTris,new T.MeshLambertMaterial({color:'#c98a5f',side:T.DoubleSide}));
-  meshFrom(tubeWallTris,new T.MeshLambertMaterial({color:'#9a978a',side:T.DoubleSide}));
-  meshFrom(tubeRoofTris,new T.MeshLambertMaterial({color:'#4f5452',side:T.DoubleSide}));
+  meshFrom(wallTris,new T.MeshStandardMaterial({color:'#b9b4a8',roughness:.9,side:T.DoubleSide}));
+  meshFrom(parapetTris,new T.MeshStandardMaterial({color:'#a8a49a',roughness:.85,side:T.DoubleSide}));
+  meshFrom(tubeWallTris,new T.MeshStandardMaterial({color:'#9a978f',roughness:.9,side:T.DoubleSide}));
+  meshFrom(tubeRoofTris,new T.MeshStandardMaterial({color:'#4f5452',roughness:.9,side:T.DoubleSide}));
   batch(scene,unitBox,new T.MeshBasicMaterial({color:'#fff1c4'}),tubeLights);
 
   // Height lookup along tunnel lanes: used for vehicle pitch on the ramps.
@@ -284,6 +334,9 @@ function createSquare3D(network, city, assets={}) {
       if(index%3===0)dishes.push([x-side,height+.7,-y-side*.4,1.2,.25,1.2,0]);
     }
   });
+  const roofTex=assets.materials?.concrete?new T.TextureLoader().load(assets.materials.concrete):null;
+  if(roofTex){roofTex.wrapS=roofTex.wrapT=T.RepeatWrapping;roofTex.repeat.set(.08,.08);if('colorSpace' in roofTex)roofTex.colorSpace=T.SRGBColorSpace}
+  const roofMat=new T.MeshStandardMaterial({color:roofTex?'#ffffff':'#b8b3a8',map:roofTex,roughness:.95,side:T.DoubleSide});
   for(let style=0;style<walls.length;style++){
     const w=walls[style];
     const up=facadeTex('upper',style,()=>upperCanvas(style)),shop=facadeTex('shop',style,()=>shopCanvas(style));
@@ -292,9 +345,9 @@ function createSquare3D(network, city, assets={}) {
       if(!pos.length)continue;
       const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
       geo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));geo.computeVertexNormals();
-      nature.add(new T.Mesh(geo,new T.MeshLambertMaterial({map,side:T.DoubleSide})));
+      {const b=new T.Mesh(geo,new T.MeshStandardMaterial({map,roughness:.88,metalness:0,side:T.DoubleSide}));b.castShadow=b.receiveShadow=true;nature.add(b)}
     }
-    meshFrom(tops[style],new T.MeshLambertMaterial({color:buildingStyles[style][2],side:T.DoubleSide}),nature);
+    meshFrom(tops[style],roofMat,nature);
   }
   batch(nature,unitBox,lamp('#ffffff'),roofs);
   for(const items of [slabs,rails,acs,awnings,parapets])batch(nature,unitBox,lamp('#ffffff'),items);
@@ -302,47 +355,61 @@ function createSquare3D(network, city, assets={}) {
   batch(nature,new T.CylinderGeometry(.5,.1,1,12),lamp('#e7e3d8'),dishes);
 
   // ---------- Trees, central island, bridge parapets ----------
-  const plants=[],trunks=[],leaves=[],palmTrunks=[];
-  function palm(x,z,h){
-    palmTrunks.push([x,h/2,z,.64,h,.64,0]);
-    for(let i=0;i<8;i++)leaves.push([x,h,z,h*.52,h*.23,h*.52,i*Math.PI/4+x,i%2?'#428968':'#71a369']);
+  // Trees are photographic cut-outs (assets.trees.tree / .palm, transparent PNG) on two crossed planes,
+  // with alpha-tested shadows. Without them, simple trunks and crowns stand in.
+  const treePlanes=new T.BufferGeometry();{
+    const q=(ax,az)=>[-.5*ax,0,-.5*az, .5*ax,0,.5*az, .5*ax,1,.5*az, -.5*ax,0,-.5*az, .5*ax,1,.5*az, -.5*ax,1,-.5*az];
+    treePlanes.setAttribute('position',new T.Float32BufferAttribute([...q(1,0),...q(0,1)],3));
+    const u=[0,0,1,0,1,1,0,0,1,1,0,1];treePlanes.setAttribute('uv',new T.Float32BufferAttribute([...u,...u],2));
+    treePlanes.computeVertexNormals();
   }
+  function cutout(file){
+    const map=new T.TextureLoader().load(file);if('colorSpace' in map)map.colorSpace=T.SRGBColorSpace;
+    const mat=new T.MeshStandardMaterial({map,alphaTest:.55,side:T.DoubleSide,roughness:.9});
+    const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.55});
+    return [mat,depth];
+  }
+  const leafy=[],palms=[];
   for(const t of city.trees){
-    if(t.palm){palm(t.x,-t.y,4+t.r);continue}
-    trunks.push([t.x,1.3,-t.y,.42,2.6,.42,0]);
-    plants.push([t.x,2.4+t.r,-t.y,t.r,t.r*1.24,t.r,0,t.tone>.5?'#558e71':'#87a65e']);
+    if(t.palm)palms.push([t.x,0,-t.y,4.5+t.r*1.6,9+t.r*2.2,4.5+t.r*1.6,t.x*7.3]);
+    else leafy.push([t.x,0,-t.y,t.r*3.4,t.r*3.6+2.5,t.r*3.4,t.y*5.1]);
   }
-  for(const a of [.3,1.0,2.8,3.5,4.8,5.4])palm(27*Math.cos(a),27*Math.sin(a),6.8);
-  batch(nature,unitBox,lamp('#89694b'),trunks);
-  batch(nature,new T.IcosahedronGeometry(1,0),lamp('#ffffff'),plants);
-  batch(nature,new T.CylinderGeometry(.55,.82,1,8),lamp('#997c59'),palmTrunks);
-  const frond=new T.BufferGeometry();frond.setAttribute('position',new T.Float32BufferAttribute([
-    0,0,0,.45,.72,.19,.55,.85,0, 0,0,0,.55,.85,0,.45,.72,-.19,
-    .45,.72,.19,1.12,-.26,0,.55,.85,0, .55,.85,0,1.12,-.26,0,.45,.72,-.19
-  ],3));frond.computeVertexNormals();
-  batch(nature,frond,new T.MeshLambertMaterial({color:0xffffff,side:T.DoubleSide}),leaves);
+  for(const a of [.3,1.0,2.8,3.5,4.8,5.4])palms.push([27*Math.cos(a),.5,27*Math.sin(a),6,11,6,a*3]);
+  if(assets.trees?.tree&&assets.trees?.palm){
+    for(const [file,items] of [[assets.trees.tree,leafy],[assets.trees.palm,palms]]){
+      const [mat,depth]=cutout(file),m=batch(nature,treePlanes,mat,items);
+      if(m){m.customDepthMaterial=depth;m.receiveShadow=false}
+    }
+  }else{
+    batch(nature,unitBox,lamp('#6b5440'),leafy.map(([x,,z,w,h])=>[x,h*.2,z,.35,h*.4,.35,0]));
+    batch(nature,new T.IcosahedronGeometry(1,1),lamp('#4f6b3c'),leafy.map(([x,,z,w,h])=>[x,h*.62,z,w*.42,h*.38,w*.42,0]));
+    batch(nature,new T.CylinderGeometry(.3,.42,1,8),lamp('#7c6650'),palms.map(([x,y,z,w,h])=>[x,y+h*.42,z,1,h*.84,1,0]));
+    batch(nature,new T.IcosahedronGeometry(1,0),lamp('#4c6a3a'),palms.map(([x,y,z,w,h])=>[x,y+h*.88,z,w*.42,h*.14,w*.42,0]));
+  }
   const disk=new T.CylinderGeometry(1,1,1,72);
-  const stone=lamp('#d7c8a6'), cream=lamp('#eadab9'), lawn=lamp('#8e9f62');
+  const stone=lamp('#c9bfae'), cream=lamp('#d8cfbf');
+  const grassTex=assets.materials?.grass?new T.TextureLoader().load(assets.materials.grass):null;
+  if(grassTex){grassTex.wrapS=grassTex.wrapT=T.RepeatWrapping;grassTex.repeat.set(9,9);if('colorSpace' in grassTex)grassTex.colorSpace=T.SRGBColorSpace}
+  const lawn=new T.MeshStandardMaterial({color:grassTex?'#b9c2a2':'#5e7a3e',map:grassTex,roughness:1});
   put(scene,disk,stone,0,.22,0,36.6,.46,36.6);put(scene,disk,lawn,0,.53,0,35.6,.27,35.6);
   for(const [x,z,r] of [[-12,10,6.3],[7,14,8.3],[-17,-2,4],[12,-8,4.1]]){
-    put(scene,disk,cream,x,.83,z,r,.53,r);put(scene,disk,lamp('#65bdba'),x,1.13,z,r-.85,.22,r-.85);
+    put(scene,disk,cream,x,.83,z,r,.53,r);put(scene,disk,waterMat,x,1.13,z,r-.85,.22,r-.85);
   }
   put(scene,disk,cream,1,.98,-10,9.6,.9,8);put(scene,disk,stone,1,1.85,-10,5.4,1,4.6);
   put(scene,disk,cream,1,5.8,-10,1.15,7,1.15);put(scene,disk,stone,1,9.5,-10,1.8,.6,1.8);
   const curb=[],hedges=[],flowers=[],lampposts=[],bulbs=[];
   for(let i=0;i<114;i++){
     const a=i*2*Math.PI/114,x=Math.cos(a),z=Math.sin(a);
-    curb.push([36.55*x,.32,36.55*z,2.04,.55,.58,Math.PI/2-a,i%2?'#e5b459':'#485350']);
-    if(i%9>1){hedges.push([31*x,1.04,31*z,1.85,.75,.9,Math.PI/2-a,'#588452']);flowers.push([30.85*x,1.49,30.85*z,.58,.34,.48,0,i%3?'#f2a05b':'#efd188'])}
+    curb.push([36.55*x,.32,36.55*z,2.04,.55,.58,Math.PI/2-a,i%2?'#d9b45a':'#2f3334']);
+    if(i%9>1)hedges.push([31*x,1.0,31*z,1.95,.7,.95,Math.PI/2-a,'#3f5a33']);
     if(i%15===0){lampposts.push([34*x,2.2,34*z,.16,4.4,.16,0]);bulbs.push([34*x,4.55,34*z,.45,.48,.45,0])}
   }
   batch(scene,unitBox,lamp('#ffffff'),curb);
-  batch(scene,new T.IcosahedronGeometry(1,0),lamp('#ffffff'),hedges);
-  batch(scene,new T.IcosahedronGeometry(1,0),lamp('#ffffff'),flowers);
+  batch(scene,new T.BoxGeometry(1,1,1,1,1,1),new T.MeshStandardMaterial({color:'#ffffff',roughness:1}),hedges);
   batch(scene,unitBox,lamp('#3c4d49'),lampposts);
   batch(scene,new T.IcosahedronGeometry(1,1),lamp('#fff2bc'),bulbs);
   for(let i=0;i<4;i++)put(scene,disk,cream,1,2.5+i*.38,-10,4.4-i*.52,.45,4.4-i*.52);
-  put(scene,new T.OctahedronGeometry(1),lamp('#bd744a'),1,11.2,-10,1.65,2.1,1.65);
+  put(scene,new T.ConeGeometry(1,2.2,4),lamp('#b9ad97'),1,11.4,-10,1.1,1.6,1.1);
   const beam=(a,b,height,width,material)=>{
     const dx=b[0]-a[0],dy=b[1]-a[1];
     const o=put(scene,unitBox,material,(a[0]+b[0])/2,height,-(a[1]+b[1])/2,Math.hypot(dx,dy),.9,width);
@@ -464,8 +531,8 @@ function createSquare3D(network, city, assets={}) {
     geo.translate(0,0,-.5);geo.rotateY(-Math.PI/2); // profile x -> local z (front 0, rear 1); extrusion -> width
     return geo;
   }
-  const paintMat=new T.MeshLambertMaterial({color:'#ffffff'}),
-        glassMat=new T.MeshPhongMaterial({color:FIXED.glass,specular:'#9fb8bf',shininess:70}),
+  const paintMat=new T.MeshStandardMaterial({color:'#ffffff',roughness:.35,metalness:.15}),
+        glassMat=new T.MeshStandardMaterial({color:'#1d2a30',roughness:.05,metalness:.4}),
         outline=new T.MeshBasicMaterial({color:'#1d2527',side:T.BackSide});
   // Generated side photos (assets.vehicleSides[kind] = {file, outline, wall}). The outline is the photo's
   // silhouette (u = fraction of length from the front bumper, v = fraction of height), so the body is
@@ -479,8 +546,8 @@ function createSquare3D(network, city, assets={}) {
     if('colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;
     tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     tex.repeat.set(1,1/SIDE_TOP[kind]);tex.wrapS=tex.wrapT=T.ClampToEdgeWrapping;
-    sideMat[kind]=new T.MeshLambertMaterial({map:tex});
-    sideWall[kind]=new T.MeshLambertMaterial({color:spec.wall||'#ffffff'});
+    sideMat[kind]=new T.MeshStandardMaterial({map:tex,roughness:.4,metalness:.05});
+    sideWall[kind]=new T.MeshStandardMaterial({color:spec.wall||'#ffffff',roughness:.35,metalness:.15});
   }
   // With a photo, only the parts on the nose and tail faces stay (lights, bumpers, grille).
   const PHOTO_PARTS=new Set(['head','tail','trim','grille']);
@@ -494,7 +561,7 @@ function createSquare3D(network, city, assets={}) {
   function instanced(key,geo,mat,count,colored){
     if(meshes[key]){scene.remove(meshes[key]);meshes[key].dispose?.()}
     const m=new T.InstancedMesh(geo,mat,count);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.count=0;
-    if(colored)m.setColorAt(0,new T.Color('#fff'));scene.add(m);meshes[key]=m;m._n=0;
+    if(colored)m.setColorAt(0,new T.Color('#fff'));m.castShadow=!/^line_/.test(key);m.receiveShadow=true;scene.add(m);meshes[key]=m;m._n=0;
   }
   function allocate(count){
     if(count<=capacity)return;
@@ -711,7 +778,7 @@ function createSquare3D(network, city, assets={}) {
       push('body_'+kind,partMatrix,photo&&kind!=='car'?C('#ffffff'):paint);
       if(!photo){sv.set(width*p.gw,1,len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);push('glass_'+kind,partMatrix)}
       pv.set(0,-.03,-.06);sv.set(width+.1,1.05,len+.12);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
-      push('line_'+kind,partMatrix);
+
       for(const [s,cy,cx,w,hh,l,key] of p.parts){
         if(photo&&!PHOTO_PARTS.has(key))continue;
         pv.set(cx*width,cy,s*len);sv.set(w*width,hh,l*len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
