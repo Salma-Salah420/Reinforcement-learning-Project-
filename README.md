@@ -59,3 +59,11 @@ python -m src.rl.plots --runs reports/gui-run/runs.csv
 ```
 
 الوكيل بياخد قرار كل ٣ ثواني. اختار مدة من مضاعفات ٣ لحد ٣٦٠٠ ثانية. كل صف في الجدول الجديد فيه بصمة ملف الرحلات ومسار سجل القرارات الخاص بيه. تفسير الشجرة متاح للموديلات المنشورة اللي اتدرّبت لها الأشجار.
+
+## Live cartoon city dashboard
+
+Run `python -m src.live.server --port 8831` from the repository root with the project dependencies and SUMO 1.28.0 installed, or double-click `Start-Cartoon-City.cmd` on Windows. Open <http://127.0.0.1:8831>. The scene uses the medium test route (444 trips, demand seed 24324, SUMO seed 13) and four frozen DQN controllers. The display starts after 150 simulated seconds and restarts when the episode ends.
+
+The orbit, overhead and vehicle cameras share live TraCI positions. Building footprints come from OpenStreetMap and Overture. Heights, facades and landscaping are illustrative. The packaged scene runs offline and falls back to the overhead camera on devices without WebGL.
+
+The decision panel shows the most recently completed control step with its pre-action observation, requested and executed phases, reward, timing guard and surrogate rule. Archived DQN and SARSA examples are selectable separately. Feature sensitivity, two-choice surrogate fidelity and light/medium/heavy evaluation results come from the checked-in Task 5 reports. Waiting time includes insertion delay and unfinished trips. The demand selector filters the evaluation table only.
