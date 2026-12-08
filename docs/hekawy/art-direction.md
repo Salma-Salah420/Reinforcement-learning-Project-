@@ -137,3 +137,14 @@ no letters, no logos, no watermark".
 
 When generated facades are present, the app skips its 3D balconies, AC units and awnings, because
 the textures already show them.
+
+## 9. Vehicles as run (realistic side photos)
+
+3D model generation is not covered by the plan's unlimited allowance (only 10 credits), so no GLB
+was generated. Instead, five side elevations were generated with `gpt_image_2_6` (21:9, facing left,
+pure white background, no plates, no logos): sedan, Cairo taxi with checker stripe, white microbus with
+blue stripe, white/red city bus, beige pickup with sacks. Each was cropped to the vehicle, its
+silhouette traced into `assets/vehicles/sides.json` (64 columns, top and bottom edge), and the app
+extrudes the body from that silhouette so the photo covers both sides exactly. Private cars are tinted
+per vehicle from the white sedan. A GLB reader is in `scene3d.js` (`assets.vehicles`) for models
+added later.

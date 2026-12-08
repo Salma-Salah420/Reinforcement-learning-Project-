@@ -197,6 +197,8 @@ new ResizeObserver(redraw).observe(map);
   redraw();
   let assets={};
   try{assets=await (await fetch('/assets/manifest.json')).json()}catch(_){}
+  if(typeof assets.runtime?.vehicleSides==='string')
+    try{assets.runtime.vehicleSides=await (await fetch(assets.runtime.vehicleSides)).json()}catch(_){delete assets.runtime.vehicleSides}
   for(const [key,src] of Object.entries(assets.runtime?.materials||{})){
     const img=new Image();img.src=src;try{await img.decode();PAVE[key]=img}catch(_){}
   }

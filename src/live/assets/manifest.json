@@ -20,7 +20,8 @@
   "materials": {
    "asphalt": "/assets/materials/asphalt.jpg",
    "sidewalk": "/assets/materials/sidewalk.jpg"
-  }
+  },
+  "vehicleSides": "/assets/vehicles/sides.json"
  },
  "slots": [
   {
@@ -190,42 +191,47 @@
   {
    "group": "vehicle",
    "id": "vehicles/private_car_sheet.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
    "usage": "Vehicle look",
-   "placeholder": "Box parts per kind (KINDS in scene3d.js)"
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_car.jpg"
   },
   {
    "group": "vehicle",
    "id": "vehicles/cairo_taxi_sheet.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
    "usage": "Vehicle look",
-   "placeholder": "Box parts per kind (KINDS in scene3d.js)"
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_taxi.jpg"
   },
   {
    "group": "vehicle",
    "id": "vehicles/minibus_sheet.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
    "usage": "Vehicle look",
-   "placeholder": "Box parts per kind (KINDS in scene3d.js)"
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_minibus.jpg"
   },
   {
    "group": "vehicle",
    "id": "vehicles/bus_sheet.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
    "usage": "Vehicle look",
-   "placeholder": "Box parts per kind (KINDS in scene3d.js)"
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_bus.jpg"
   },
   {
    "group": "vehicle",
    "id": "vehicles/pickup_sheet.png",
-   "status": "pending",
-   "source": "pending (no Higgsfield generation access)",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
    "usage": "Vehicle look",
-   "placeholder": "Box parts per kind (KINDS in scene3d.js)"
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_pickup.jpg"
   },
   {
    "group": "character",

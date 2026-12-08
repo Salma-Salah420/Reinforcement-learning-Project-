@@ -467,8 +467,28 @@ function createSquare3D(network, city, assets={}) {
   const paintMat=new T.MeshLambertMaterial({color:'#ffffff'}),
         glassMat=new T.MeshPhongMaterial({color:FIXED.glass,specular:'#9fb8bf',shininess:70}),
         outline=new T.MeshBasicMaterial({color:'#1d2527',side:T.BackSide});
+  // Generated side photos (assets.vehicleSides[kind] = {file, outline, wall}). The outline is the photo's
+  // silhouette (u = fraction of length from the front bumper, v = fraction of height), so the body is
+  // extruded from the photo itself and the photo covers both sides exactly; the extrusion's side caps
+  // carry the profile coordinates as UVs. The roof, nose and tail take the photo's body colour.
+  const SIDE_TOP={car:1.47,taxi:1.62,minibus:2.1,bus:3.1,pickup:1.85};
+  const sideMat={},sideWall={};
+  for(const [kind,spec] of Object.entries(assets.vehicleSides||{})){
+    if(!PROFILES[kind]||!spec.outline)continue;
+    const tex=new T.TextureLoader().load(spec.file);
+    if('colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;
+    tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    tex.repeat.set(1,1/SIDE_TOP[kind]);tex.wrapS=tex.wrapT=T.ClampToEdgeWrapping;
+    sideMat[kind]=new T.MeshLambertMaterial({map:tex});
+    sideWall[kind]=new T.MeshLambertMaterial({color:spec.wall||'#ffffff'});
+  }
+  // With a photo, only the parts on the nose and tail faces stay (lights, bumpers, grille).
+  const PHOTO_PARTS=new Set(['head','tail','trim','grille']);
   const bodyGeo={},glassGeo={};
-  for(const [kind,p] of Object.entries(PROFILES)){bodyGeo[kind]=profileGeometry(p.body,p);glassGeo[kind]=profileGeometry(p.glass)}
+  for(const [kind,p] of Object.entries(PROFILES)){
+    bodyGeo[kind]=sideMat[kind]?profileGeometry(assets.vehicleSides[kind].outline.map(([u,v])=>[u,v*SIDE_TOP[kind]])):profileGeometry(p.body,p);
+    glassGeo[kind]=profileGeometry(p.glass);
+  }
   const wheelGeo=new T.CylinderGeometry(.5,.5,1,16);wheelGeo.rotateZ(Math.PI/2);
   let capacity=0;const meshes={};
   function instanced(key,geo,mat,count,colored){
@@ -480,17 +500,104 @@ function createSquare3D(network, city, assets={}) {
     if(count<=capacity)return;
     capacity=Math.max(count,capacity*2,256);
     for(const kind of Object.keys(PROFILES)){
-      instanced('body_'+kind,bodyGeo[kind],paintMat,capacity,true);
+      instanced('body_'+kind,bodyGeo[kind],sideMat[kind]?[sideMat[kind],sideWall[kind]]:paintMat,capacity,true);
       instanced('glass_'+kind,glassGeo[kind],glassMat,capacity);
       instanced('line_'+kind,bodyGeo[kind],outline,capacity);
     }
     instanced('parts',unitBox,paintMat,capacity*18,true);
     instanced('tyres',wheelGeo,lamp('#1f2325'),capacity*3);
     instanced('hubs',wheelGeo,lamp('#b9bec0'),capacity*3);
+    for(const keys of Object.values(models))for(const key of keys){const o=meshes[key];instanced(key,o.geometry,o.material,capacity,true)}
   }
   function push(key,matrix,color){
     const m=meshes[key];m.setMatrixAt(m._n,matrix);if(color)m.setColorAt(m._n,color);m._n++;
   }
+
+
+  // ---------- Generated vehicle models (GLB) ----------
+  // A small GLB reader (three.min.js ships without GLTFLoader): static meshes, node transforms,
+  // base colour factor and embedded base colour texture. Each model is normalised to the vehicle frame
+  // used above: x across (unit width), y up in metres, z from the front bumper (0) to the rear (1).
+  const MODEL_SIZE={car:[1.78,1.45,4.5],taxi:[1.78,1.45,4.5],minibus:[1.95,2.05,5.4],bus:[2.5,3.05,12],pickup:[1.8,1.75,4.8]};
+  const models={};
+  async function readGlb(url){
+    const buf=await (await fetch(url)).arrayBuffer(),dv=new DataView(buf);
+    if(dv.getUint32(0,true)!==0x46546C67)throw Error('not a GLB');
+    let off=12,json=null,bin=null;
+    while(off<dv.byteLength){
+      const len=dv.getUint32(off,true),type=dv.getUint32(off+4,true);
+      if(type===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,off+8,len)));
+      else if(type===0x004E4942)bin=buf.slice(off+8,off+8+len);
+      off+=8+len;
+    }
+    const COMP={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array};
+    const SIZE={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+    function accessor(i){
+      const a=json.accessors[i],v=json.bufferViews[a.bufferView],C=COMP[a.componentType],n=SIZE[a.type];
+      const start=(v.byteOffset||0)+(a.byteOffset||0),stride=v.byteStride||0,el=C.BYTES_PER_ELEMENT;
+      let out;
+      if(!stride||stride===n*el)out=new C(bin,start,a.count*n);
+      else{out=new C(a.count*n);const src=new DataView(bin);
+        const get={1:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}[a.componentType]||'getFloat32';
+        for(let k=0;k<a.count;k++)for(let c=0;c<n;c++)out[k*n+c]=src[get](start+k*stride+c*el,true)}
+      if(a.normalized&&C!==Float32Array){const f=new Float32Array(out.length),m=C===Uint8Array?255:C===Uint16Array?65535:C===Int8Array?127:32767;for(let k=0;k<out.length;k++)f[k]=out[k]/m;return [f,n]}
+      return [C===Float32Array?out:Float32Array.from(out),n];
+    }
+    const textures=new Map();
+    async function texture(index){
+      if(textures.has(index))return textures.get(index);
+      const img=json.images[json.textures[index].source],v=json.bufferViews[img.bufferView];
+      const blob=new Blob([new Uint8Array(bin,v.byteOffset||0,v.byteLength)],{type:img.mimeType||'image/png'});
+      const bmp=await createImageBitmap(blob);
+      const t=new T.Texture(bmp);t.flipY=false;t.needsUpdate=true;
+      if('colorSpace' in t)t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+      textures.set(index,t);return t;
+    }
+    const parts=[];
+    async function visit(ni,parent){
+      const node=json.nodes[ni],m=new T.Matrix4();
+      if(node.matrix)m.fromArray(node.matrix);
+      else m.compose(new T.Vector3(...(node.translation||[0,0,0])),new T.Quaternion(...(node.rotation||[0,0,0,1])),new T.Vector3(...(node.scale||[1,1,1])));
+      m.premultiply(parent);
+      if(node.mesh!==undefined)for(const prim of json.meshes[node.mesh].primitives){
+        if(prim.mode!==undefined&&prim.mode!==4)continue;
+        const g=new T.BufferGeometry();
+        const [pos]=accessor(prim.attributes.POSITION);g.setAttribute('position',new T.BufferAttribute(pos,3));
+        if(prim.attributes.NORMAL!==undefined)g.setAttribute('normal',new T.BufferAttribute(accessor(prim.attributes.NORMAL)[0],3));
+        if(prim.attributes.TEXCOORD_0!==undefined)g.setAttribute('uv',new T.BufferAttribute(accessor(prim.attributes.TEXCOORD_0)[0],2));
+        if(prim.indices!==undefined){const a=json.accessors[prim.indices],v=json.bufferViews[a.bufferView],C=COMP[a.componentType];
+          g.setIndex(new T.BufferAttribute(C===Uint8Array?Uint16Array.from(new C(bin,(v.byteOffset||0)+(a.byteOffset||0),a.count)):new C(bin,(v.byteOffset||0)+(a.byteOffset||0),a.count).slice(),1))}
+        g.applyMatrix4(m);if(!g.attributes.normal)g.computeVertexNormals();
+        const mat=json.materials?.[prim.material]?.pbrMetallicRoughness||{};
+        const map=mat.baseColorTexture?await texture(mat.baseColorTexture.index):null;
+        parts.push({g,map,color:mat.baseColorFactor||[1,1,1,1]});
+      }
+      for(const c of node.children||[])await visit(c,m);
+    }
+    for(const ni of json.scenes[json.scene||0].nodes)await visit(ni,new T.Matrix4());
+    return parts;
+  }
+  async function loadModel(kind,spec){
+    const parts=await readGlb(spec.file);
+    const box=new T.Box3();for(const p of parts){p.g.computeBoundingBox();box.union(p.g.boundingBox)}
+    const size=box.getSize(new T.Vector3());
+    // Length runs along the longer horizontal axis; `forward` names the model axis the nose points to.
+    const alongX=size.x>size.z,fwd=spec.forward||(alongX?'-x':'-z');
+    const turn=new T.Matrix4().makeRotationY({'-z':0,'+z':Math.PI,'-x':-Math.PI/2,'+x':Math.PI/2}[fwd]);
+    const c=box.getCenter(new T.Vector3());
+    const [W,H,L]=MODEL_SIZE[kind],len=alongX?size.x:size.z,wid=alongX?size.z:size.x;
+    const fit=new T.Matrix4().makeTranslation(-c.x,-box.min.y,-c.z).premultiply(turn)
+      .premultiply(new T.Matrix4().makeScale(1/wid,(H/size.y),1/len)).premultiply(new T.Matrix4().makeTranslation(0,0,.5));
+    models[kind]=parts.map((p,i)=>{
+      p.g.applyMatrix4(fit);p.g.computeVertexNormals();
+      const mat=new T.MeshLambertMaterial({map:p.map,color:new T.Color(p.color[0],p.color[1],p.color[2])});
+      const m=new T.InstancedMesh(p.g,mat,Math.max(capacity,256));m.frustumCulled=false;m.count=0;
+      m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.setColorAt(0,new T.Color('#fff'));scene.add(m);m._n=0;
+      meshes['glb_'+kind+'_'+i]=m;return 'glb_'+kind+'_'+i;
+    });
+  }
+  for(const [kind,spec] of Object.entries(assets.vehicles||{}))
+    loadModel(kind,typeof spec==='string'?{file:spec}:spec).catch(e=>console.warn('vehicle model',kind,e));
 
   // Egyptian plates: white plate, coloured top band (light blue private, orange taxi and microbus,
   // red goods, grey bus) with EGYPT and مصر, Eastern Arabic digits on the left, Arabic letters on the right.
@@ -592,16 +699,25 @@ function createSquare3D(network, city, assets={}) {
         driverPose={matrix:carMatrix.clone(),kind,len,id,lane:c[10],under,trip:c[9],z:zz};continue;
       }
       const p=PROFILES[kind],paint=C(vehicleColor(id,kind));
+      if(models[kind]){ // generated model: tinted per car only where the model was made white (private cars)
+        pv.set(0,0,0);sv.set(width,1,len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
+        for(const key of models[kind])push(key,partMatrix,kind==='car'?paint:C('#ffffff'));
+        const d=Math.hypot(px-cam.x,-py-cam.z,h-cam.y);
+        if(d<75)near.push({d,id,kind,len,matrix:carMatrix.clone()});
+        continue;
+      }
       pv.set(0,0,0);sv.set(width,1,len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
-      push('body_'+kind,partMatrix,paint);
-      sv.set(width*p.gw,1,len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);push('glass_'+kind,partMatrix);
+      const photo=!!sideMat[kind];
+      push('body_'+kind,partMatrix,photo&&kind!=='car'?C('#ffffff'):paint);
+      if(!photo){sv.set(width*p.gw,1,len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);push('glass_'+kind,partMatrix)}
       pv.set(0,-.03,-.06);sv.set(width+.1,1.05,len+.12);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
       push('line_'+kind,partMatrix);
       for(const [s,cy,cx,w,hh,l,key] of p.parts){
+        if(photo&&!PHOTO_PARTS.has(key))continue;
         pv.set(cx*width,cy,s*len);sv.set(w*width,hh,l*len);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);
         push('parts',partMatrix,key==='paint'?paint:C(key==='stripe'?STRIPE[kind]||FIXED.stripe:FIXED[key]));
       }
-      const wheels=len>9||kind!=='bus'?p.wheels:p.wheels.slice(0,2);
+      const wheels=photo?[]:len>9||kind!=='bus'?p.wheels:p.wheels.slice(0,2);
       for(const f of wheels){
         pv.set(0,p.r,f*len);sv.set(width*.97,2*p.r,2*p.r);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);push('tyres',partMatrix);
         sv.set(width*.985,1.1*p.r,1.1*p.r);partMatrix.compose(pv,qi,sv).premultiply(carMatrix);push('hubs',partMatrix);
