@@ -73,9 +73,13 @@ async function build() {
   // One colour atlas is shared by the car pack and the city pack.
   const packs = surf.modelPacks;
   const atlas = packs.atlas ? await image('/world/models/textures/color_1024x1024.jpg') : null;
+  if (surf.requireOriginalArt && !atlas) throw new Error('تعذّر تحميل خامات عرض علي.');
   if (atlas) atlas.anisotropy = 8;
   status('بنحمّل العربيات…');
-  const vehicles = packs.cars ? await loadVehicles('/world/models/cars/cars.fbx', atlas, e => e.total && status(`بنحمّل العربيات… ${Math.round(100 * e.loaded / e.total)}%`)).catch(error => {
+  const vehicleProgress = e => e.total && status(`بنحمّل العربيات… ${Math.round(100 * e.loaded / e.total)}%`);
+  const vehicles = packs.cars ? await loadVehicles('/world/models/cars/cars.fbx', atlas, vehicleProgress,
+    {requireOriginal: surf.requireOriginalArt}).catch(error => {
+    if (surf.requireOriginalArt) throw error;
     console.warn("Vehicle pack unavailable:", error);
     return builtInVehicles();
   }) : builtInVehicles();
@@ -87,8 +91,12 @@ async function build() {
     try {
       city = await loadCity('/world/models/city/city.fbx', atlas, e => e.total && status(`بنحمّل المباني… ${Math.round(100 * e.loaded / e.total)}%`));
     } catch (error) {
+      if (surf.requireOriginalArt) throw error;
       console.warn('City pack unavailable:', error);
     }
+  }
+  if (surf.requireOriginalArt && (!city?.buildings.length || !city.trees.length)) {
+    throw new Error('تعذّر تحميل مباني وشجر عرض علي.');
   }
   const protos = city?.buildings.length ? city.buildings : builtInBuildings();
   const trees = city?.trees.length ? city.trees : builtInTrees();

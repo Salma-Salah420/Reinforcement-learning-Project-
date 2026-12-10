@@ -1,5 +1,6 @@
 """Serve a browser-rendered map and read-only traffic snapshots from headless SUMO."""
 import argparse
+import hashlib
 import math
 import json
 import threading
@@ -22,6 +23,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SCENARIO = ROOT / "scenarios/galaa/03-Multi-Agent-RL"
 ROUTE = ROOT / "data/splits/test/offset_900/medium.rou.xml"
+MODEL_FILES = {
+    "cars": ("cars/cars.fbx", "4b57aeeff20ca86d1d656d982a1339ee507271dbff4c403b7a638822188fb085"),
+    "city": ("city/city.fbx", "08dea887a6e78b7bb5d4f7ed6ed9c96e083617ef4b5d70ba653201cf61e05d68"),
+    "atlas": ("textures/color_1024x1024.jpg", "c58a98b5e7184c748152365e4029a795831489cdfdfc575a7bb7ba2165e942f4"),
+}
 JUNCTION_NODES = {"bridge": "j11", "tahrir": "j208", "mesaha": "j234", "degaulle": "j298"}
 VEHICLE_FIELDS = (tc.VAR_POSITION3D, tc.VAR_ANGLE, tc.VAR_LENGTH, tc.VAR_WIDTH, tc.VAR_TYPE, tc.VAR_LANE_ID)
 
@@ -318,18 +324,42 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
 
-def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--port",type=int,default=8808)
-    server=ThreadingHTTPServer(("127.0.0.1",parser.parse_args().port),Handler)
-    server.geometry=json.dumps(map_data(),separators=(",",":")).encode()
-    world_data = surfaces(SCENARIO / "Circle.net.xml")
+def model_packs(parser, original):
     models = HERE / "world" / "models"
-    world_data["modelPacks"] = {
-        "cars": (models / "cars" / "cars.fbx").is_file(),
-        "city": (models / "city" / "city.fbx").is_file(),
-        "atlas": (models / "textures" / "color_1024x1024.jpg").is_file(),
-    }
+    present = {}
+    problems = []
+    for kind, (relative_path, expected_sha) in MODEL_FILES.items():
+        path = models / relative_path
+        present[kind] = path.is_file()
+        if not original:
+            continue
+        if not present[kind]:
+            problems.append(f"missing {relative_path}")
+            continue
+        sha = hashlib.sha256()
+        with path.open("rb") as asset:
+            for chunk in iter(lambda: asset.read(1024 * 1024), b""):
+                sha.update(chunk)
+        if sha.hexdigest() != expected_sha:
+            problems.append(f"different file at {relative_path}")
+    if problems:
+        parser.error("Ali preview requires its three original local assets under "
+                     f"src/live/world/models/ ({'; '.join(problems)}). See Art assets and credits in README.md.")
+    return present
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=8808)
+    parser.add_argument("--ali-assets", action="store_true",
+                        help="Require the original three local art files from Ali's 3D preview.")
+    args = parser.parse_args()
+    packs = model_packs(parser, args.ali_assets)
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    server.geometry = json.dumps(map_data(), separators=(",", ":")).encode()
+    world_data = surfaces(SCENARIO / "Circle.net.xml")
+    world_data["modelPacks"] = packs
+    world_data["requireOriginalArt"] = args.ali_assets
     server.world = json.dumps(world_data, separators=(",", ":")).encode()
     server.reports=json.dumps(reports(),separators=(",",":")).encode()
     server.sim=Simulation()
