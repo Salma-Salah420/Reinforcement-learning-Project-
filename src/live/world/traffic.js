@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {FBXLoader} from './vendor/jsm/loaders/FBXLoader.js';
 import {mergeGeometries} from './vendor/jsm/utils/BufferGeometryUtils.js';
 import {edgeFade} from './edge.js';
+import {builtInVehicles} from './built-in-models.js';
 import {depth, LEVEL} from './roads.js';
 
 // Which objects of the pack play which role. "front" is the model axis the nose points along.
@@ -69,37 +70,10 @@ export async function loadVehicles(url, atlas, onProgress) {
       if (geo) protos[kind].push({name, geo, material: shared});
     }
   }
-  const fallback = fallbackVehicles();
-  for (const kind of Object.keys(protos)) {
-    if (!protos[kind].length) protos[kind] = fallback.protos[kind];
-  }
-  return {protos};
-}
-
-export function fallbackVehicles() {
-  const protos = {};
-  const profiles = {
-    car: [.42, .38, .42, '#d35f4d'],
-    suv: [.45, .48, .62, '#328f9f'],
-    van: [.42, .50, .76, '#dbd7c5'],
-    bus: [.24, .30, .90, '#e6b956'],
-    truck: [.30, .38, .58, '#587d9e'],
-  };
-  for (const [name, [width, height, cabinLength, paint]] of Object.entries(profiles)) {
-    const shell = new THREE.BoxGeometry(width, height * .53, .98);
-    shell.translate(0, height * .36, .5);
-    const cabin = new THREE.BoxGeometry(width * .88, height * .5, cabinLength);
-    cabin.translate(0, height * .82, .52);
-    const wheels = [[-.42, .19], [.42, .19], [-.42, .81], [.42, .81]].map(([x, z]) => {
-      const wheel = new THREE.CylinderGeometry(.075, .075, .06, 8);
-      wheel.rotateZ(Math.PI / 2);
-      return wheel.translate(x * width, .075, z);
-    });
-    const material = [paint, '#344c58', '#232a2b'].map(color =>
-      edgeFade(new THREE.MeshStandardMaterial({color, roughness: .72})));
-    const geo = mergeGeometries([shell, cabin, ...wheels], true);
-    for (const group of geo.groups.slice(2)) group.materialIndex = 2;
-    protos[name] = [{name: 'built-in-' + name, geo, material}];
+  const missing = Object.keys(protos).filter(kind => !protos[kind].length);
+  if (missing.length) {
+    const fallback = builtInVehicles();
+    for (const kind of missing) protos[kind] = fallback.protos[kind];
   }
   return {protos};
 }

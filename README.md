@@ -72,7 +72,11 @@ On Windows, `Start-Cartoon-City.cmd` starts the same server. Open the [3D world]
 
 Open the [analysis dashboard](http://127.0.0.1:8831/classic) to inspect current DQN decisions, recorded DQN and SARSA examples, surrogate rules, feature importance and the saved evaluation. The demand filter selects rows in the comparison table. To run both controllers side by side in the terminal, use `python -m src.demo_policies`.
 
-The 3D world includes built-in buildings and vehicles. For a local preview with the optional CGTrader packs, place the model files at these ignored paths and restart the server:
+A fresh checkout includes the full low-poly display. The project generates Dokki-inspired apartment blocks, storefronts, street trees and a varied vehicle fleet in [built-in-models.js](src/live/world/built-in-models.js). These models run offline with the local server and require no asset downloads.
+
+### Art credits and optional local assets
+
+The first detailed preview used two CGTrader packs by **[ilkhom23](https://www.cgtrader.com/designers/ilkhom23)**. Their source listings are below. For a local preview with those optional packs, place your downloaded files at these ignored paths and restart the server:
 
 | Local file | Source |
 | --- | --- |

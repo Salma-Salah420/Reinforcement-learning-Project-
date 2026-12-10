@@ -1,6 +1,4 @@
-// Dense blocks of buildings from the downloaded low-poly city pack, placed on every piece of
-// ground the SUMO network leaves free: first a continuous frontage facing each street, then the
-// block interiors. The roads are never moved for a building; buildings only fill what is left.
+// Place buildings along street frontages and inside blocks, outside the SUMO road surfaces.
 import * as THREE from 'three';
 import {FBXLoader} from './vendor/jsm/loaders/FBXLoader.js';
 import {mergeGeometries} from './vendor/jsm/utils/BufferGeometryUtils.js';
@@ -114,17 +112,6 @@ export function extractModels(root, atlas, spec = BUILDING_MODELS) {
     protos.push({name, geo, materials: [material], w: size.x * unit, d: size.z * unit, h: size.y * unit, weight});
   }
   return protos;
-}
-
-/** Simple massing boxes when the pack is not available (keeps the page usable). */
-export function fallbackBuildings() {
-  const mat = new THREE.MeshStandardMaterial({color: '#d9cdb6', roughness: .9});
-  const sizes = [[14, 12, 24], [18, 14, 30], [10, 10, 18], [22, 16, 36], [12, 20, 27], [16, 16, 42]];
-  return sizes.map(([w, d, h], i) => {
-    const g = new THREE.BoxGeometry(w, h, d); g.translate(0, h / 2, 0);
-    g.clearGroups(); g.addGroup(0, g.index.count, 0);
-    return {name: 'box' + i, geo: g, materials: [mat], w, d, h};
-  });
 }
 
 // Street trees from the same pack (4-9 m tall).

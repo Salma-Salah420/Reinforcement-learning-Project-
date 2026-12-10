@@ -1,11 +1,12 @@
 // حكاوي الميدان: the 3D world of Galaa Square. SUMO is the source of truth for every road,
-// lane, junction, tunnel and signal; the downloaded low-poly pack supplies vehicles and buildings.
+// lane, junction, tunnel and signal. Scene models are built in, with optional local packs.
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/jsm/controls/OrbitControls.js';
 import {EDGE, edgeUniforms, setBoundary, edgeFade} from './edge.js';
 import {buildRoads} from './roads.js';
-import {loadVehicles, fallbackVehicles, Traffic} from './traffic.js';
-import {loadCity, placeBuildings, placeTrees, fallbackBuildings} from './city.js';
+import {loadVehicles, Traffic} from './traffic.js';
+import {builtInVehicles, builtInBuildings, builtInTrees} from './built-in-models.js';
+import {loadCity, placeBuildings, placeTrees} from './city.js';
 
 const $ = id => document.getElementById(id);
 const status = (t) => { $('loading').querySelector('span').textContent = t; };
@@ -76,21 +77,21 @@ async function build() {
   status('بنحمّل العربيات…');
   const vehicles = packs.cars ? await loadVehicles('/world/models/cars/cars.fbx', atlas, e => e.total && status(`بنحمّل العربيات… ${Math.round(100 * e.loaded / e.total)}%`)).catch(error => {
     console.warn("Vehicle pack unavailable:", error);
-    return fallbackVehicles();
-  }) : fallbackVehicles();
+    return builtInVehicles();
+  }) : builtInVehicles();
   traffic = new Traffic(scene, vehicles, net);
 
   status('بنحمّل المباني…');
-  let protos = fallbackBuildings(), trees = [];
-  try {
-    if (packs.city) {
-      ({buildings: protos, trees} = await loadCity('/world/models/city/city.fbx', atlas, e => e.total && status(`بنحمّل المباني… ${Math.round(100 * e.loaded / e.total)}%`)));
-      if (!protos.length) protos = fallbackBuildings();
+  let city;
+  if (packs.city) {
+    try {
+      city = await loadCity('/world/models/city/city.fbx', atlas, e => e.total && status(`بنحمّل المباني… ${Math.round(100 * e.loaded / e.total)}%`));
+    } catch (error) {
+      console.warn('City pack unavailable:', error);
     }
-  } catch (err) {
-    console.warn('city pack not available, using massing boxes:', err.message);
-    protos = fallbackBuildings();
   }
+  const protos = city?.buildings.length ? city.buildings : builtInBuildings();
+  const trees = city?.trees.length ? city.trees : builtInTrees();
   status('بنوزّع المباني على البلوكات…');
   cityGroup = placeBuildings(scene, net, surf, roads.keepout, water, protos);
   const treeGroup = placeTrees(scene, net, surf, roads.treeLines, cityGroup.userData.grid, trees);
