@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حكاوي الميدان · ميدان الجلاء 3D</title>
+<link rel="stylesheet" href="/world/world.css">
+<script type="importmap">{"imports":{"three":"/world/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="world" aria-label="ميدان الجلاء ثلاثي الأبعاد"></canvas>
+<header class="bar">
+  <div class="brand"><strong>حكاوي الميدان</strong><span>ميدان الجلاء · الدقي</span></div>
+  <div class="live"><i></i><span id="live">جارٍ الاتصال</span></div>
+  <div class="stat"><b id="clock" dir="ltr">--:--</b><span>وقت المحاكاة</span></div>
+  <div class="stat"><b id="active">—</b><span>عربية في الميدان</span></div>
+  <div class="stat"><b id="arrived">—</b><span>وصلت</span></div>
+</header>
+<nav class="views" aria-label="الكاميرا">
+  <button data-view="orbit" aria-pressed="true">مجسّم</button>
+  <button data-view="top" aria-pressed="false">من فوق</button>
+  <button data-view="follow" aria-pressed="false">ورا عربية</button>
+  <button id="next">عربية تانية</button>
+</nav>
+<aside class="panel">
+  <label>السرعة <select id="speed" dir="ltr"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+  <label class="check"><input id="buildings" type="checkbox" checked> المباني</label>
+  <button id="play">إيقاف مؤقت</button>
+  <a href="/classic">الواجهة القديمة</a>
+</aside>
+<div id="rideInfo" class="ride" dir="ltr" hidden></div>
+<p class="legend"><i></i>الوميض = آخر الطريق المعروض؛ المحاكاة جوّه حدود شبكة <bdi>SUMO</bdi></p>
+<div id="loading" class="loading"><div class="spinner"></div><span>بنجهّز الميدان…</span></div>
+<script type="module" src="/world/world.js"></script>
+</body>
+</html>

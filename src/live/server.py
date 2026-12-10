@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from src.live.insights import decisions, reports
+from src.live.world_geometry import surfaces
 from src.agents.controllers import make_policy
 from src.env.traffic_env import GalaaEnv
 import traci.constants as tc
@@ -255,10 +256,23 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path=urlsplit(self.path).path
-        if path in ("/", "/city.css", "/city.json", "/lalezar.ttf", "/map.js", "/district.js", "/scene3d.js", "/insights.js", "/three.min.js"):
-            file=HERE/("index.html" if path=="/" else path[1:])
+        if path=="/" or path.startswith("/world/"):
+            # The 3D world page (src/live/world/): roads from SUMO, models from the downloaded pack.
+            world=(HERE/"world").resolve()
+            file=(world/"index.html") if path in ("/","/world/") else (HERE/path.lstrip("/")).resolve()
+            types={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",
+                   ".fbx":"application/octet-stream",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",
+                   ".tga":"image/x-tga",".txt":"text/plain"}
+            if (file!=world/"index.html" and world not in file.parents) or file.suffix.lower() not in types or not file.is_file():
+                self.send_error(404); return
+            data=file.read_bytes(); kind=types[file.suffix.lower()]
+        elif path=="/world-geometry":
+            data=self.server.world
+            kind="application/json"
+        elif path in ("/classic", "/city.css", "/city.json", "/lalezar.ttf", "/map.js", "/district.js", "/scene3d.js", "/insights.js", "/three.min.js"):
+            file=HERE/("index.html" if path=="/classic" else path[1:])
             data=file.read_bytes()
-            kind = {"/":"text/html", "/city.css":"text/css", "/city.json":"application/json",
+            kind = {"/classic":"text/html", "/city.css":"text/css", "/city.json":"application/json",
                     "/lalezar.ttf":"font/ttf"}.get(path,"text/javascript")
         elif path.startswith("/assets/"):
             file=(HERE/path.lstrip("/")).resolve()
@@ -283,7 +297,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         self.send_response(200)
-        self.send_header("Content-Type",kind if kind.startswith("image/") else kind+"; charset=utf-8")
+        self.send_header("Content-Type",kind if kind.startswith(("image/","application/octet")) else kind+"; charset=utf-8")
         self.send_header("Cache-Control","no-store")
         self.send_header("Content-Length",str(len(data)))
         self.end_headers()
@@ -309,6 +323,7 @@ def main():
     parser.add_argument("--port",type=int,default=8808)
     server=ThreadingHTTPServer(("127.0.0.1",parser.parse_args().port),Handler)
     server.geometry=json.dumps(map_data(),separators=(",",":")).encode()
+    server.world=json.dumps(surfaces(SCENARIO/"Circle.net.xml"),separators=(",",":")).encode()
     server.reports=json.dumps(reports(),separators=(",",":")).encode()
     server.sim=Simulation()
     threading.Thread(target=server.sim.run,daemon=True).start()
