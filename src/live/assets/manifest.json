@@ -1,0 +1,342 @@
+{
+ "note": "Every slot is pending: the Higgsfield connector in this project is read-only, so nothing was generated or exported. See docs/hekawy/art-direction.md for the prompts. Batch 1 (facades, asphalt, sidewalk) generated 2026-12-08.",
+ "runtime": {
+  "facades": {
+   "upper": [
+    "/assets/facades/upper_0.jpg",
+    "/assets/facades/upper_1.jpg",
+    "/assets/facades/upper_2.jpg",
+    "/assets/facades/upper_3.jpg",
+    "/assets/facades/upper_4.jpg"
+   ],
+   "shop": [
+    "/assets/facades/shop_0.jpg",
+    "/assets/facades/shop_1.jpg",
+    "/assets/facades/shop_2.jpg",
+    "/assets/facades/shop_3.jpg",
+    "/assets/facades/shop_4.jpg"
+   ]
+  },
+  "materials": {
+   "asphalt": "/assets/materials/asphalt.jpg",
+   "sidewalk": "/assets/materials/sidewalk.jpg",
+   "grass": "/assets/materials/grass.jpg",
+   "concrete": "/assets/materials/concrete.jpg",
+   "water": "/assets/materials/water.jpg",
+   "paving": "/assets/materials/paving.jpg"
+  },
+  "vehicleSides": "/assets/vehicles/sides.json",
+  "sky": "/assets/env/sky.jpg",
+  "trees": {
+   "tree": "/assets/trees/tree.png",
+   "palm": "/assets/trees/palm.png"
+  }
+ },
+ "slots": [
+  {
+   "group": "style",
+   "id": "style/style_sheet_v1.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "Style lock for all groups",
+   "placeholder": "none"
+  },
+  {
+   "group": "map",
+   "id": "map/overhead_guide.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "Reference for the overhead view",
+   "placeholder": "Overhead canvas drawn from SUMO lanes + OSM/Overture footprints"
+  },
+  {
+   "group": "material",
+   "id": "materials/asphalt.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
+   "usage": "3D surface material",
+   "placeholder": "Flat colours in scene3d.js",
+   "file": "materials/asphalt.jpg"
+  },
+  {
+   "group": "material",
+   "id": "materials/curb.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "3D surface material",
+   "placeholder": "Flat colours in scene3d.js"
+  },
+  {
+   "group": "material",
+   "id": "materials/sidewalk.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
+   "usage": "3D surface material",
+   "placeholder": "Flat colours in scene3d.js",
+   "file": "materials/sidewalk.jpg"
+  },
+  {
+   "group": "material",
+   "id": "materials/island_planting.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "3D surface material",
+   "placeholder": "Flat colours in scene3d.js"
+  },
+  {
+   "group": "material",
+   "id": "materials/bridge_parapet.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "3D surface material",
+   "placeholder": "Flat colours in scene3d.js"
+  },
+  {
+   "group": "material",
+   "id": "materials/tunnel_portal.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "3D surface material",
+   "placeholder": "Flat colours in scene3d.js"
+  },
+  {
+   "group": "facade",
+   "id": "facades/upper_0.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
+   "usage": "Upper-floor facade, colourway 0",
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_0.jpg"
+  },
+  {
+   "group": "facade",
+   "id": "facades/shop_0.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
+   "usage": "Ground-floor shopfront, colourway 0",
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_0.jpg"
+  },
+  {
+   "group": "facade",
+   "id": "facades/upper_1.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
+   "usage": "Upper-floor facade, colourway 1",
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_1.jpg"
+  },
+  {
+   "group": "facade",
+   "id": "facades/shop_1.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
+   "usage": "Ground-floor shopfront, colourway 1",
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_1.jpg"
+  },
+  {
+   "group": "facade",
+   "id": "facades/upper_2.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
+   "usage": "Upper-floor facade, colourway 2",
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_2.jpg"
+  },
+  {
+   "group": "facade",
+   "id": "facades/shop_2.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
+   "usage": "Ground-floor shopfront, colourway 2",
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_2.jpg"
+  },
+  {
+   "group": "facade",
+   "id": "facades/upper_3.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
+   "usage": "Upper-floor facade, colourway 3",
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_3.jpg"
+  },
+  {
+   "group": "facade",
+   "id": "facades/shop_3.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
+   "usage": "Ground-floor shopfront, colourway 3",
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_3.jpg"
+  },
+  {
+   "group": "facade",
+   "id": "facades/upper_4.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG",
+   "usage": "Upper-floor facade, colourway 4",
+   "placeholder": "upperCanvas() in scene3d.js",
+   "file": "facades/upper_4.jpg"
+  },
+  {
+   "group": "facade",
+   "id": "facades/shop_4.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, generated through the project coordinator; converted to JPG and cropped to the shop band",
+   "usage": "Ground-floor shopfront, colourway 4",
+   "placeholder": "shopCanvas() in scene3d.js",
+   "file": "facades/shop_4.jpg"
+  },
+  {
+   "group": "roof",
+   "id": "roofs/roof_kit.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "Rooftop tanks, dishes, stair rooms",
+   "placeholder": "Box and cylinder primitives"
+  },
+  {
+   "group": "vehicle",
+   "id": "vehicles/private_car_sheet.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
+   "usage": "Vehicle look",
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_car.jpg"
+  },
+  {
+   "group": "vehicle",
+   "id": "vehicles/cairo_taxi_sheet.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
+   "usage": "Vehicle look",
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_taxi.jpg"
+  },
+  {
+   "group": "vehicle",
+   "id": "vehicles/minibus_sheet.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
+   "usage": "Vehicle look",
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_minibus.jpg"
+  },
+  {
+   "group": "vehicle",
+   "id": "vehicles/bus_sheet.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
+   "usage": "Vehicle look",
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_bus.jpg"
+  },
+  {
+   "group": "vehicle",
+   "id": "vehicles/pickup_sheet.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 side elevation, 2026-12-08, via the project coordinator; cropped, silhouette traced into vehicles/sides.json",
+   "usage": "Vehicle look",
+   "placeholder": "Box parts per kind (KINDS in scene3d.js)",
+   "file": "vehicles/side_pickup.jpg"
+  },
+  {
+   "group": "character",
+   "id": "characters/galal_duty_sheet.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "Character reference + expression frames",
+   "placeholder": "Galal on duty: low-poly figure at the Tahrir pole; others not shown"
+  },
+  {
+   "group": "character",
+   "id": "characters/galal_home_sheet.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "Character reference + expression frames",
+   "placeholder": "not shown"
+  },
+  {
+   "group": "character",
+   "id": "characters/samiha_sheet.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "Character reference + expression frames",
+   "placeholder": "not shown"
+  },
+  {
+   "group": "character",
+   "id": "characters/supervisor_sheet.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "Character reference + expression frames",
+   "placeholder": "not shown"
+  },
+  {
+   "group": "character",
+   "id": "characters/amr_sheet.png",
+   "status": "pending",
+   "source": "pending (no Higgsfield generation access)",
+   "usage": "Character reference + expression frames",
+   "placeholder": "not shown"
+  },
+  {
+   "group": "environment",
+   "id": "env/sky.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 21:9 sky, 2026-12-08, via the project coordinator; laid into a 2:1 equirectangular map with a cross-faded seam and a hazy ground half",
+   "usage": "Background and reflections",
+   "placeholder": "flat sky colour"
+  },
+  {
+   "group": "material",
+   "id": "materials/grass.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, via the project coordinator",
+   "usage": "realistic surface",
+   "placeholder": "flat colour"
+  },
+  {
+   "group": "material",
+   "id": "materials/concrete.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, via the project coordinator",
+   "usage": "realistic surface",
+   "placeholder": "flat colour"
+  },
+  {
+   "group": "material",
+   "id": "materials/water.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, via the project coordinator",
+   "usage": "realistic surface",
+   "placeholder": "flat colour"
+  },
+  {
+   "group": "material",
+   "id": "materials/paving.jpg",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6, 2026-12-08, via the project coordinator",
+   "usage": "realistic surface",
+   "placeholder": "flat colour"
+  },
+  {
+   "group": "environment",
+   "id": "trees/tree.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 on white, 2026-12-08, via the project coordinator; background keyed to alpha",
+   "usage": "crossed-plane tree billboards",
+   "placeholder": "simple trunk and crown"
+  },
+  {
+   "group": "environment",
+   "id": "trees/palm.png",
+   "status": "generated",
+   "source": "Higgsfield gpt_image_2_6 on white, 2026-12-08, via the project coordinator; background keyed to alpha",
+   "usage": "crossed-plane tree billboards",
+   "placeholder": "simple trunk and crown"
+  }
+ ]
+}
