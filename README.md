@@ -1,14 +1,36 @@
-# Hekawy El Midan | حكاوي الميدان
+<h1 align="center">Hekawy El Midan · حكاوي الميدان</h1>
 
-**Explainable multi-agent traffic signal control in Galaa Square, Dokki**
+<p align="center"><strong>Explainable multi-agent traffic signal control in Galaa Square, Dokki</strong></p>
 
-A SUMO simulation with four traffic-signal agents, two trained reinforcement-learning policies, and a live 3D web viewer. Compare DQN and SARSA with conventional signal controllers, then inspect an actual signal decision in the analysis dashboard.
+<p align="center">
+  <a href="#quick-start"><img src="docs/readme/button-quick-start.png" width="119" alt="Quick start"></a>
+  <a href="#demo"><img src="docs/readme/button-watch-demo.png" width="119" alt="Watch the demo"></a>
+  <a href="#results"><img src="docs/readme/button-results.png" width="119" alt="Read the results"></a>
+  <a href="#team-and-development"><img src="docs/readme/button-team.png" width="119" alt="Meet the team"></a>
+</p>
 
-![Galaa Square in Ali's original 3D presentation, showing the roundabout, bridge, buildings and traffic](docs/readme/galaa-3d.jpg)
+<p align="center">
+  <a href="#how-it-works">Architecture</a> ·
+  <a href="#reproduce-and-verify">Reproduce the results</a> ·
+  <a href="#art-assets-and-credits">Art assets and credits</a>
+</p>
 
-*Live project capture from Ali's original 3D presentation using the licensed city and vehicle packs. [Art assets and credits](#art-assets-and-credits).*
+Four traffic-signal agents share a SUMO network. Train or replay DQN and SARSA, compare them with fixed timing and longest queue, and inspect actual decisions in the web GUI.
 
-[Quick start](#quick-start) · [Ali's original presentation](#alis-original-presentation) · [Results](#results) · [Team and development](#team-and-development) · [Credits](#art-assets-and-credits)
+## Demo
+
+![Animated replay of vehicles and signals in Galaa Square with live-recorded SUMO counters](docs/readme/traffic-replay.gif)
+
+*Recorded medium-demand DQN run. Vehicle positions, signal colors and arrival counts come from SUMO. The animation uses a map view of the recorded traffic.*
+
+<details open>
+<summary><strong>3D view with the original buildings and vehicle models</strong></summary>
+
+![Galaa Square in the web GUI with the original 3D buildings, bridge and traffic](docs/readme/galaa-3d.jpg)
+
+*Project capture with the original city and vehicle packs. [Run this 3D view locally](#original-3d-scene).*
+
+</details>
 
 ## Quick start
 
@@ -23,15 +45,15 @@ $env:SUMO_HOME = & $python -c "import pathlib, sumo; print(pathlib.Path(sumo.__f
 
 If you have a standalone SUMO 1.28.0 installation, set `SUMO_HOME` to its installation folder containing `bin`. On other platforms use the virtual environment's Python with the same module commands.
 
-### Ali's original presentation
+### Original 3D scene
 
-The screenshot above shows the original art from Ali's [3D delivery](https://github.com/Salma-Salah420/Reinforcement-learning-Project-/tree/dc9a5a047a7e64da984f71cb3b2a459e81f85e20). Install the original three art files from your licensed local copies in the paths under [Art assets and credits](#art-assets-and-credits). Stop any server using port 8831, then run:
+The screenshot above uses the buildings Ali prepared for the [original 3D scene](https://github.com/Salma-Salah420/Reinforcement-learning-Project-/tree/dc9a5a047a7e64da984f71cb3b2a459e81f85e20). Install the original three art files from your licensed local copies in the paths under [Art assets and credits](#art-assets-and-credits). Stop any server using port 8831, then run:
 
 ```powershell
 & $python -m src.live.server --ali-assets --port 8831
 ```
 
-This mode verifies the three SHA-256 hashes against Ali's delivery before opening the server, so a missing file or a different pack version produces an actionable error. Open the [3D viewer](http://127.0.0.1:8831/). Exact reproduction of the screenshot requires these local files.
+This mode verifies the three SHA-256 hashes against the original scene files before opening the server, so a missing file or a different pack version produces an actionable error. Open the [3D viewer](http://127.0.0.1:8831/). Exact reproduction of the screenshot requires these local files.
 
 ### Run with the built-in scene
 
@@ -85,11 +107,11 @@ The table shows the primary contribution for each team member. The links lead to
 
 | Team member | Contribution | Project evidence |
 | --- | --- | --- |
-| **Ali Abdo** | Modeled the SUMO road network and signal layout. Built the 3D presentation with orbit, overhead and vehicle-follow cameras. | <a href="docs/readme/galaa-3d.jpg"><img src="docs/readme/galaa-3d.jpg" width="220" alt="Ali's 3D live view of the square"></a> |
+| **Amr Yasser · Team Lead** | Built the web GUI, gathered and integrated the GUI files, fixed SUMO issues, and leads ongoing GUI development. | <a href="docs/readme/analysis-dashboard.jpg"><img src="docs/readme/analysis-dashboard.jpg" width="220" alt="Amr's web GUI and analysis dashboard"></a> |
+| **Ali Abdo** | Built the original SUMO road network and signal setup, and prepared the 3D buildings used in the web scene. | <a href="docs/readme/galaa-3d.jpg"><img src="docs/readme/galaa-3d.jpg" width="220" alt="Ali's buildings around the SUMO road network"></a> |
 | **Salma Salah** | Delivered the four-agent traffic environment, repeatable demand scenarios, and decision and snapshot handoff for training. | <a href="data/final/SCENARIO_REPORT.md"><img src="docs/readme/traffic-demand.png" width="220" alt="Light, medium and heavy demand generated for SUMO"></a> |
 | **Amira Azzam** | Implemented, trained and compared DQN and tabular SARSA. Published the checkpoints, learning curves and held-out comparisons. | <a href="docs/task4-implementation.md"><img src="reports/task4/heldout_performance.png" width="220" alt="Held-out policy performance compared against the baselines"></a> |
 | **Zeinab Saleh** | Implemented decision-tree explanations and conditional permutation importance, measured fidelity, and audited the decision records. | <a href="reports/task5/README.md"><img src="reports/task5/fidelity.png" width="220" alt="Decision-tree fidelity for each controller and signal agent"></a> |
-| **Amr Yasser** | Integrated the web demo and analysis views, verified the simulation and explanation handoffs, and maintained the submission documentation. | <a href="docs/readme/analysis-dashboard.jpg"><img src="docs/readme/analysis-dashboard.jpg" width="220" alt="Analysis dashboard showing decision explanations and evaluation"></a> |
 
 The implementation progressed from the SUMO network and matched reference routes to the multi-agent environment, training and evaluation, then agent explanations and the integrated web demo. [Team plan](docs/team-plan.pdf) · [Environment acceptance](docs/task3-acceptance.md) · [XAI review](reports/task5/review.md)
 
@@ -136,4 +158,4 @@ These three files are local and Git-ignored under the [CGTrader license](https:/
 
 - **Three.js and Lalezar.** See the bundled [Three.js license](src/live/world/vendor/THREE-LICENSE.txt) and [Lalezar Open Font License](src/live/Lalezar-OFL.txt).
 - **Map data.** © OpenStreetMap contributors and Overture Maps Foundation. See [the source manifest](data/raw/MANIFEST.csv) and [OpenStreetMap attribution and license](https://www.openstreetmap.org/copyright).
-- **Documentation structure.** Adapted from [Standard Readme](https://github.com/RichardLitt/standard-readme) and the project README templates indexed in [Awesome README](https://github.com/matiassingers/awesome-readme).
+- **README design.** The demo-first layout and quick links draw on [Markdownify](https://github.com/amitmerchant1990/electron-markdownify#readme) and [Best-README-Template](https://github.com/othneildrew/Best-README-Template), collected in [Awesome README](https://github.com/matiassingers/awesome-readme).
