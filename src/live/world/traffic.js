@@ -57,7 +57,7 @@ function bake(object, front) {
   return g;
 }
 
-export async function loadVehicles(url, atlas, onProgress) {
+export async function loadVehicles(url, atlas, onProgress, {requireOriginal = false} = {}) {
   const root = await new FBXLoader().loadAsync(url, onProgress);
   const shared = edgeFade(new THREE.MeshStandardMaterial({map: atlas, color: atlas ? '#ffffff' : '#9aa3a8', roughness: .5, metalness: .2}));
   const protos = {};
@@ -71,7 +71,8 @@ export async function loadVehicles(url, atlas, onProgress) {
     }
   }
   const missing = Object.keys(protos).filter(kind => !protos[kind].length);
-  if (missing.length) {
+  if (requireOriginal && !protos.car.length) throw new Error('تعذّر تحميل عربيات عرض علي.');
+  if (missing.length && !requireOriginal) {
     const fallback = builtInVehicles();
     for (const kind of missing) protos[kind] = fallback.protos[kind];
   }

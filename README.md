@@ -1,87 +1,139 @@
-# حكاوي الميدان | محاكاة ميدان الجلاء
+# Hekawy El Midan | حكاوي الميدان
 
-المشروع بيختبر هل أربع وحدات تحكم محلية تقدر تقلّل انتظار العربيات وتخلّي الميدان يفضى أسرع من الإشارات الثابتة. المحاكاة شغّالة على **Eclipse SUMO 1.28.0**. بيئة سلمى جاهزة لتدريب الـDQN، ونتائج المقارنة المنشورة هنا تخص سياسات المرور المرجعية.
+**Explainable multi-agent traffic signal control in Galaa Square, Dokki**
 
-## التشغيل
+A SUMO simulation with four traffic-signal agents, two trained reinforcement-learning policies, and a live 3D web viewer. Compare DQN and SARSA with conventional signal controllers, then inspect an actual signal decision in the analysis dashboard.
 
-1. ثبّت SUMO 1.28.0 وPython 3.9 أو أحدث. اضبط `SUMO_HOME` على مجلد تثبيت SUMO أو ضيف مجلد `bin` لـ`PATH`. مكتبتا TraCI وsumolib موجودتين مع بيئة المشروع.
-2. على ويندوز افتح `Start.cmd` من فولدر السيناريو المطلوب عشان تشوف العربيات في واجهة **SUMO الأصلية**. على أي نظام تقدر تشغّل المثال من جذر الريبو بالأمر `python scenarios/galaa/03-Multi-Agent-RL/demo.py`.
-3. لبدء شغل التدريب، استخدم `GalaaEnv` من `src.env.traffic_env`. دليل سلمى فيه مثال كامل لـ`reset` و`step`، والبذور، وشكل الملاحظة والمكافأة وسجل القرارات. [دليل تسليم البيئة](data/final/HANDOFF.md)
+![Galaa Square in Ali's original 3D presentation, showing the roundabout, bridge, buildings and traffic](docs/readme/galaa-3d.jpg)
 
-## السيناريوهات المرجعية
+*Live project capture from Ali's original 3D presentation using the licensed city and vehicle packs. [Art assets and credits](#art-assets-and-credits).*
 
-التلات نسخ بتستخدم نفس ملف الرحلات الأصلي للـ٤٤٤ عربية. زمن التشغيل محسوب لحد وصول آخر عربية، بخطوة ٠٫١ ثانية وبذرة `23423`.
+[Quick start](#quick-start) · [Ali's original presentation](#alis-original-presentation) · [Results](#results) · [Team and development](#team-and-development) · [Credits](#art-assets-and-credits)
 
-| السيناريو | التحكم | النتيجة المرجعية |
+## Quick start
+
+Use Python 3.11 and a browser with WebGL for the 3D view. From the cloned repository, run the following in PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+$python = ".\.venv\Scripts\python.exe"
+& $python -m pip install -r requirements.txt
+$env:SUMO_HOME = & $python -c "import pathlib, sumo; print(pathlib.Path(sumo.__file__).resolve().parent)"
+```
+
+If you have a standalone SUMO 1.28.0 installation, set `SUMO_HOME` to its installation folder containing `bin`. On other platforms use the virtual environment's Python with the same module commands.
+
+### Ali's original presentation
+
+The screenshot above shows the original art from Ali's [3D delivery](https://github.com/Salma-Salah420/Reinforcement-learning-Project-/tree/dc9a5a047a7e64da984f71cb3b2a459e81f85e20). Install the original three art files from your licensed local copies in the paths under [Art assets and credits](#art-assets-and-credits). Stop any server using port 8831, then run:
+
+```powershell
+& $python -m src.live.server --ali-assets --port 8831
+```
+
+This mode verifies the three SHA-256 hashes against Ali's delivery before opening the server, so a missing file or a different pack version produces an actionable error. Open the [3D viewer](http://127.0.0.1:8831/). Exact reproduction of the screenshot requires these local files.
+
+### Run with the built-in scene
+
+For a checkout without the external art packs, launch the same simulation with the built-in city and vehicle models:
+
+```powershell
+& $python -m src.live.server --port 8831
+```
+
+On Windows, `Start-Cartoon-City.cmd` launches the viewer with the Python and SUMO in your current environment. It uses the original art when the required files are present. Use the strict command above for the original presentation.
+
+- **[3D viewer](http://127.0.0.1:8831/)** shows SUMO traffic with orbit, overhead and vehicle-follow cameras. The live demo uses four frozen DQN controllers and a 444-trip medium-demand test route. It displays the simulation after a 150-second simulated warm-up.
+- **[Analysis dashboard](http://127.0.0.1:8831/classic)** shows live DQN decisions, saved DQN and SARSA examples, decision-tree rules, feature importance and the held-out evaluation.
+- **SUMO desktop view** is also available. On Windows, open `Start.cmd` inside one of the [three reference scenarios](scenarios/galaa/).
+
+## How it works
+
+```mermaid
+flowchart LR
+    R[SUMO network and trip schedules] --> S[Live SUMO simulation]
+    S --> E[TraCI observations and action masks]
+    E --> P[Four local controllers]
+    P -->|Requested signal phases| S
+    S --> L[Decision logs and trip outcomes]
+    L --> X[Decision trees and feature importance]
+    S --> V[Live 3D viewer]
+    X --> D[Analysis dashboard]
+```
+
+The controllers serve **Tahrir Street, El Mesaha Street, Charles de Gaulle Street and Galaa Bridge**. Each observes two queues, the active phase and its timing. It requests phase 0 or 1 every 3 seconds. The local reward penalizes the number of halted vehicles. The environment enforces timing constraints and records both the requested and executed phases. [Environment handoff](data/final/HANDOFF.md) · [Training implementation](docs/task4-implementation.md)
+
+- **DQN and tabular SARSA** were trained separately. The released checkpoints were selected on validation routes and evaluated on six unseen route files using matched traffic schedules.
+- **Decision-tree rules** approximate actual choices made by the frozen policies. **Conditional permutation importance** measures how often changing eligible feature values changes a policy's decision. The dashboard identifies live and recorded decisions, shows timing constraints and reports tree fidelity. [XAI methods and evidence](reports/task5/README.md)
+
+## Results
+
+| Controller | Light mean wait | Medium mean wait | Heavy mean wait | Heavy arrivals |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed timing | 30.1 s | 47.3 s | 2,343.7 s | 332 / 1,332 (24.9%) |
+| Longest queue | 3.7 s | 6.0 s | 1,834.0 s | 533 / 1,332 (40.0%) |
+| DQN | 6.6 s | 6.7 s | 1,197.4 s | 852 / 1,332 (64.0%) |
+| SARSA | 6.6 s | 8.7 s | 1,432.2 s | 777 / 1,332 (58.3%) |
+
+The comparison uses two unseen routes per demand level and a 3,600-second cutoff per run. Waiting includes insertion delays and waiting accumulated by unfinished vehicles. All policies completed the light and medium routes. Longest queue had the lowest wait at those two levels. DQN completed the most heavy-demand trips, and both learned policies left one heavy run unfinished. These are results on synthetic demand. [Comparison and run counts](reports/task4/comparison.md) · [Per-run data](reports/task4/runs.csv)
+
+The separate 444-trip reference compares priority control with fixed timing using the same schedule. Last arrival was at 1,245.8 s and 1,618.3 s, respectively, with zero recorded collisions in both reference runs. The SUMO environment reproduced all arrival times when driven with the fixed timetable. [Reference report](scenarios/galaa/Report.html)
+
+## Team and development
+
+The table shows the primary contribution for each team member. The links lead to the implementation or evidence used in the demonstration.
+
+| Team member | Contribution | Project evidence |
 | --- | --- | --- |
-| [من غير إشارات](scenarios/galaa/01-No-Signals/) | أولوية المرور عند التقاطعات | ٤٤٤ وصلت في ١٢٤٥٫٨ ثانية، صفر تصادمات |
-| [إشارات ثابتة](scenarios/galaa/02-Fixed-Signals/) | ٦٠ ثانية أخضر و٣ ثواني انتقال | ٤٤٤ وصلت في ١٦١٨٫٣ ثانية، صفر تصادمات |
-| [بيئة الوكلاء](scenarios/galaa/03-Multi-Agent-RL/) | وكيل لكل من التحرير والمساحة وشارل ديجول والكوبري | عند تطبيق الجدول الثابت، طابق وقت وصول كل عربية سجل الإشارات الثابتة |
+| **Ali Abdo** | Modeled the SUMO road network and signal layout. Built the 3D presentation with orbit, overhead and vehicle-follow cameras. | <a href="docs/readme/galaa-3d.jpg"><img src="docs/readme/galaa-3d.jpg" width="220" alt="Ali's 3D live view of the square"></a> |
+| **Salma Salah** | Delivered the four-agent traffic environment, repeatable demand scenarios, and decision and snapshot handoff for training. | <a href="data/final/SCENARIO_REPORT.md"><img src="docs/readme/traffic-demand.png" width="220" alt="Light, medium and heavy demand generated for SUMO"></a> |
+| **Amira Azzam** | Implemented, trained and compared DQN and tabular SARSA. Published the checkpoints, learning curves and held-out comparisons. | <a href="docs/task4-implementation.md"><img src="reports/task4/heldout_performance.png" width="220" alt="Held-out policy performance compared against the baselines"></a> |
+| **Zeinab Saleh** | Implemented decision-tree explanations and conditional permutation importance, measured fidelity, and audited the decision records. | <a href="reports/task5/README.md"><img src="reports/task5/fidelity.png" width="220" alt="Decision-tree fidelity for each controller and signal agent"></a> |
+| **Amr Yasser** | Integrated the web demo and analysis views, verified the simulation and explanation handoffs, and maintained the submission documentation. | <a href="docs/readme/analysis-dashboard.jpg"><img src="docs/readme/analysis-dashboard.jpg" width="220" alt="Analysis dashboard showing decision explanations and evaluation"></a> |
 
-[تقرير المقارنة وتوزيع الرحلات](scenarios/galaa/Report.html) · [دليل ربط الوكلاء](scenarios/galaa/03-Multi-Agent-RL/Guide.html)
+The implementation progressed from the SUMO network and matched reference routes to the multi-agent environment, training and evaluation, then agent explanations and the integrated web demo. [Team plan](docs/team-plan.pdf) · [Environment acceptance](docs/task3-acceptance.md) · [XAI review](reports/task5/review.md)
 
-## ملفات شغل الفريق
+## Reproduce and verify
 
-| المسار | هتلاقي فيه إيه |
-| --- | --- |
-| [src/env](src/env/) | مدخل بيئة التدريب وقارئ اللقطات عند وقت محدد |
-| [data/final/scenarios](data/final/scenarios/) | ملفات الطلب الخفيف والمتوسط والتقيل، والمولّد والـmanifest المعتمد |
-| [config.yaml](config.yaml) | مسارات السيناريوهات وإعدادات التشغيل المسلّمة |
-| [data/final](data/final/) | سجل العرض، جدول البذور وبصمات الملفات، وعدد العربيات عند نهاية الحلقة |
-| [scripts/run_trace.py](scripts/run_trace.py) | إعادة توليد سجل السيناريو الخفيف بسياسة تثبيت المرحلة صفر |
-| [tests](tests/) | اختبارات استلام البيئة وإعادة تشغيل المقارنة المرجعية |
-| [src/agents](src/agents/) و[src/train.py](src/train.py) | التاسك 4: الـ baselines والـ DQN والـ SARSA بواجهة `act(obs, mask)` موحدة، وتدريبهم |
-| [models](models/) و[reports/task4](reports/task4/) | الموديلات المتجمدة، ومقارنة الـ held-out، والرسومات، وسجل القرارات لزينب. [شرح التاسك 4 وأوامر التشغيل](docs/task4-implementation.md) |
-| [docs/team-plan.pdf](docs/team-plan.pdf) | خطة توزيع الشغل الأصلية. الملفات اللي اتسلّمت فعليًا موضحة في دليل البيئة |
-
-## التحقق من النسخة
+From the repository root with the configured Python environment:
 
 ```sh
+python -m src.demo_policies
+python -m src.rl.replay_decision --record reports/task4/xai_example.json
+python -m unittest discover -s tests
 python tests/task3_acceptance.py
 python tests/verify_galaa.py
-python -m src.env.snapshot --time-seconds 21
 ```
 
-الأمر الأول بيراجع بيانات الطلب وتسجيل قرارات الوكلاء ومواقع العربيات. التاني بيعيد تشغيل المقارنة وبيطابق وصول الـ٤٤٤ عربية. التالت بيعرض لقطة من السجل المحفوظ. [تفاصيل اختبارات الاستلام](docs/task3-acceptance.md)
-
-## Task 5
-
-[Evaluation, XAI results, reproduction commands and demo status](reports/task5/README.md)
-
-### تفسير قرار من تشغيل جديد
-
-شغّل الأمرين من جذر المشروع. الأول بيحفظ جدول النتائج وسجلات القرارات في مجلد التجربة. التاني بيطلع JSON للواجهة من نفس صف التقييم، وفيه معرّف التجربة والإشارة والمرحلة اللي اتنفذت وقاعدة الشجرة.
+The demo compares Tahrir and El Mesaha decisions under both trained policies. The replay verifies a saved Tahrir decision in SUMO. To build a separate evaluation and explanation without editing the published tables:
 
 ```sh
-python -m src.evaluate_rl --policies models/dqn/main/best --levels medium --horizon 153 --log-decisions --output-dir reports/gui-run
-python -m src.xai.explain --runs reports/gui-run/runs.csv --policy dqn --demand-seed 24324 --agent tahrir --step 51
-python -m src.rl.plots --runs reports/gui-run/runs.csv
+python -m src.evaluate_rl --log-decisions --output-dir reports/local-review
+python -m src.rl.plots --runs reports/local-review/runs.csv
+python -m src.xai.explain --runs reports/local-review/runs.csv --policy dqn --demand-seed 24324 --agent tahrir --step 51
 ```
 
-الوكيل بياخد قرار كل ٣ ثواني. اختار مدة من مضاعفات ٣ لحد ٣٦٠٠ ثانية. كل صف في الجدول الجديد فيه بصمة ملف الرحلات ومسار سجل القرارات الخاص بيه. تفسير الشجرة متاح للموديلات المنشورة اللي اتدرّبت لها الأشجار.
-
-## Live 3D web demonstration
-
-Install the project dependencies and configure SUMO as described above. From the repository root, run:
-
-```sh
-python -m src.live.server --port 8831
-```
-
-On Windows, `Start-Cartoon-City.cmd` starts the same server. Open the [3D world](http://127.0.0.1:8831/) for the orbit, overhead and vehicle-follow cameras. The server runs all four frozen DQN controllers on the medium test route (444 scheduled trips, demand seed 24324, SUMO seed 13) and publishes traffic after 150 simulated seconds.
-
-Open the [analysis dashboard](http://127.0.0.1:8831/classic) to inspect current DQN decisions, recorded DQN and SARSA examples, surrogate rules, feature importance and the saved evaluation. The demand filter selects rows in the comparison table. To run both controllers side by side in the terminal, use `python -m src.demo_policies`.
-
-A fresh checkout includes the full low-poly display. The project generates Dokki-inspired apartment blocks, storefronts, street trees and a varied vehicle fleet in [built-in-models.js](src/live/world/built-in-models.js). These models run offline with the local server and require no asset downloads.
-
-### Art credits and optional local assets
-
-The first detailed preview used two CGTrader packs by **[ilkhom23](https://www.cgtrader.com/designers/ilkhom23)**. Their source listings are below. For a local preview with those optional packs, place your downloaded files at these ignored paths and restart the server:
-
-| Local file | Source |
+| Folder | Contents |
 | --- | --- |
-| `src/live/world/models/city/city.fbx` | [Low Poly City Pack 01 Collection](https://www.cgtrader.com/free-3d-models/exterior/cityscape/low-poly-city-01-ready-collection) |
-| `src/live/world/models/cars/cars.fbx` | [Low Poly Cars Vol 01](https://www.cgtrader.com/free-3d-models/car/concept-car/cars-pack-41-objects-cars-tyres-trucks-lowpoly) |
-| `src/live/world/models/textures/color_1024x1024.jpg` | Optional color atlas used by the original preview |
+| [scenarios/galaa](scenarios/galaa/) | SUMO roads, signal timing, routes and reference reports |
+| [data/final](data/final/) and [data/splits](data/splits/) | Demand profiles, traces and train, validation and test schedules |
+| [src/env](src/env/), [src/agents](src/agents/), [models](models/) | Traffic environment, policies and saved checkpoints |
+| [src/xai](src/xai/) and [reports](reports/) | Explainability, metrics and evaluation artifacts |
+| [src/live](src/live/) | Local web server, analysis dashboard and Three.js scene |
+| [tests](tests/) | SUMO acceptance, policy replay and explanation checks |
 
-The packed FBX files and atlas are subject to the [CGTrader model license](https://help.cgtrader.com/hc/en-us/articles/360015124437-Royalty-Free-License).
+## Art assets and credits
+
+The original 3D presentation uses **ilkhom23's** city and vehicle packs from CGTrader. Obtain licensed FBX copies from their source listings and place the extracted files under the paths below. Rename the files to match the paths if needed.
+
+| Original asset | Local path | Source |
+| --- | --- | --- |
+| City FBX | `src/live/world/models/city/city.fbx` | [Low Poly City Pack 01 Collection](https://www.cgtrader.com/free-3d-models/exterior/cityscape/low-poly-city-01-ready-collection) |
+| Vehicle FBX | `src/live/world/models/cars/cars.fbx` | [Low Poly Cars Vol 01](https://www.cgtrader.com/free-3d-models/car/concept-car/cars-pack-41-objects-cars-tyres-trucks-lowpoly) |
+| Shared 1,024 × 1,024 color atlas used by Ali | `src/live/world/models/textures/color_1024x1024.jpg` | Texture archive for the original packs |
+
+These three files are local and Git-ignored under the [CGTrader license](https://help.cgtrader.com/hc/en-us/articles/360015124437-Royalty-Free-License). Rendered images in this README show the project in use. The download-free scene art is generated by [the project's own model code](src/live/world/built-in-models.js).
+
+- **Three.js and Lalezar.** See the bundled [Three.js license](src/live/world/vendor/THREE-LICENSE.txt) and [Lalezar Open Font License](src/live/Lalezar-OFL.txt).
+- **Map data.** © OpenStreetMap contributors and Overture Maps Foundation. See [the source manifest](data/raw/MANIFEST.csv) and [OpenStreetMap attribution and license](https://www.openstreetmap.org/copyright).
+- **Documentation structure.** Adapted from [Standard Readme](https://github.com/RichardLitt/standard-readme) and the project README templates indexed in [Awesome README](https://github.com/matiassingers/awesome-readme).
