@@ -59,3 +59,25 @@ python -m src.rl.plots --runs reports/gui-run/runs.csv
 ```
 
 الوكيل بياخد قرار كل ٣ ثواني. اختار مدة من مضاعفات ٣ لحد ٣٦٠٠ ثانية. كل صف في الجدول الجديد فيه بصمة ملف الرحلات ومسار سجل القرارات الخاص بيه. تفسير الشجرة متاح للموديلات المنشورة اللي اتدرّبت لها الأشجار.
+
+## Live 3D web demonstration
+
+Install the project dependencies and configure SUMO as described above. From the repository root, run:
+
+```sh
+python -m src.live.server --port 8831
+```
+
+On Windows, `Start-Cartoon-City.cmd` starts the same server. Open the [3D world](http://127.0.0.1:8831/) for the orbit, overhead and vehicle-follow cameras. The server runs all four frozen DQN controllers on the medium test route (444 scheduled trips, demand seed 24324, SUMO seed 13) and publishes traffic after 150 simulated seconds.
+
+Open the [analysis dashboard](http://127.0.0.1:8831/classic) to inspect current DQN decisions, recorded DQN and SARSA examples, surrogate rules, feature importance and the saved evaluation. The demand filter selects rows in the comparison table. To run both controllers side by side in the terminal, use `python -m src.demo_policies`.
+
+The 3D world includes built-in buildings and vehicles. For a local preview with the optional CGTrader packs, place the model files at these ignored paths and restart the server:
+
+| Local file | Source |
+| --- | --- |
+| `src/live/world/models/city/city.fbx` | [Low Poly City Pack 01 Collection](https://www.cgtrader.com/free-3d-models/exterior/cityscape/low-poly-city-01-ready-collection) |
+| `src/live/world/models/cars/cars.fbx` | [Low Poly Cars Vol 01](https://www.cgtrader.com/free-3d-models/car/concept-car/cars-pack-41-objects-cars-tyres-trucks-lowpoly) |
+| `src/live/world/models/textures/color_1024x1024.jpg` | Optional color atlas used by the original preview |
+
+The packed FBX files and atlas are subject to the [CGTrader model license](https://help.cgtrader.com/hc/en-us/articles/360015124437-Royalty-Free-License).

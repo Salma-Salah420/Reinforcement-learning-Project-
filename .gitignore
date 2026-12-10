@@ -4,3 +4,5 @@ __pycache__/
 logs/*.log
 /data/final/scenarios/generated_preview/
 /data/final/scenarios/backups/
+
+/src/live/world/models/
