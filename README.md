@@ -19,14 +19,9 @@ py -3.11 -m venv .venv
 $python = ".\.venv\Scripts\python.exe"
 & $python -m pip install -r requirements.txt
 $env:SUMO_HOME = & $python -c "import pathlib, sumo; print(pathlib.Path(sumo.__file__).resolve().parent)"
-& $python -m src.live.server --port 8831
 ```
 
-If you have a standalone SUMO 1.28.0 installation, set `SUMO_HOME` to its installation folder containing `bin`. On other platforms use the virtual environment's Python with the same module commands. On Windows, `Start-Cartoon-City.cmd` starts the viewer with the Python and SUMO configured in your environment.
-
-- **[3D viewer](http://127.0.0.1:8831/)** shows SUMO traffic with orbit, overhead and vehicle-follow cameras. The live demo uses four frozen DQN controllers and a 444-trip medium-demand test route. It displays the simulation after a 150-second simulated warm-up.
-- **[Analysis dashboard](http://127.0.0.1:8831/classic)** shows live DQN decisions, saved DQN and SARSA examples, decision-tree rules, feature importance and the held-out evaluation.
-- **SUMO desktop view** is also available. On Windows, open `Start.cmd` inside one of the [three reference scenarios](scenarios/galaa/).
+If you have a standalone SUMO 1.28.0 installation, set `SUMO_HOME` to its installation folder containing `bin`. On other platforms use the virtual environment's Python with the same module commands.
 
 ### Ali's original presentation
 
@@ -36,7 +31,21 @@ The screenshot above shows the original art from Ali's [3D delivery](https://git
 & $python -m src.live.server --ali-assets --port 8831
 ```
 
-This mode verifies the three SHA-256 hashes against Ali's delivery before opening the server, so a missing file or a different pack version produces an actionable error. Open the [3D viewer](http://127.0.0.1:8831/). A fresh checkout can also run the quick-start command with the built-in art. Exact reproduction of the screenshot requires the original packs.
+This mode verifies the three SHA-256 hashes against Ali's delivery before opening the server, so a missing file or a different pack version produces an actionable error. Open the [3D viewer](http://127.0.0.1:8831/). Exact reproduction of the screenshot requires these local files.
+
+### Run with the built-in scene
+
+For a checkout without the external art packs, launch the same simulation with the built-in city and vehicle models:
+
+```powershell
+& $python -m src.live.server --port 8831
+```
+
+On Windows, `Start-Cartoon-City.cmd` launches the viewer with the Python and SUMO in your current environment. It uses the original art when the required files are present. Use the strict command above for the original presentation.
+
+- **[3D viewer](http://127.0.0.1:8831/)** shows SUMO traffic with orbit, overhead and vehicle-follow cameras. The live demo uses four frozen DQN controllers and a 444-trip medium-demand test route. It displays the simulation after a 150-second simulated warm-up.
+- **[Analysis dashboard](http://127.0.0.1:8831/classic)** shows live DQN decisions, saved DQN and SARSA examples, decision-tree rules, feature importance and the held-out evaluation.
+- **SUMO desktop view** is also available. On Windows, open `Start.cmd` inside one of the [three reference scenarios](scenarios/galaa/).
 
 ## How it works
 
