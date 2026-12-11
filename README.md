@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/readme/logo.png" width="250" height="54" alt="حكاوي الميدان · Hekawy El Midan">
+  <img src="docs/readme/logo.png" alt="حكاوي الميدان · Hekawy El Midan">
 </h1>
 
 <p align="center"><strong>Explainable multi-agent traffic signal control in Galaa Square, Dokki</strong></p>
@@ -34,7 +34,7 @@ Four traffic-signal agents share a SUMO network. Train or replay DQN and SARSA, 
 
 ![Recording of the Cartoon City dashboard with the current 3D world, moving vehicles and live traffic counters](docs/readme/traffic-replay.gif)
 
-*Actual recording of the Cartoon City dashboard with the current 3D world, using the original local art packs. The counters and signal states come from a medium-demand SUMO run controlled by DQN.*
+*Actual recording of the Cartoon City dashboard using the original 3D art packs. The live counters and entrance signals come from a medium-demand SUMO run controlled by DQN. Fog obscures the ends of the modeled road network.*
 
 <details open>
 <summary><strong>3D view with the original buildings and vehicle models</strong></summary>
@@ -78,7 +78,8 @@ For a checkout without the external art packs, launch the same simulation with t
 
 On Windows, `Start-Cartoon-City.cmd` launches the viewer with the Python and SUMO in your current environment. It uses the original art when the required files are present. Use the strict command above for the original presentation.
 
-- **[Cartoon City dashboard](http://127.0.0.1:8831/)** shows the current 3D world inside the original light layout, with traffic counters, entrance signals and three camera views. It starts after a 150-second simulated warm-up on a 444-trip medium-demand route with four frozen DQN controllers.
+- **[Cartoon City dashboard](http://127.0.0.1:8831/)** shows live traffic counters and the four entrance signals. Press `5` to show or hide the camera, zoom and fullscreen controls. The speed slider requests `1×` to `200×` real time, subject to machine performance.
+- **Live traffic demand** starts on Medium (444 trips). Choosing Light (266 trips), Medium, or Heavy (666 trips) restarts the run with the selected route file and a 150-second simulated warm-up. The evaluation table keeps its own demand filter.
 - **[Decision explanations](http://127.0.0.1:8831/#explanations)** show live DQN decisions, saved DQN and SARSA examples, decision-tree rules, feature importance and the held-out evaluation. The [standalone 3D viewer](http://127.0.0.1:8831/world/) and [earlier analysis dashboard](http://127.0.0.1:8831/classic) are also available.
 - **SUMO desktop view** is also available. On Windows, open `Start.cmd` inside one of the [three reference scenarios](scenarios/galaa/).
 
