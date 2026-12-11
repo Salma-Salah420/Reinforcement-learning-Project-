@@ -47,6 +47,8 @@ Four traffic-signal agents share a SUMO network. Train or replay DQN and SARSA, 
 
 ## Quick start
 
+On Windows, double-click **[Start_ez.cmd](Start_ez.cmd)** from the extracted project folder. It checks the project files, finds or installs Python and SUMO 1.28.0, prepares missing Python packages, and opens the live dashboard once SUMO starts. Keep the launcher window open while using the simulation. First-time setup requires internet access. Run `Start_ez.cmd -CheckOnly` to prepare and verify the setup without launching the dashboard.
+
 Use Python 3.11 and a browser with WebGL for the 3D view. From the cloned repository, run the following in PowerShell:
 
 ```powershell

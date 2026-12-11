@@ -10,4 +10,5 @@
 /data/final/scenarios/*.rou.xml text eol=lf
 /scenarios/galaa/*/Traffic.rou.xml -text
 /scenarios/galaa/*/Start.cmd text eol=crlf
+/Start_ez.cmd text eol=crlf
 /data/splits/**/*.rou.xml text eol=lf
