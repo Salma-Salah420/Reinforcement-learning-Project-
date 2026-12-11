@@ -29,3 +29,6 @@ button:hover{border-color:#5ee7ff}
 .spinner{width:44px;height:44px;border-radius:50%;border:3px solid rgba(94,231,255,.2);border-top-color:#5ee7ff;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (max-width:820px){.stat span{display:none}.stat{min-width:60px}.legend{display:none}}
+
+[hidden]{display:none!important}
+.panel input[type=range]{width:100%;margin:0;accent-color:#5ee7ff}

@@ -4,6 +4,7 @@ const SIGNALS = {
   r: ['أحمر', '#e35d55'],
   u: ['أحمر وأصفر', '#eaa344'],
   y: ['أصفر', '#eeb641'],
+  s: ['أحمر', '#e35d55'],
 };
 
 export function createDashboard(insights, signalList) {
@@ -21,7 +22,9 @@ export function createDashboard(insights, signalList) {
         dot.setAttribute('aria-hidden', 'true');
         name.textContent = '—';
         state.append(dot, name);
-        row.append(approach.name, state);
+        const street = document.createElement('b');
+        street.textContent = approach.name;
+        row.append(street, state);
         signalList.append(row);
         rows.push({link: approach.links[0], name, dot});
       }

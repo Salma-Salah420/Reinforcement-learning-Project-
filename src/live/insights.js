@@ -92,6 +92,13 @@ const dashboard = (() => {
   }
   return { setNetwork, update(state) {
     latest=state.decisions;
+    if (state.loading) {
+      text('progressCount', '—');
+      byId('tripProgress').value = 0;
+      lastKey = undefined;
+      if (source.value === 'live') renderDecision();
+      return;
+    }
     text('progressCount', number(state.arrived)+' من '+number(state.scheduled)+' عربية');
     byId('tripProgress').max=state.scheduled;byId('tripProgress').value=state.arrived;
     const key=latest?.tahrir?.time_s;
