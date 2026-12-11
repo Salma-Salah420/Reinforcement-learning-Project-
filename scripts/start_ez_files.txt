@@ -36,6 +36,7 @@ scripts/start_ez.ps1
 src/agents/__init__.py
 src/agents/controllers.py
 src/agents/features.py
+src/demo_policies.py
 src/env/snapshot.py
 src/env/traffic_env.py
 src/live/assets/env/sky.jpg
@@ -99,7 +100,10 @@ src/live/world/vendor/THREE-LICENSE.txt
 src/live/world/vendor/three.module.min.js
 src/live/world/world.css
 src/live/world/world.js
+src/rl/__init__.py
+src/rl/episode.py
 src/rl/splits.py
 src/xai/data.py
 src/xai/explain.py
 Start_ez.cmd
+Start_ez_no_gui.cmd

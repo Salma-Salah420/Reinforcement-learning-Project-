@@ -1,7 +1,9 @@
 param(
     [ValidateRange(1, 65535)][int]$Port = 8831,
     [switch]$CheckOnly,
-    [switch]$NoBrowser
+    [switch]$NoBrowser,
+    [switch]$Headless,
+    [ValidateSet('Light', 'Medium', 'Heavy')][string]$Demand = 'Medium'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -133,6 +135,18 @@ try {
     $env:SUMO_HOME = $sumo
     Write-Host "  Python: $python"
     Write-Host "  SUMO: $sumo"
+
+    if ($Headless) {
+        if ($CheckOnly) { Write-Host 'Project checks passed.'; exit 0 }
+
+        $routeFile = "data/splits/test/offset_900/$($Demand.ToLowerInvariant()).rou.xml"
+        $horizon = 3600
+        Write-Host "[4/4] Running $Demand traffic with DQN in the console..."
+        & $python -u -m src.demo_policies --policy models/dqn/main/best --route-file $routeFile `
+            --sumo-seed 13 --seconds $horizon --show-from $horizon
+        if ($LASTEXITCODE -ne 0) { throw 'The headless SUMO run failed. See the output above.' }
+        exit 0
+    }
 
     $assetRoot = 'src/live/world/models'
     $assetFiles = 'cars/cars.fbx', 'city/city.fbx', 'textures/color_1024x1024.jpg'

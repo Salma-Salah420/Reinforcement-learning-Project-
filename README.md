@@ -49,6 +49,8 @@ Four traffic-signal agents share a SUMO network. Train or replay DQN and SARSA, 
 
 On Windows, double-click **[Start_ez.cmd](Start_ez.cmd)** from the extracted project folder. It checks the project files, finds or installs Python and SUMO 1.28.0, prepares missing Python packages, and opens the live dashboard once SUMO starts. Keep the launcher window open while using the simulation. First-time setup requires internet access. Run `Start_ez.cmd -CheckOnly` to prepare and verify the setup without launching the dashboard.
 
+Double-click **[Start_ez_no_gui.cmd](Start_ez_no_gui.cmd)** to run a single DQN simulation in the console. It uses Medium demand (444 trips) by default and prints the arrival count and simulated time at the end. From Command Prompt, `Start_ez_no_gui.cmd -Demand Light` or `Start_ez_no_gui.cmd -Demand Heavy` selects another demand level.
+
 Use Python 3.11 and a browser with WebGL for the 3D view. From the cloned repository, run the following in PowerShell:
 
 ```powershell
