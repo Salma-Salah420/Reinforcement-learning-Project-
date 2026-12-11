@@ -7,8 +7,10 @@ import {buildRoads} from './roads.js';
 import {loadVehicles, Traffic} from './traffic.js';
 import {builtInVehicles, builtInBuildings, builtInTrees} from './built-in-models.js';
 import {loadCity, placeBuildings, placeTrees} from './city.js';
+import {createDashboard} from './dashboard.js';
 
 const $ = id => document.getElementById(id);
+const panel = $('signalList') ? createDashboard(dashboard, $('signalList')) : null;
 const status = (t) => { $('loading').querySelector('span').textContent = t; };
 const json = url => fetch(url, {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
 const image = url => new Promise(res => new THREE.TextureLoader().load(url, t => { t.colorSpace = THREE.SRGBColorSpace; res(t); }, undefined, () => res(null)));
@@ -54,7 +56,19 @@ function view(name) {
   follow = null; setMode(name);
 }
 let follow = null; // id of the vehicle the camera rides behind
-function setMode(name) { for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === name)); }
+let cameraMode = 'orbit';
+function setMode(name) {
+  cameraMode = name;
+  for (const button of document.querySelectorAll('[data-view]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === name));
+  }
+  if (panel) {
+    $('next').hidden = name !== 'follow';
+    $('cameraHelp').textContent = name === 'follow' ? 'الكاميرا بتتابع عربية في الميدان' :
+      name === 'top' ? 'اسحب لتحريك الكاميرا · استخدم العجلة للتقريب' :
+        'اسحب لتدوير الميدان · استخدم العجلة للتقريب';
+  }
+}
 
 // ---------- Build ----------
 let traffic = null, state = null, cityGroup = null;
@@ -62,6 +76,7 @@ async function build() {
   status('بنقرا شبكة SUMO…');
   const [net, surf, district] = await Promise.all([json('/geometry'), json('/world-geometry'), json('/city.json').catch(() => null)]);
   setBoundary(net.bounds);
+  panel?.setNetwork(net);
   status('بنجهّز الطرق…');
   const textures = {};
   const manifest = await json('/assets/manifest.json').catch(() => null);
@@ -104,6 +119,7 @@ async function build() {
   cityGroup = placeBuildings(scene, net, surf, roads.keepout, water, protos);
   const treeGroup = placeTrees(scene, net, surf, roads.treeLines, cityGroup.userData.grid, trees);
   if (treeGroup) cityGroup.add(treeGroup);
+  cityGroup.visible = $('buildings').checked;
   console.log('WORLD buildings', cityGroup.userData.count, 'models', protos.length, 'trees', treeGroup?.userData.count);
   view('orbit');
   $('loading').hidden = true;
@@ -126,6 +142,8 @@ function hud(s) {
   $('active').textContent = s.active ?? '—';
   $('arrived').textContent = s.arrived ?? '—';
   $('play').textContent = s.paused ? 'تشغيل' : 'إيقاف مؤقت';
+  $('speed').value = String(s.speed);
+  panel?.update(s);
 }
 
 // ---------- Controls ----------
@@ -136,6 +154,19 @@ $('next').onclick = () => { follow = pickCar(true); setMode('follow'); };
 $('play').onclick = () => fetch(state?.paused ? '/play' : '/pause', {method: 'POST'});
 $('speed').onchange = e => fetch('/speed/' + e.target.value, {method: 'POST'});
 $('buildings').onchange = e => { if (cityGroup) cityGroup.visible = e.target.checked; };
+if (panel) {
+  $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('map').requestFullscreen();
+  $('reset').onclick = () => view('orbit');
+  const zoom = factor => {
+    const offset = camera.position.clone().sub(controls.target);
+    if (cameraMode === 'follow') return;
+    offset.setLength(THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance));
+    camera.position.copy(controls.target).add(offset);
+    controls.update();
+  };
+  $('plus').onclick = () => zoom(.8);
+  $('minus').onclick = () => zoom(1.25);
+}
 function pickCar(other) {
   const ids = [...(traffic?.poses.keys() || [])];
   if (!ids.length) return null;
@@ -153,8 +184,8 @@ function frame(now) {
   if (canvas.width !== Math.floor(W * renderer.getPixelRatio()) || canvas.height !== Math.floor(H * renderer.getPixelRatio())) {
     renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
   }
+  if (cameraMode === 'follow' && !traffic?.poses.has(follow)) follow = pickCar();
   const pose = follow && traffic?.poses.get(follow);
-  if (follow && !pose) follow = pickCar();
   if (pose) {
     const fx = Math.sin(pose.ang), fy = Math.cos(pose.ang);
     eye.set(pose.x - fx * (pose.len + 9), pose.h + 4.5, -(pose.y - fy * (pose.len + 9)));
