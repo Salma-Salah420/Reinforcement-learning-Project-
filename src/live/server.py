@@ -262,10 +262,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path=urlsplit(self.path).path
-        if path=="/" or path.startswith("/world/"):
+        if path == "/":
+            data = (HERE / "cartoon.html").read_bytes()
+            kind = "text/html"
+        elif path == "/world" or path.startswith("/world/"):
             # The 3D world page (src/live/world/): roads from SUMO, models from the downloaded pack.
             world=(HERE/"world").resolve()
-            file=(world/"index.html") if path in ("/","/world/") else (HERE/path.lstrip("/")).resolve()
+            file=(world/"index.html") if path in ("/world", "/world/") else (HERE/path.lstrip("/")).resolve()
             types={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",
                    ".fbx":"application/octet-stream",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",
                    ".tga":"image/x-tga",".txt":"text/plain"}
@@ -275,10 +278,10 @@ class Handler(BaseHTTPRequestHandler):
         elif path=="/world-geometry":
             data=self.server.world
             kind="application/json"
-        elif path in ("/classic", "/city.css", "/city.json", "/lalezar.ttf", "/map.js", "/district.js", "/scene3d.js", "/insights.js", "/three.min.js"):
+        elif path in ("/classic", "/cartoon.css", "/city.css", "/city.json", "/lalezar.ttf", "/map.js", "/district.js", "/scene3d.js", "/insights.js", "/three.min.js"):
             file=HERE/("index.html" if path=="/classic" else path[1:])
             data=file.read_bytes()
-            kind = {"/classic":"text/html", "/city.css":"text/css", "/city.json":"application/json",
+            kind = {"/classic":"text/html", "/cartoon.css":"text/css", "/city.css":"text/css", "/city.json":"application/json",
                     "/lalezar.ttf":"font/ttf"}.get(path,"text/javascript")
         elif path.startswith("/assets/"):
             file=(HERE/path.lstrip("/")).resolve()
