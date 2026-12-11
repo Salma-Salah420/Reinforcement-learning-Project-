@@ -98,8 +98,11 @@ export class Traffic {
     return m;
   }
   update(state, now) {
-    if (state !== this.cur) {
-      if (this.cur) for (const c of this.cur.cars || []) this.prev.set(c[0], c);
+    if (state.runId !== this.cur?.runId || state.time !== this.cur?.time || state.loading !== this.cur?.loading) {
+      this.prev.clear();
+      if (state.runId === this.cur?.runId) {
+        for (const c of this.cur?.cars || []) this.prev.set(c[0], c);
+      }
       this.frame = Math.max(60, Math.min(400, now - this.arrival));
       this.cur = state; this.arrival = now;
       this.signals.update(state.lightString);

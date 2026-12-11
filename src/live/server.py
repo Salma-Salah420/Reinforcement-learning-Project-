@@ -22,7 +22,13 @@ from shapely.ops import unary_union
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SCENARIO = ROOT / "scenarios/galaa/03-Multi-Agent-RL"
-ROUTE = ROOT / "data/splits/test/offset_900/medium.rou.xml"
+ROUTES = {
+    level: ROOT / "data/splits/test/offset_900" / f"{level}.rou.xml"
+    for level in ("light", "medium", "heavy")
+}
+MAX_SPEED = 200
+STEP_SECONDS = .1
+SNAPSHOT_SECONDS = .05
 MODEL_FILES = {
     "cars": ("cars/cars.fbx", "4b57aeeff20ca86d1d656d982a1339ee507271dbff4c403b7a638822188fb085"),
     "city": ("city/city.fbx", "08dea887a6e78b7bb5d4f7ed6ed9c96e083617ef4b5d70ba653201cf61e05d68"),
@@ -37,7 +43,7 @@ APPROACH_NAMES = {
     "bridge_in": "كوبري الجلاء", "ring_351": "الحلقة قبل الكوبري",
     "tahrir_in_near": "شارع التحرير", "ring_175": "الحلقة قبل التحرير",
     "mesaha_in": "شارع المساحة",
-    "degaulle_in_near": "شارل ديجول", "ring_246": "الحلقة قبل شارل ديجول",
+    "degaulle_in_near": "شارع شارل ديجول", "ring_246": "الحلقة قبل شارل ديجول",
 }
 TUNNEL_PREFIXES = ("tun_north_covered_", "tun_south_covered_", ":portal_")
 
@@ -178,11 +184,17 @@ def map_data():
                 phases=[p.get("state") for p in net.findall("tlLogic/phase")])
 
 
+class ScenarioChanged(Exception):
+    pass
+
+
 class Simulation:
     def __init__(self):
         self.lock=threading.Lock()
         self.paused=False
         self.speed=1
+        self.scenario="medium"
+        self.run_id=0
         self.state={"loading":True}
         self.last_view=time.monotonic()
         self.stop=threading.Event()
@@ -190,22 +202,34 @@ class Simulation:
     def run(self):
         try:
             policy=make_policy(str(ROOT/"models/dqn/main/best"))
-            while not self.stop.is_set(): self.episode(policy)
+            while not self.stop.is_set():
+                with self.lock:
+                    self.run_id += 1
+                    scenario, run_id = self.scenario, self.run_id
+                    self.state = {"loading": True}
+                try:
+                    self.episode(policy, scenario, run_id)
+                except ScenarioChanged:
+                    continue
         except InterruptedError: pass
         except Exception as exc:
             traceback.print_exc()
             with self.lock: self.state={"error":str(exc)}
 
-    def episode(self,policy):
+    def episode(self, policy, scenario, run_id):
+        route_file = ROUTES[scenario]
         env=GalaaEnv(gui=False)
         try:
-            obs=env.reset(seed=13,sumo_args=["--route-files",str(ROUTE)])
-            scheduled=len(ET.parse(ROUTE).findall("vehicle"))
+            obs=env.reset(seed=13,sumo_args=["--route-files",str(route_file)])
+            scheduled=len(ET.parse(route_file).findall("vehicle"))
             arrived=0
             step = 0
             last_decisions = {}
             def decision_step(observations):
                 nonlocal step, last_decisions
+                with self.lock:
+                    if self.run_id != run_id:
+                        raise ScenarioChanged()
                 before = env.time
                 actions, masks = policy.act(observations)
                 next_obs, rewards, _, _, info = env.step(actions)
@@ -225,32 +249,51 @@ class Simulation:
                                 "S" if any(e.startswith("tun_south") for e in route) else "")
             for vehicle in conn.vehicle.getIDList(): track(vehicle)
             advance=conn.simulationStep
+            def publish():
+                cars = []
+                for key, v in conn.vehicle.getAllSubscriptionResults().items():
+                    x, y, z = v[tc.VAR_POSITION3D]
+                    cars.append([key, round(x, 3), round(y, 3), round(v[tc.VAR_ANGLE], 2), v[tc.VAR_LENGTH],
+                                 v[tc.VAR_WIDTH], v[tc.VAR_TYPE], v[tc.VAR_LANE_ID].startswith(TUNNEL_PREFIXES),
+                                 round(z, 3), trips.get(key, ""), v[tc.VAR_LANE_ID]])
+                lights = conn.trafficlight.getRedYellowGreenState("Galaa")
+                state = dict(time=round(conn.simulation.getTime(), 1), active=len(cars), arrived=arrived,
+                             cars=cars, scheduled=scheduled, decisions=last_decisions, lightString=lights)
+                with self.lock:
+                    if self.run_id != run_id:
+                        raise ScenarioChanged()
+                    self.state = state
+
+            publish()
+            next_snapshot = time.monotonic() + SNAPSHOT_SECONDS
+
             def tick():
-                nonlocal arrived
+                nonlocal arrived, next_snapshot
                 while not self.stop.is_set():
                     with self.lock:
-                        wait=self.paused or time.monotonic()-self.last_view>25
-                        speed=self.speed
-                    if not wait: break
-                    self.stop.wait(.08)
-                if self.stop.is_set(): raise InterruptedError()
-                start=time.monotonic()
+                        if self.run_id != run_id:
+                            raise ScenarioChanged()
+                        wait = self.paused or time.monotonic() - self.last_view > 25
+                        speed = self.speed
+                    if not wait:
+                        break
+                    self.stop.wait(.025)
+                if self.stop.is_set():
+                    raise InterruptedError()
+                start = time.monotonic()
                 advance()
-                for vehicle in conn.simulation.getDepartedIDList(): track(vehicle)
-                done=conn.simulation.getArrivedIDList()
-                arrived+=len(done)
-                for vehicle in done: trips.pop(vehicle,None)
-                cars=[]
-                for key,v in conn.vehicle.getAllSubscriptionResults().items():
-                    x,y,z=v[tc.VAR_POSITION3D]
-                    cars.append([key,round(x,3),round(y,3),round(v[tc.VAR_ANGLE],2),v[tc.VAR_LENGTH],
-                                 v[tc.VAR_WIDTH],v[tc.VAR_TYPE],v[tc.VAR_LANE_ID].startswith(TUNNEL_PREFIXES),round(z,3),
-                                 trips.get(key,""),v[tc.VAR_LANE_ID]])
-                lights=conn.trafficlight.getRedYellowGreenState("Galaa")
-                state=dict(time=round(conn.simulation.getTime(),1),active=len(cars),arrived=arrived,cars=cars,
-                           scheduled=scheduled, decisions=last_decisions, lightString=lights)
-                with self.lock:self.state=state
-                self.stop.wait(max(0,.1/speed-(time.monotonic()-start)))
+                for vehicle in conn.simulation.getDepartedIDList():
+                    track(vehicle)
+                done = conn.simulation.getArrivedIDList()
+                arrived += len(done)
+                for vehicle in done:
+                    trips.pop(vehicle, None)
+                if start >= next_snapshot or speed == 1:
+                    publish()
+                    next_snapshot = start + SNAPSHOT_SECONDS
+                remaining = STEP_SECONDS / speed - (time.monotonic() - start)
+                if remaining > 0:
+                    self.stop.wait(remaining)
             conn.simulationStep=tick
             while not env.done:
                 obs,_=decision_step(obs)
@@ -299,7 +342,7 @@ class Handler(BaseHTTPRequestHandler):
             sim=self.server.sim
             with sim.lock:
                 sim.last_view=time.monotonic()
-                state=dict(sim.state,paused=sim.paused,speed=sim.speed)
+                state=dict(sim.state, paused=sim.paused, speed=sim.speed, scenario=sim.scenario, runId=sim.run_id)
             data=json.dumps(state,separators=(",",":")).encode()
             kind="application/json"
         else:
@@ -321,7 +364,21 @@ class Handler(BaseHTTPRequestHandler):
         with sim.lock:
             if path=="/pause":sim.paused=True
             elif path=="/play":sim.paused=False
-            elif path in ("/speed/1","/speed/2","/speed/4"):sim.speed=int(path[-1])
+            elif path.startswith("/speed/"):
+                value = path.removeprefix("/speed/")
+                if len(value) > 3 or not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= MAX_SPEED:
+                    self.send_error(400, "Speed must be an integer from 1 to 200")
+                    return
+                sim.speed = int(value)
+            elif path.startswith("/scenario/"):
+                scenario = path.removeprefix("/scenario/")
+                if scenario not in ROUTES:
+                    self.send_error(400, "Scenario must be light, medium or heavy")
+                    return
+                if scenario != sim.scenario:
+                    sim.scenario = scenario
+                    sim.run_id += 1
+                    sim.state = {"loading": True}
             else:self.send_error(404);return
         self.send_response(204)
         self.end_headers()

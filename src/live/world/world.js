@@ -2,7 +2,7 @@
 // lane, junction, tunnel and signal. Scene models are built in, with optional local packs.
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/jsm/controls/OrbitControls.js';
-import {EDGE, edgeUniforms, setBoundary, edgeFade} from './edge.js';
+import {edgeUniforms, addBoundaryFog} from './edge.js';
 import {buildRoads} from './roads.js';
 import {loadVehicles, Traffic} from './traffic.js';
 import {builtInVehicles, builtInBuildings, builtInTrees} from './built-in-models.js';
@@ -11,6 +11,12 @@ import {createDashboard} from './dashboard.js';
 
 const $ = id => document.getElementById(id);
 const panel = $('signalList') ? createDashboard(dashboard, $('signalList')) : null;
+const sceneTools = document.querySelectorAll('[data-scene-tools]');
+const speedInput = $('speed');
+const scenarioInput = $('liveScenario');
+let showSceneTools = false;
+let speedEditing = false;
+let pendingScenario = false;
 const status = (t) => { $('loading').querySelector('span').textContent = t; };
 const json = url => fetch(url, {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
 const image = url => new Promise(res => new THREE.TextureLoader().load(url, t => { t.colorSpace = THREE.SRGBColorSpace; res(t); }, undefined, () => res(null)));
@@ -62,12 +68,7 @@ function setMode(name) {
   for (const button of document.querySelectorAll('[data-view]')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === name));
   }
-  if (panel) {
-    $('next').hidden = name !== 'follow';
-    $('cameraHelp').textContent = name === 'follow' ? 'الكاميرا بتتابع عربية في الميدان' :
-      name === 'top' ? 'اسحب لتحريك الكاميرا · استخدم العجلة للتقريب' :
-        'اسحب لتدوير الميدان · استخدم العجلة للتقريب';
-  }
+  $('next').hidden = name !== 'follow';
 }
 
 // ---------- Build ----------
@@ -75,7 +76,7 @@ let traffic = null, state = null, cityGroup = null;
 async function build() {
   status('بنقرا شبكة SUMO…');
   const [net, surf, district] = await Promise.all([json('/geometry'), json('/world-geometry'), json('/city.json').catch(() => null)]);
-  setBoundary(net.bounds);
+  addBoundaryFog(scene, net);
   panel?.setNetwork(net);
   status('بنجهّز الطرق…');
   const textures = {};
@@ -127,23 +128,44 @@ async function build() {
 }
 
 // ---------- Live state ----------
+function connectionStatus(message) {
+  $('live').textContent = message || (state?.paused ? 'متوقفة مؤقتًا' : 'مباشر');
+  if (panel) $('live').hidden = !message;
+}
+
 async function poll() {
   try {
     const s = await json('/state');
-    if (!s.loading && !s.error) { state = s; hud(s); }
-    else if (s.error) $('live').textContent = 'المحاكاة وقفت: ' + s.error;
-  } catch { $('live').textContent = 'مفيش اتصال بالسيرفر'; }
+    if (!speedEditing) {
+      speedInput.value = String(s.speed);
+      $('speedValue').textContent = speedInput.value + '×';
+    }
+    if (!pendingScenario) scenarioInput.value = s.scenario;
+
+    if (s.loading) {
+      state = {...s, cars: [], lightString: ''};
+      $('clock').textContent = '--:--';
+      $('active').textContent = $('arrived').textContent = '—';
+      $('play').disabled = true;
+      connectionStatus('جاري تحميل سيناريو المرور…');
+    } else if (s.error) {
+      $('play').disabled = true;
+      connectionStatus('المحاكاة وقفت: ' + s.error);
+    } else {
+      state = s;
+      const t = Math.floor(s.time);
+      $('clock').textContent = [Math.floor(t / 60), t % 60].map(n => String(n).padStart(2, '0')).join(':');
+      $('active').textContent = s.active;
+      $('arrived').textContent = s.arrived;
+      $('play').disabled = false;
+      $('play').textContent = s.paused ? 'تشغيل' : 'إيقاف مؤقت';
+      connectionStatus(s.paused && panel ? 'المحاكاة متوقفة مؤقتًا' : '');
+    }
+    if (!s.error) panel?.update(s);
+  } catch {
+    connectionStatus('مفيش اتصال بالسيرفر');
+  }
   setTimeout(poll, 100);
-}
-const fmt = t => { t = Math.floor(t || 0); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
-function hud(s) {
-  $('live').textContent = s.paused ? 'متوقفة مؤقتًا' : 'مباشر';
-  $('clock').textContent = fmt(s.time);
-  $('active').textContent = s.active ?? '—';
-  $('arrived').textContent = s.arrived ?? '—';
-  $('play').textContent = s.paused ? 'تشغيل' : 'إيقاف مؤقت';
-  $('speed').value = String(s.speed);
-  panel?.update(s);
 }
 
 // ---------- Controls ----------
@@ -152,7 +174,35 @@ for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => {
 };
 $('next').onclick = () => { follow = pickCar(true); setMode('follow'); };
 $('play').onclick = () => fetch(state?.paused ? '/play' : '/pause', {method: 'POST'});
-$('speed').onchange = e => fetch('/speed/' + e.target.value, {method: 'POST'});
+async function sendCommand(path) {
+  const response = await fetch(path, {method: 'POST'});
+  if (!response.ok) throw new Error('تعذّر تغيير إعدادات المحاكاة.');
+}
+speedInput.oninput = () => {
+  speedEditing = true;
+  $('speedValue').textContent = speedInput.value + '×';
+};
+speedInput.onchange = async () => {
+  try {
+    await sendCommand('/speed/' + speedInput.value);
+  } catch (error) {
+    connectionStatus(error.message);
+  } finally {
+    speedEditing = false;
+  }
+};
+scenarioInput.onchange = async () => {
+  pendingScenario = true;
+  scenarioInput.disabled = true;
+  try {
+    await sendCommand('/scenario/' + scenarioInput.value);
+  } catch (error) {
+    connectionStatus(error.message);
+  } finally {
+    pendingScenario = false;
+    scenarioInput.disabled = false;
+  }
+};
 $('buildings').onchange = e => { if (cityGroup) cityGroup.visible = e.target.checked; };
 if (panel) {
   $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('map').requestFullscreen();
@@ -191,7 +241,7 @@ function frame(now) {
     eye.set(pose.x - fx * (pose.len + 9), pose.h + 4.5, -(pose.y - fy * (pose.len + 9)));
     look.set(pose.x + fx * 14, pose.h + 1, -(pose.y + fy * 14));
     camera.position.lerp(eye, .12); controls.target.lerp(look, .2); camera.lookAt(controls.target);
-    $('rideInfo').hidden = false; $('rideInfo').textContent = follow;
+    $('rideInfo').hidden = !showSceneTools; $('rideInfo').textContent = follow;
   } else { $('rideInfo').hidden = true; controls.update(); }
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -201,4 +251,10 @@ build().catch(err => { console.error(err); status('حصلت مشكلة: ' + err.
 poll();
 requestAnimationFrame(frame);
 window.WORLD = {camera, controls, scene, get traffic() { return traffic; }};
-window.addEventListener('keydown', e => { if (e.key === 'Escape') view('orbit'); });
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape') view('orbit');
+  if (event.key !== '5' || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable]')) return;
+  showSceneTools = !showSceneTools;
+  for (const group of sceneTools) group.hidden = !showSceneTools;
+});
