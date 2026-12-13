@@ -1,5 +1,6 @@
 """Serve a browser-rendered map and read-only traffic snapshots from headless SUMO."""
 import argparse
+from collections import deque
 import hashlib
 import math
 import json
@@ -225,6 +226,7 @@ class Simulation:
             arrived=0
             step = 0
             last_decisions = {}
+            history = {agent: deque(maxlen=30) for agent in obs}
             def decision_step(observations):
                 nonlocal step, last_decisions
                 with self.lock:
@@ -235,6 +237,9 @@ class Simulation:
                 next_obs, rewards, _, _, info = env.step(actions)
                 step += 1
                 last_decisions = decisions(policy, observations, masks, actions, info, rewards, before, step)
+                for agent, record in last_decisions.items():
+                    history[agent].append([env.time, record["reward"]])
+                    record["reward_history"] = list(history[agent])
                 return next_obs, info
 
             while env.time<150:
@@ -258,7 +263,8 @@ class Simulation:
                                  round(z, 3), trips.get(key, ""), v[tc.VAR_LANE_ID]])
                 lights = conn.trafficlight.getRedYellowGreenState("Galaa")
                 state = dict(time=round(conn.simulation.getTime(), 1), active=len(cars), arrived=arrived,
-                             cars=cars, scheduled=scheduled, decisions=last_decisions, lightString=lights)
+                             cars=cars, scheduled=scheduled, decisions=last_decisions, lightString=lights,
+                             finished=env.done, truncated=env.done and arrived < scheduled)
                 with self.lock:
                     if self.run_id != run_id:
                         raise ScenarioChanged()
@@ -297,6 +303,13 @@ class Simulation:
             conn.simulationStep=tick
             while not env.done:
                 obs,_=decision_step(obs)
+            # The last car can arrive between two browser snapshots at high speed.
+            publish()
+            until = time.monotonic() + 6
+            while not self.stop.wait(.1):
+                with self.lock:
+                    if self.run_id != run_id or (not self.paused and time.monotonic() >= until):
+                        break
         finally:env.close()
 
 
@@ -321,14 +334,14 @@ class Handler(BaseHTTPRequestHandler):
         elif path=="/world-geometry":
             data=self.server.world
             kind="application/json"
-        elif path in ("/classic", "/cartoon.css", "/city.css", "/city.json", "/lalezar.ttf", "/map.js", "/district.js", "/scene3d.js", "/insights.js", "/three.min.js"):
+        elif path in ("/classic", "/cartoon.css", "/panel.js", "/visuals.js", "/city.css", "/city.json", "/lalezar.ttf", "/map.js", "/district.js", "/scene3d.js", "/insights.js", "/three.min.js"):
             file=HERE/("index.html" if path=="/classic" else path[1:])
             data=file.read_bytes()
             kind = {"/classic":"text/html", "/cartoon.css":"text/css", "/city.css":"text/css", "/city.json":"application/json",
                     "/lalezar.ttf":"font/ttf"}.get(path,"text/javascript")
         elif path.startswith("/assets/"):
             file=(HERE/path.lstrip("/")).resolve()
-            types={".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".json":"application/json"}
+            types={".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".json":"application/json",".ttf":"font/ttf"}
             if (HERE/"assets").resolve() not in file.parents or file.suffix not in types or not file.is_file():
                 self.send_error(404); return
             data=file.read_bytes(); kind=types[file.suffix]

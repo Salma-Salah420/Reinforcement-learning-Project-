@@ -39,6 +39,8 @@ src/agents/features.py
 src/demo_policies.py
 src/env/snapshot.py
 src/env/traffic_env.py
+src/live/assets/alexandria.ttf
+src/live/assets/Alexandria-OFL.txt
 src/live/assets/env/sky.jpg
 src/live/assets/facades/shop_0.jpg
 src/live/assets/facades/shop_1.jpg
@@ -78,8 +80,10 @@ src/live/insights.py
 src/live/Lalezar-OFL.txt
 src/live/lalezar.ttf
 src/live/map.js
+src/live/panel.js
 src/live/scene3d.js
 src/live/server.py
+src/live/visuals.js
 src/live/THREE-LICENSE.txt
 src/live/three.min.js
 src/live/world_geometry.py

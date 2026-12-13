@@ -1,28 +1,215 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حكاوي الميدان · ميدان الجلاء</title><link href="/cartoon.css" rel="stylesheet"><script type="importmap">{"imports":{"three":"/world/vendor/three.module.min.js"}}</script></head>
-<body><header><div class="brand"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i><strong>حكاوي الميدان</strong></div><nav aria-label="أقسام اللوحة"><a href="#map">الميدان</a><a href="#explanations">تفسير القرارات</a><a href="#evaluation">نتائج التقييم</a></nav></header>
-<main><section class="viewport"><div id="map" aria-label="مجسّم ميدان الجلاء"><canvas id="world" aria-label="ميدان الجلاء ثلاثي الأبعاد"></canvas>
-<div class="map-tools" data-scene-tools hidden><button id="full" aria-label="ملء الشاشة">⛶</button><button id="plus" aria-label="تكبير">＋</button><button id="minus" aria-label="تصغير">−</button><button id="reset" aria-label="إعادة ضبط الكاميرا">↺</button></div>
-<div class="camera-bar" data-scene-tools hidden aria-label="الكاميرات"><button data-view="orbit" aria-pressed="true">مجسّم</button><button data-view="top" aria-pressed="false">من أعلى</button><button data-view="follow" aria-pressed="false">ورا عربية</button><button id="next" hidden>عربية تانية</button></div>
-<div id="rideInfo" class="ride-label" dir="ltr" hidden></div>
-<div id="loading" role="status"><span>جاري تجهيز الميدان…</span></div></div>
-</section>
-<aside><section class="stats"><h2>حركة المرور</h2><div class="clockline"><span>وقت المحاكاة</span><time id="clock" dir="ltr">--:--</time></div>
-<div class="numbers"><div><b id="active">—</b><span>عربية في الميدان</span></div><div><b id="arrived">—</b><span>وصلت وجهتها</span></div></div><div class="trip-progress"><progress id="tripProgress" value="0" max="1"></progress><span id="progressCount">—</span></div></section>
-<section class="junctions"><h2>إشارات المداخل</h2><ul id="signalList" aria-label="حالة إشارات المداخل"></ul></section>
-<section class="controls"><h2>تشغيل المحاكاة</h2><div class="speed-control"><label for="speed">السرعة</label><output id="speedValue" for="speed" dir="ltr">1×</output><input id="speed" type="range" min="1" max="200" value="1" dir="ltr"></div>
-<label class="option" for="liveScenario">كثافة المرور <select id="liveScenario" dir="ltr"><option value="light">Light</option><option value="medium" selected>Medium</option><option value="heavy">Heavy</option></select></label>
-<p id="live" role="status" hidden></p>
-<label class="option" for="buildings">المباني والمحيط<input id="buildings" type="checkbox" checked></label><button id="play">إيقاف مؤقت</button></section></aside></main>
-<div class="analysis">
-<section class="insight" id="explanations"><div class="section-top"><h2>ليه الإشارة اختارت كده؟</h2><span id="decisionBadge" class="badge">قرار مباشر</span></div>
-<div class="selectors"><label>مصدر القرار <select id="decisionSource"><option value="live">DQN مباشر</option><option value="dqn">تجربة DQN المسجّلة</option><option value="sarsa">تجربة SARSA المسجّلة</option></select></label><label>المدخل <select id="decisionAgent"></select></label></div>
-<div class="explain-grid"><div><p id="decisionLoading">في انتظار أول قرار…</p><div id="decisionData" hidden><small id="decisionTime"></small><h3 id="actualDecision"></h3><p id="execution"></p><p id="queuePair"></p><p id="guard"></p><p id="reward"></p><h4>مسار شجرة القرار التقريبية</h4><p id="treePath"></p><strong id="treeResult"></strong></div></div>
-<div><h3>أهمية العوامل في الاختبارات</h3><p>النسبة بتوضح قد إيه قرار الوكيل اتغيّر لما بدّلنا قيم كل عامل في بيانات الاختبار.</p><div id="rankings"></div><p id="fidelity"></p></div></div></section>
-<section class="insight" id="evaluation"><div class="section-top"><h2>نتائج التقييم</h2><label>كثافة المرور <select id="scenario"><option value="light">خفيفة</option><option value="medium" selected>متوسطة</option><option value="heavy">عالية</option></select></label></div><p>مقارنة محفوظة على نفس الرحلات لكل طريقة. متوسط الانتظار محسوب لكل عربية مجدولة وبيشمل تأخير الدخول والعربيات اللي ما وصلتش.</p>
-<div class="table-scroll"><table><thead><tr><th>طريقة التحكم</th><th>متوسط الانتظار (ث)</th><th>نسبة الوصول</th><th>وصلت / مجدولة</th><th>ما وصلتش</th><th>تجارب بلغت حد الوقت</th></tr></thead><tbody id="resultRows"></tbody></table></div></section><p id="reportStatus" role="status"></p></div>
-<footer><small dir="ltr">© OpenStreetMap · Overture Maps</small><span dir="ltr">SUMO 1.28 <i></i> DQN</span></footer>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>حكاوي الميدان · ميدان الجلاء</title>
+  <link rel="preload" href="/assets/alexandria.ttf" as="font" type="font/ttf" crossorigin>
+  <link href="/cartoon.css" rel="stylesheet">
+  <script type="importmap">{"imports":{"three":"/world/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+  <div class="header-inner shell">
+    <a href="#map" class="brand">
+      <i class="logo" aria-hidden="true"><b></b><b></b><b></b></i>
+      <strong>حكاوي الميدان</strong>
+    </a>
+    <nav aria-label="أقسام اللوحة">
+      <a href="#map" aria-current="location">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>
+        الميدان
+      </a>
+      <a href="#explanations">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/></svg>
+        تفسير القرارات
+      </a>
+      <a href="#evaluation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16M8 16v-5m5 5V4m5 12V8"/></svg>
+        نتائج التقييم
+      </a>
+    </nav>
+    <div class="utilities">
+      <span id="status" role="status">جارٍ الاتصال</span>
+      <button id="theme" aria-label="الوضع الليلي" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-10.8A9.2 9.2 0 1 0 20.8 14Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="simulation">
+    <section class="viewport">
+      <div id="map" aria-label="مجسّم ميدان الجلاء">
+        <canvas id="world" aria-label="ميدان الجلاء ثلاثي الأبعاد"></canvas>
+        <div class="map-tools" data-scene-tools hidden>
+          <button id="full" aria-label="ملء الشاشة">⛶</button>
+          <button id="plus" aria-label="تكبير">＋</button>
+          <button id="minus" aria-label="تصغير">−</button>
+          <button id="reset" aria-label="إعادة ضبط الكاميرا">↺</button>
+        </div>
+        <div class="camera-bar" data-scene-tools hidden aria-label="الكاميرات">
+          <button data-view="orbit" aria-pressed="true">مجسّم</button>
+          <button data-view="top" aria-pressed="false">من أعلى</button>
+          <button data-view="follow" aria-pressed="false">ورا عربية</button>
+          <button id="next" hidden>عربية تانية</button>
+        </div>
+        <div id="rideInfo" dir="ltr" hidden></div>
+        <div id="loading" role="status"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i><span>جاري تجهيز الميدان…</span></div>
+      </div>
+      <div class="controls" role="group" aria-label="تشغيل المحاكاة">
+        <button id="play" disabled>إيقاف مؤقت</button>
+        <div class="speed-control">
+          <label for="speed">السرعة</label>
+          <output id="speedValue" for="speed" dir="ltr">1×</output>
+          <input id="speed" type="range" min="1" max="200" value="1" dir="ltr">
+        </div>
+        <label class="demand">كثافة المرور
+          <select id="liveScenario" dir="ltr">
+            <option value="light">Light</option><option value="medium" selected>Medium</option><option value="heavy">Heavy</option>
+          </select>
+        </label>
+        <label class="buildings">
+          <input id="buildings" type="checkbox" role="switch" checked>
+          المباني والمحيط
+        </label>
+        <p id="live" role="status" hidden></p>
+      </div>
+    </section>
+
+    <aside aria-label="حركة المرور">
+      <section class="stats">
+        <div class="clockline">
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 3V2m6.3 5 1.8-1.8M12 13.5l3-3"/></svg>وقت المحاكاة</h2>
+          <time id="clock" dir="ltr">--:--</time>
+          <svg class="skyline" viewBox="0 0 200 136" aria-hidden="true">
+            <defs>
+              <pattern id="windows" width="7" height="8" patternUnits="userSpaceOnUse"><path d="M2 2v3" stroke-width="2"/></pattern>
+              <pattern id="tower" width="8" height="12" patternUnits="userSpaceOnUse"><path d="m0 0 8 12m0-12L0 12"/></pattern>
+            </defs>
+            <circle cx="53" cy="59" r="34" fill="#f5bf50" stroke="none"/>
+            <path d="M3 42h30m-16 5h20m-14 6h5m48 10h24m-12 5h21M5 72h30" opacity=".7"/>
+            <path class="birds" d="M107 33q4-4 9 0 3-6 8-6m-28-5q3-3 6-1 2-4 5-4m20 29q3-3 6-1 2-4 5-4"/>
+            <g fill="#164a45">
+              <path d="M40 104V77h13V61h15v23h12V70h14v14h15v-7h14v28M0 104V61h10v15h13v-9h13v37"/>
+              <path d="M0 100V62h9v15h13v-9h13v32m18-38h14v37H53zm28 9h12v26H81z" fill="url(#windows)"/>
+              <path d="M72 101q6-43 0-69h17q-6 26 0 69Z" fill="#123f3c"/>
+              <path d="M72 101q6-43 0-69h17q-6 26 0 69Z" fill="url(#tower)"/>
+              <path d="m72 32-4-6h25l-4 6ZM71 25v-5h19v5zm4-6 2-4h7l2 4M80.5 14V3"/>
+              <path d="M68 27h25M71 23h19M12 99h143M0 104h177m-49 1v8m-5-8v8m-64-8v9m-5-9v9"/>
+              <path d="M0 102V92q29 0 54-18v25m0-25q34 29 69 4v21m0-21q16 17 39 21m-39-26v8m-69-14v8M21 90v9m11-13v13m11-18v18m21-18v18m11-13v13m11-10v10m11-10v10m11-13v13m32-9v9"/>
+              <path d="M11 112h33m25 0h44m20 0h27M4 118h18m9 0h40m9 0h19m10 0h32M48 124h45m5 0h13"/>
+            </g>
+          </svg>
+        </div>
+        <div class="numbers">
+          <div>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 2-5h12l2 5m-17 0h18v8H3zM3 9H1m22 0h-2M5 18v2m14-2v2M6 14h2m8 0h2"/></svg>في الميدان</span>
+            <b id="active">—</b>
+          </div>
+          <div>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0c5-5 9 5 15 0v10c-6 5-10-5-15 0"/></svg>وصلت وجهتها</span>
+            <b id="arrived">—</b>
+          </div>
+        </div>
+        <div class="trip-progress">
+          <span id="progressCount">—</span><strong id="percentage" dir="ltr">—</strong>
+          <progress id="tripProgress" aria-label="نسبة الوصول" value="0" max="1"></progress>
+        </div>
+      </section>
+      <section class="junctions">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="4"/><path d="M3 6h3M3 12h3M3 18h3M18 6h3M18 12h3M18 18h3"/><path d="M12 7h.01m0 5h.01m0 5h.01" stroke-width="3"/></svg>إشارات الميدان <span class="badge" dir="ltr">4 Agents</span></h2>
+        <ul id="signalList" aria-label="إشارات المداخل والحلقة"></ul>
+      </section>
+    </aside>
+  </div>
+
+  <section class="insight" id="explanations">
+    <div class="section-top">
+      <div class="title"><h2>تفسير القرارات</h2><span id="decisionBadge" class="badge">قرار مباشر</span></div>
+      <div class="selectors">
+        <label>مصدر القرار <select id="decisionSource"><option value="live">DQN مباشر</option><option value="dqn">تجربة DQN المسجّلة</option><option value="sarsa">تجربة SARSA المسجّلة</option></select></label>
+        <label>Agent <select id="decisionAgent"></select></label>
+        <button id="freezeDecision" aria-pressed="false">تثبيت القرار</button>
+      </div>
+    </div>
+    <p id="decisionLoading">في انتظار أول قرار…</p>
+    <div id="decisionData" hidden>
+      <div class="explain-grid">
+        <article class="decision-card">
+          <small id="decisionTime"></small>
+          <h3 id="actualDecision"></h3>
+          <div id="phasePair" dir="ltr"></div>
+          <p id="execution"></p>
+          <div id="observations"></div>
+          <p id="guard"></p>
+        </article>
+        <article class="tree-card">
+          <div class="tree-head">
+            <h3 dir="ltr">Surrogate Decision Tree</h3>
+            <div class="switcher">
+              <button id="pathMode" aria-pressed="true">مسار القرار</button>
+              <button id="fullTree" aria-pressed="false">الشجرة كاملة</button>
+            </div>
+          </div>
+          <div id="treeZoom" dir="ltr" hidden>
+            <button id="fitTree">عرض الكل</button>
+            <input type="range" id="scaleTree" min="10" max="140" value="100" aria-label="تكبير الشجرة">
+            <output id="scaleValue" for="scaleTree">100%</output>
+          </div>
+          <div id="treeScroll" tabindex="0" dir="ltr" aria-label="رسم شجرة القرار"><div id="treeCanvas"></div></div>
+          <p id="treeHint"></p>
+          <strong id="treeResult"></strong>
+        </article>
+      </div>
+      <div class="metrics-grid">
+        <article id="rewardCard">
+          <div class="tree-head"><h3>Reward</h3><b id="reward" dir="ltr"></b></div>
+          <div id="rewardPlot" dir="ltr"></div>
+          <p id="rewardNote"></p>
+        </article>
+        <article>
+          <h3>Feature Importance</h3>
+          <p>نسبة القرارات اللي اتغيّرت لما بدّلنا قيم كل عامل في بيانات الاختبار.</p>
+          <div id="rankings"></div><p id="fidelity"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="insight" id="evaluation">
+    <div class="section-top">
+      <h2>نتائج التقييم</h2>
+      <label>كثافة المرور <select id="scenario"><option value="light">خفيفة</option><option value="medium" selected>متوسطة</option><option value="heavy">عالية</option></select></label>
+    </div>
+    <article>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>طريقة التحكم</th><th>متوسط الانتظار (ث)</th><th>نسبة الوصول</th><th>وصلت / مجدولة</th><th>ما وصلتش</th><th>تجارب بلغت حد الوقت</th></tr></thead>
+          <tbody id="resultRows"></tbody>
+        </table>
+      </div>
+      <p>مقارنة محفوظة على نفس الرحلات لكل طريقة. متوسط الانتظار محسوب لكل عربية مجدولة وبيشمل تأخير الدخول والعربيات اللي ما وصلتش.</p>
+    </article>
+  </section>
+  <p id="reportStatus" role="status"></p>
+</main>
+<footer class="shell"><small dir="ltr">© OpenStreetMap · Overture Maps</small><span dir="ltr">SUMO 1.28 <i></i> DQN</span></footer>
+<script src="/panel.js"></script>
+<script src="/visuals.js"></script>
 <script src="/insights.js"></script>
-<script type="module" src="/world/world.js"></script>
-</body></html>
+<script type="module">
+  import('/world/world.js').catch(error => {
+    console.error(error);
+    const loading = document.getElementById('loading');
+    loading.querySelector('span').textContent = 'تعذّر تحميل الميدان ثلاثي الأبعاد';
+    const retry = document.createElement('button');
+    retry.textContent = 'إعادة المحاولة';
+    retry.onclick = () => location.reload();
+    loading.append(retry);
+  });
+</script>
+</body>
+</html>
