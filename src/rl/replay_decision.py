@@ -1,4 +1,4 @@
-"""Reproduce one logged decision from a frozen checkpoint (for XAI / Zeinab).
+"""Reproduce one logged decision from a frozen checkpoint.
 
 A decision is keyed by (checkpoint, route file / scenario, SUMO seed, step, agent).
 The script restarts SUMO, replays the frozen multi-agent policy from reset up to

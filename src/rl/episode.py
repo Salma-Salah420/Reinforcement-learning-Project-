@@ -1,7 +1,7 @@
 """Run one SUMO episode with a frozen multi-agent policy, measure it and
 optionally write per-decision records for XAI.
 
-Metric definitions (agreed denominators, see docs/task4-rl-training.md):
+Metric definitions (agreed denominators, see docs/task4-implementation.md):
 
 * scheduled   = vehicles in the route file
 * arrived     = vehicles that finished before the 3,600 s cutoff

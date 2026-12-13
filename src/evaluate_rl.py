@@ -1,4 +1,4 @@
-"""Held-out comparison of the four Task 4 controllers.
+"""Held-out comparison of the four controllers.
 
     python -m src.evaluate_rl                       # default: both baselines + models/*/main/best
     python -m src.evaluate_rl --policies fixed_time longest_queue models/dqn/main/best models/sarsa/main/best

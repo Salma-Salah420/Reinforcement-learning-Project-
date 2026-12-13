@@ -1,4 +1,4 @@
-name: Task 3 acceptance
+name: Project checks
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
-  handoff:
+  checks:
     runs-on: windows-2022
     timeout-minutes: 20
     strategy:
@@ -39,7 +39,7 @@ jobs:
       - name: Verify policies and trace a fresh SUMO decision to the GUI
         if: matrix.check == 'policies'
         run: python -m unittest discover -s tests
-      - name: Replay Zeinab's published decision on SUMO
+      - name: Replay the published Tahrir decision on SUMO
         if: matrix.check == 'policies'
         run: python -m src.rl.replay_decision --record reports/task4/xai_example.json
       - name: Verify matched schedules, incidents, training pairs and local rewards

@@ -1,4 +1,4 @@
-"""Generate the training / validation / held-out test demand used in Task 4.
+"""Generate the training / validation / held-out test demand.
 
 Each split uses its own generator seed offsets, so the scheduled trips differ
 from every other split (changing only the SUMO seed would leave the trips

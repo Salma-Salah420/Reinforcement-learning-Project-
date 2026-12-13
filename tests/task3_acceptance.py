@@ -1,4 +1,4 @@
-"""Acceptance checks for the SUMO environment and its published handoff."""
+"""Acceptance checks for the SUMO environment and its published data."""
 import csv
 import hashlib
 import json

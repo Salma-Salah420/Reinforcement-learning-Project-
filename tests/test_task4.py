@@ -1,4 +1,4 @@
-"""Task 4 checks: action masks, baselines and frozen-policy reloads.
+"""Controller checks: action masks, baselines and frozen-policy reloads.
 
     python tests/test_task4.py
 """

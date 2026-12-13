@@ -54,7 +54,6 @@ scenarios/galaa/03-Multi-Agent-RL/Traffic.rou.xml
 scenarios/galaa/03-Multi-Agent-RL/View.xml
 scenarios/galaa/03-Multi-Agent-RL/demo.py
 scenarios/galaa/03-Multi-Agent-RL/galaa_env.py
-scenarios/galaa/03-Multi-Agent-RL/test_env.py
 scenarios/galaa/03-Multi-Agent-RL/vendor/sumolib-1.28.0-py2.py3-none-any.whl
 scenarios/galaa/03-Multi-Agent-RL/vendor/traci-1.28.0-py2.py3-none-any.whl
 scripts/start_ez.ps1

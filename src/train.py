@@ -1,4 +1,4 @@
-"""Train the two learned traffic-signal policies of Task 4.
+"""Train the two learned traffic-signal policies.
 
     python -m src.train --algo sarsa --episodes 80 --run-name main
     python -m src.train --algo dqn   --episodes 80 --run-name main

@@ -1,4 +1,4 @@
-"""Rebuild the final matched comparison from Task 4's per-run measurements."""
+"""Rebuild the final matched comparison from the published per-run measurements."""
 import itertools
 import matplotlib
 matplotlib.use("Agg")
@@ -55,7 +55,6 @@ def main(verify=False):
         unfinished=("remaining","sum"), truncated_runs=("truncated","sum"))
     if verify:
         verify_reference(summary)
-    runs.to_csv(ROOT / "reports/runs.csv", index=False)
     summary.to_csv(OUT / "evaluation.csv")
     pd.DataFrame(queues).to_csv(OUT / "approaches.csv", index=False)
     fig, axes = plt.subplots(1,2,figsize=(11,4))

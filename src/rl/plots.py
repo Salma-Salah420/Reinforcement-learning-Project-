@@ -1,4 +1,4 @@
-"""Training-return curves and held-out performance plots for Task 4.
+"""Training-return curves and held-out performance plots.
 
     python -m src.rl.plots      # reads models/*/main/training_log.csv and reports/task4/runs.csv
 """

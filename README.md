@@ -28,9 +28,11 @@
   <a href="src/live/world/world.js"><img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=black" alt="JavaScript"></a>
 </p>
 
-**Can four traffic signals clear Galaa Square faster by responding to local queues?** In this SUMO study, longest queue gave the shortest waits in Light and Medium traffic. Under Heavy demand, DQN completed the most trips of the four unassisted controllers. Which vehicles arrived depended strongly on when they left.
+**Can four traffic signals clear Galaa Square faster by responding to local queues?** In this SUMO study, longest queue gave the shortest waits in Light and Medium traffic. Under Heavy demand, DQN completed the most trips in total across the two test schedules, but not on each one: on the first schedule all four controllers gridlocked and longest queue finished ahead of DQN.
 
 <p align="center">
+  <a href="Discussion.ipynb"><strong>Discussion notebook</strong></a> ·
+  <a href="reports/submission/Phase-1-Proposal.pdf">Phase 1 proposal</a> ·
   <a href="reports/submission/Implementation-Report.pdf">Implementation report</a> ·
   <a href="reports/submission/Final-Report.pdf">Final report</a> ·
   <a href="reports/submission/README.md">Offline demo</a> ·
@@ -132,7 +134,7 @@ flowchart LR
     X --> D[Analysis dashboard]
 ```
 
-The controllers serve **Tahrir Street, El Mesaha Street, Charles de Gaulle Street and Galaa Bridge**. Each observes two queues, the active phase and its timing. It requests phase 0 or 1 every 3 seconds. The local reward penalizes the number of halted vehicles. The environment enforces timing constraints and records both the requested and executed phases. [Environment handoff](data/final/HANDOFF.md) · [Training implementation](docs/task4-implementation.md)
+The controllers serve **Tahrir Street, El Mesaha Street, Charles de Gaulle Street and Galaa Bridge**. Each observes two queues, the active phase and its timing. It requests phase 0 or 1 every 3 seconds. The local reward penalizes the number of halted vehicles. The environment enforces timing constraints and records both the requested and executed phases. [Demand scenarios](data/final/scenario_table.md) · [Training implementation](docs/task4-implementation.md)
 
 - **DQN and tabular SARSA** were trained separately. The released checkpoints were selected on validation routes and evaluated on six unseen route files using matched traffic schedules.
 - **Decision-tree rules** approximate actual choices made by the frozen policies. **Conditional permutation importance** measures how often changing eligible feature values changes a policy's decision. The dashboard identifies live and recorded decisions, shows timing constraints and reports tree fidelity. [XAI methods and evidence](reports/task5/README.md)
@@ -152,6 +154,15 @@ These 24 runs use six held-out synthetic schedules per controller. The 3,600-sec
 
 **Why does DQN show 852 arrivals when a Heavy run has 666 trips?** Experiment 1 ended with 186 arrivals, 241 trips still waiting to enter and 239 still inside. Experiment 2 completed all 666. Together that gives 852 of 1,332 trips.
 
+| Heavy arrivals out of 666 | Experiment 1 | Experiment 2 |
+| --- | ---: | ---: |
+| Fixed timing | 141 | 191 |
+| Longest queue | 229 | 304 |
+| DQN | 186 | 666 |
+| SARSA | 111 | 666 |
+
+**Why does every controller fail Experiment 1?** Both schedules send the same 666 vehicles over the same routes. Only the departure times differ. In Experiment 1 the circle fills and vehicles block each other's exits, so queues stop changing while SUMO teleporting is off. Agents see only their two local queues, not the space ahead on the circle. The rule that does watch the circle, RingRelief, clears the same schedule with all 666 trips. These are two test schedules and one training seed, so the totals describe these runs and do not prove a general ranking.
+
 <details>
 <summary><strong>Inspect the two Heavy schedules in the dashboard</strong></summary>
 
@@ -169,11 +180,11 @@ RingRelief runs have a separate comparison because the rule can override a learn
 | --- | --- | --- |
 | **Amr Yasser · Team Lead** | Built the web GUI, gathered and integrated the GUI files, fixed SUMO issues, and integrated the experiment selector and live decision views. | <a href="docs/readme/galaa-3d.png"><img src="docs/readme/galaa-3d.png" width="220" alt="Galaa Square 3D in the web GUI"></a> |
 | **Ali Abdo** | Built the original SUMO road network and signal setup, and prepared the 3D buildings used in the web scene. | <a href="docs/readme/ali-sumo-network.png"><img src="docs/readme/ali-sumo-network.png" width="220" alt="Ali's Galaa Square network running in SUMO"></a> |
-| **Salma Salah** | Delivered the four-agent traffic environment, repeatable demand scenarios, and decision and snapshot handoff for training. | <a href="data/final/SCENARIO_REPORT.md"><img src="docs/readme/traffic-demand.png" width="220" alt="Light, medium and heavy demand generated for SUMO"></a> |
+| **Salma Salah** | Delivered the four-agent traffic environment, repeatable demand scenarios, and the decision and snapshot records used for training. | <a href="data/final/SCENARIO_REPORT.md"><img src="docs/readme/traffic-demand.png" width="220" alt="Light, medium and heavy demand generated for SUMO"></a> |
 | **Amira Magdy Saad Abou El Azayem** | Implemented, trained and compared DQN and tabular SARSA. Published the checkpoints, learning curves and held-out comparisons. | <a href="docs/task4-implementation.md"><img src="reports/task4/heldout_performance.png" width="220" alt="Held-out policy performance compared against the baselines"></a> |
 | **Zeinab Mahmoud Saleh** | Implemented decision-tree explanations and conditional permutation importance, measured fidelity, and audited the decision records. | <a href="reports/task5/README.md"><img src="docs/readme/tahrir-decision.png" width="220" alt="Recorded Tahrir decision and its tree path"></a> |
 
-The implementation progressed from the SUMO network and matched reference routes to the multi-agent environment, training and evaluation, then agent explanations and the integrated web demo. [Team plan](docs/team-plan.pdf) · [Environment acceptance](docs/task3-acceptance.md) · [XAI review](reports/task5/review.md)
+The implementation progressed from the SUMO network and matched reference routes to the multi-agent environment, training and evaluation, then agent explanations and the integrated web demo.
 
 ## Reproduce and verify
 
@@ -218,6 +229,7 @@ The original 3D presentation uses **ilkhom23's** city and vehicle packs from CGT
 
 These three files are local and Git-ignored under the [CGTrader license](https://help.cgtrader.com/hc/en-us/articles/360015124437-Royalty-Free-License). Rendered images in this README show the project in use. The download-free scene art is generated by [the project's own model code](src/live/world/built-in-models.js).
 
+- **Surface textures.** The [texture files](src/live/assets/manifest.json) were generated with the Higgsfield image model.
 - **Three.js and Lalezar.** See the bundled [Three.js license](src/live/world/vendor/THREE-LICENSE.txt) and [Lalezar Open Font License](src/live/Lalezar-OFL.txt).
 - **Map data.** © OpenStreetMap contributors and Overture Maps Foundation. See [the source manifest](data/raw/MANIFEST.csv) and [OpenStreetMap attribution and license](https://www.openstreetmap.org/copyright).
 - **README design.** The demo-first layout and quick links draw on [Markdownify](https://github.com/amitmerchant1990/electron-markdownify#readme) and [Best-README-Template](https://github.com/othneildrew/Best-README-Template), collected in [Awesome README](https://github.com/matiassingers/awesome-readme).

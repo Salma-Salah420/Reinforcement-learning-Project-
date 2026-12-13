@@ -1,10 +1,8 @@
-# Task 4 | DQN and tabular SARSA traffic-signal policies
-
-**Owner:** Amira (@amiraazzam25) · branch `amiraazzam25` · brief: [task4-rl-training.md](task4-rl-training.md)
+# DQN and tabular SARSA traffic-signal policies
 
 This document explains what was implemented, how to reproduce it from a fresh checkout and what the held-out comparison shows. Results are in [reports/task4](../reports/task4/).
 
-## 1. The decision problem (Salma's `GalaaEnv`)
+## 1. The decision problem (`GalaaEnv`)
 
 | Element | Definition used by every controller |
 | --- | --- |
@@ -51,7 +49,7 @@ where `a'` is the action the ε-greedy behaviour policy actually selects in `s'`
 
 ## 4. Data splits and fair comparison (`src/rl/splits.py`)
 
-The published `light/medium/heavy` files are never used for training or selection. New demand is generated with Salma's generator by changing the **demand seed** (seed offset), because changing only the SUMO seed leaves the scheduled trips identical:
+The published `light/medium/heavy` files are never used for training or selection. New demand is generated with the scenario generator by changing the **demand seed** (seed offset), because changing only the SUMO seed leaves the scheduled trips identical:
 
 | Split | Seed offsets | SUMO seed | Use |
 | --- | --- | ---: | --- |
@@ -108,10 +106,10 @@ Validation curve used for checkpoint selection: [validation_curve.png](../report
 * Light demand: about 3 s more waiting per vehicle than longest queue.
 * Training-return curves are noisy for heavy episodes because ε-greedy exploration itself causes gridlocks; selection therefore relies on greedy validation runs, not on training return.
 
-## 7. Demo and XAI handoff
+## 7. Demo and decision records
 
 * `python -m src.demo_policies` prints, for each 3 s decision between t = 150 s and 207 s on held-out medium demand, what `tahrir` and `mesaha` observed and requested, for DQN and then SARSA ([saved output](../reports/task4/demo_output.txt)). At t = 150 s `tahrir` switches to phase 1 (`queue_1 = 1`, 9 s green) while `mesaha` holds phase 0 after 150 s: independent decisions from local observations. Add `--gui` to watch it in sumo-gui.
-* **Example for Zeinab:** [xai_example.json](../reports/task4/xai_example.json), keyed by checkpoint `models/dqn/main/best`, scenario `medium`, route file `data/splits/test/offset_900/medium.rou.xml`, SUMO seed 13, step 51 (t = 150 s), agent `tahrir`. Reproduce it with:
+* **Recorded example:** [xai_example.json](../reports/task4/xai_example.json), keyed by checkpoint `models/dqn/main/best`, scenario `medium`, route file `data/splits/test/offset_900/medium.rou.xml`, SUMO seed 13, step 51 (t = 150 s), agent `tahrir`. Reproduce it with:
 
       python -m src.rl.replay_decision --record reports/task4/xai_example.json
 
@@ -153,13 +151,11 @@ python tests/verify_galaa.py
 
 Training uses `--seed 0` by default; SUMO itself is deterministic for a fixed route file and seed, so the evaluation of a saved checkpoint is exactly reproducible (the replay check depends on this). Retraining reproduces the procedure, but PyTorch results can differ slightly across platforms.
 
-**Model artifacts:** `models/dqn/main/best/` (`<agent>.pt` weights + `meta.json` with feature order, normalization, phase mapping, hyperparameters, seeds, file hashes and selected episode) and `models/sarsa/main/best/` (`q_tables.npz`, `visit_counts.npz`, `meta.json` with bin edges and settings). All checkpoints, `training_log.csv`, `validation.csv` and `config.json` are kept under `models/<algo>/main/`.
+**Model artifacts:** `models/dqn/main/best/` (`<agent>.pt` weights + `meta.json` with feature order, normalization, phase mapping, hyperparameters, seeds, file hashes and selected episode) and `models/sarsa/main/best/` (`q_tables.npz`, `visit_counts.npz`, `meta.json` with bin edges and settings). `training_log.csv`, `validation.csv` and `config.json` are kept under `models/<algo>/main/`. The intermediate `ep_*` checkpoints were removed after selection; running the training command writes them again.
 
-**Tested on:** SUMO 1.28.0 (pip `eclipse-sumo`), Python 3.13, PyTorch 2.x CPU, Linux; base commit `f466a8c` plus this working tree. All three check suites pass. Record the final commit SHA in the PR after committing.
+**Tested on:** SUMO 1.28.0 (pip `eclipse-sumo`), Python 3.13, PyTorch 2.x CPU, on Linux and Windows.
 
-## 9. Remaining work
+## 9. Limits
 
-* Heavy demand is not solved robustly (one of two held-out files still gridlocks). Next steps: more training episodes on heavy demand, a wider observation (downstream ring occupancy), or Double DQN.
-* Only two held-out route files per level; more seeds would give confidence intervals.
-* Agree the metric definitions above with Zeinab before her final evaluation; her `src/evaluate.py` can read `reports/task4/runs.csv` and the decision logs directly.
-* Run the full commands on a Windows machine once (CI runs the SUMO checks on Windows).
+* Heavy demand is not solved robustly: one of the two held-out files still gridlocks. Agents do not observe how full the circle is ahead of them. More Heavy training, a ring-occupancy input or Double DQN are the natural next steps.
+* There are two held-out route files per level and one main training seed, so the results have no confidence intervals. [Further experiments](../reports/review/README.md) add three stress schedules and two short training seeds.
