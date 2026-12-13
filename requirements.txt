@@ -8,3 +8,5 @@ torch>=2.1
 scikit-learn>=1.2
 # Live 3D scene geometry
 shapely>=2.0,<3
+# Opens Discussion.ipynb and Results.ipynb with the project environment
+ipykernel>=6.0
