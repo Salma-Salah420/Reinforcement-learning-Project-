@@ -118,7 +118,7 @@ On Windows, `Start-Cartoon-City.cmd` launches the viewer with the Python and SUM
 | Policy | Select DQN or SARSA. Under Heavy demand, the optional RingRelief rule gives priority to circulating traffic and counts the proposals it changes. |
 | [Explanations](http://127.0.0.1:8831/#explanations) | Compare a live or recorded request with the applied phase and inspect the tree path and feature importance. The evaluation section has its own traffic filter. |
 
-Other views include the [standalone 3D viewer](http://127.0.0.1:8831/world/) and [classic dashboard](http://127.0.0.1:8831/classic). For SUMO desktop, run `Start.cmd` inside [Fixed Signals](scenarios/galaa/02-Fixed-Signals/) or [Multi-Agent RL](scenarios/galaa/03-Multi-Agent-RL/).
+The 3D square also opens alone in the [standalone viewer](http://127.0.0.1:8831/world/). For SUMO desktop, run `Start.cmd` inside [Fixed Signals](scenarios/galaa/02-Fixed-Signals/) or [Multi-Agent RL](scenarios/galaa/03-Multi-Agent-RL/).
 
 ## How it works
 
@@ -180,7 +180,7 @@ RingRelief runs have a separate comparison because the rule can override a learn
 | --- | --- | --- |
 | **Amr Yasser · Team Lead** | Built the web GUI, gathered and integrated the GUI files, fixed SUMO issues, and integrated the experiment selector and live decision views. | <a href="docs/readme/galaa-3d.png"><img src="docs/readme/galaa-3d.png" width="220" alt="Galaa Square 3D in the web GUI"></a> |
 | **Ali Abdo** | Built the original SUMO road network and signal setup, and prepared the 3D buildings used in the web scene. | <a href="docs/readme/ali-sumo-network.png"><img src="docs/readme/ali-sumo-network.png" width="220" alt="Ali's Galaa Square network running in SUMO"></a> |
-| **Salma Salah** | Delivered the four-agent traffic environment, repeatable demand scenarios, and the decision and snapshot records used for training. | <a href="data/final/SCENARIO_REPORT.md"><img src="docs/readme/traffic-demand.png" width="220" alt="Light, medium and heavy demand generated for SUMO"></a> |
+| **Salma Salah** | Delivered the four-agent traffic environment, repeatable demand scenarios, and the decision records used for training. | <a href="data/final/SCENARIO_REPORT.md"><img src="docs/readme/traffic-demand.png" width="220" alt="Light, medium and heavy demand generated for SUMO"></a> |
 | **Amira Magdy Saad Abou El Azayem** | Implemented, trained and compared DQN and tabular SARSA. Published the checkpoints, learning curves and held-out comparisons. | <a href="docs/task4-implementation.md"><img src="reports/task4/heldout_performance.png" width="220" alt="Held-out policy performance compared against the baselines"></a> |
 | **Zeinab Mahmoud Saleh** | Implemented decision-tree explanations and conditional permutation importance, measured fidelity, and audited the decision records. | <a href="reports/task5/README.md"><img src="docs/readme/tahrir-decision.png" width="220" alt="Recorded Tahrir decision and its tree path"></a> |
 
@@ -211,7 +211,7 @@ python -m src.xai.explain --runs reports/local-review/runs.csv --policy dqn --de
 | Folder | Contents |
 | --- | --- |
 | [scenarios/galaa](scenarios/galaa/) | SUMO roads, signal timing, routes and reference reports |
-| [data/final](data/final/) and [data/splits](data/splits/) | Demand profiles, traces and train, validation and test schedules |
+| [data/final](data/final/) and [data/splits](data/splits/) | Demand profiles and train, validation and test schedules |
 | [src/env](src/env/), [src/agents](src/agents/), [models](models/) | Traffic environment, policies and saved checkpoints |
 | [src/xai](src/xai/) and [reports](reports/) | Explainability, metrics and evaluation artifacts |
 | [src/live](src/live/) | Local web server, analysis dashboard and Three.js scene |

@@ -1,22 +1,6 @@
 {
  "note": "Textures used by the web interface. Generated with the Higgsfield gpt_image_2_6 model on 2026-12-08, then converted and cropped for the 3D scene.",
  "runtime": {
-  "facades": {
-   "upper": [
-    "/assets/facades/upper_0.jpg",
-    "/assets/facades/upper_1.jpg",
-    "/assets/facades/upper_2.jpg",
-    "/assets/facades/upper_3.jpg",
-    "/assets/facades/upper_4.jpg"
-   ],
-   "shop": [
-    "/assets/facades/shop_0.jpg",
-    "/assets/facades/shop_1.jpg",
-    "/assets/facades/shop_2.jpg",
-    "/assets/facades/shop_3.jpg",
-    "/assets/facades/shop_4.jpg"
-   ]
-  },
   "materials": {
    "asphalt": "/assets/materials/asphalt.jpg",
    "sidewalk": "/assets/materials/sidewalk.jpg",
@@ -24,12 +8,6 @@
    "concrete": "/assets/materials/concrete.jpg",
    "water": "/assets/materials/water.jpg",
    "paving": "/assets/materials/paving.jpg"
-  },
-  "vehicleSides": "/assets/vehicles/sides.json",
-  "sky": "/assets/env/sky.jpg",
-  "trees": {
-   "tree": "/assets/trees/tree.png",
-   "palm": "/assets/trees/palm.png"
   }
  },
  "files": [
@@ -40,70 +18,6 @@
   {
    "file": "/assets/materials/sidewalk.jpg",
    "usage": "3D surface material"
-  },
-  {
-   "file": "/assets/facades/upper_0.jpg",
-   "usage": "Upper-floor facade, colourway 0"
-  },
-  {
-   "file": "/assets/facades/shop_0.jpg",
-   "usage": "Ground-floor shopfront, colourway 0"
-  },
-  {
-   "file": "/assets/facades/upper_1.jpg",
-   "usage": "Upper-floor facade, colourway 1"
-  },
-  {
-   "file": "/assets/facades/shop_1.jpg",
-   "usage": "Ground-floor shopfront, colourway 1"
-  },
-  {
-   "file": "/assets/facades/upper_2.jpg",
-   "usage": "Upper-floor facade, colourway 2"
-  },
-  {
-   "file": "/assets/facades/shop_2.jpg",
-   "usage": "Ground-floor shopfront, colourway 2"
-  },
-  {
-   "file": "/assets/facades/upper_3.jpg",
-   "usage": "Upper-floor facade, colourway 3"
-  },
-  {
-   "file": "/assets/facades/shop_3.jpg",
-   "usage": "Ground-floor shopfront, colourway 3"
-  },
-  {
-   "file": "/assets/facades/upper_4.jpg",
-   "usage": "Upper-floor facade, colourway 4"
-  },
-  {
-   "file": "/assets/facades/shop_4.jpg",
-   "usage": "Ground-floor shopfront, colourway 4"
-  },
-  {
-   "file": "/assets/vehicles/side_car.jpg",
-   "usage": "Vehicle look"
-  },
-  {
-   "file": "/assets/vehicles/side_taxi.jpg",
-   "usage": "Vehicle look"
-  },
-  {
-   "file": "/assets/vehicles/side_minibus.jpg",
-   "usage": "Vehicle look"
-  },
-  {
-   "file": "/assets/vehicles/side_bus.jpg",
-   "usage": "Vehicle look"
-  },
-  {
-   "file": "/assets/vehicles/side_pickup.jpg",
-   "usage": "Vehicle look"
-  },
-  {
-   "file": "/assets/env/sky.jpg",
-   "usage": "Background and reflections"
   },
   {
    "file": "/assets/materials/grass.jpg",
@@ -120,14 +34,6 @@
   {
    "file": "/assets/materials/paving.jpg",
    "usage": "realistic surface"
-  },
-  {
-   "file": "/assets/trees/tree.png",
-   "usage": "crossed-plane tree billboards"
-  },
-  {
-   "file": "/assets/trees/palm.png",
-   "usage": "crossed-plane tree billboards"
   }
  ]
 }

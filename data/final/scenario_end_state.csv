@@ -1,4 +1,0 @@
-﻿scenario,seed,final_time_seconds,horizon_seconds,departed_vehicles,arrived_vehicles,active_vehicles,remaining_expected,terminated,truncated
-light,23423,3600,3600,252,56,196,210,False,True
-medium,23424,3600,3600,323,80,243,364,False,True
-heavy,23425,3600,3600,333,98,235,568,False,True

@@ -393,10 +393,10 @@ class Handler(BaseHTTPRequestHandler):
         elif path=="/world-geometry":
             data=self.server.world
             kind="application/json"
-        elif path in ("/classic", "/cartoon.css", "/panel.js", "/visuals.js", "/city.css", "/city.json", "/lalezar.ttf", "/map.js", "/district.js", "/scene3d.js", "/insights.js", "/three.min.js"):
-            file=HERE/("index.html" if path=="/classic" else path[1:])
+        elif path in ("/cartoon.css", "/panel.js", "/visuals.js", "/city.json", "/lalezar.ttf", "/insights.js"):
+            file=HERE/path[1:]
             data=file.read_bytes()
-            kind = {"/classic":"text/html", "/cartoon.css":"text/css", "/city.css":"text/css", "/city.json":"application/json",
+            kind = {"/cartoon.css":"text/css", "/city.json":"application/json",
                     "/lalezar.ttf":"font/ttf"}.get(path,"text/javascript")
         elif path.startswith("/assets/"):
             file=(HERE/path.lstrip("/")).resolve()

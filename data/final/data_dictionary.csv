@@ -1,12 +1,3 @@
 file,field,unit,meaning
 scenario_table.csv,seed,,SUMO seed for the published scenario
 scenario_table.csv,sha256,,SHA-256 of the published route XML bytes
-scenario_end_state.csv,remaining_expected,vehicles,Vehicles still active or waiting to enter at the horizon
-demo_trace.jsonl,time_seconds,seconds,End of the decision interval
-demo_trace.jsonl,obs_before,,Per-agent queues and phase before selecting the action
-demo_trace.jsonl,action_mask,,Legal actions per agent in phase order 0 then 1
-demo_trace.jsonl,requested_actions,,Phases requested by the policy
-demo_trace.jsonl,executed_actions,,Phases applied after checking signal constraints
-demo_trace.jsonl,obs_after,,Per-agent observation after the interval
-demo_trace.jsonl,rewards,,Negative sum of the two queues per agent
-demo_trace.jsonl,vehicles,,Active vehicle IDs with SUMO x and y in metres and heading in degrees
