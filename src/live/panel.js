@@ -26,7 +26,7 @@
 
   const labels = {
     running: 'المحاكاة شغّالة',
-    paused: 'متوقفة مؤقتًا',
+    paused: '',
     loading: 'جارٍ التحميل',
     offline: 'انقطع الاتصال',
     finished: 'اكتملت الرحلات',
@@ -35,6 +35,7 @@
   function setStatus(status) {
     if (root.dataset.state === status) return;
     root.dataset.state = status;
+    byId('status').hidden = status==='paused';
     byId('status').textContent = labels[status];
   }
   const live = byId('live');
@@ -45,10 +46,35 @@
   });
   errorObserver.observe(live, {childList: true});
 
+  const picker = byId('livePolicy');
+  let pendingPolicy = false;
+  picker.onchange = async () => {
+    pendingPolicy = picker.disabled = true;
+    try {
+      const res = await fetch('/controller/'+picker.value,{method:'POST'});
+      if (!res.ok) throw Error('controller');
+    } catch {
+      byId('policyScope').textContent = 'تعذّر تغيير التحكم';
+    } finally { pendingPolicy = picker.disabled = false; }
+  };
   let previous;
   byId('signalList').addEventListener('traffic-update', ({detail: state}) => {
+    if(previous?.paused!==state.paused)byId('play').dataset.paused=String(!!state.paused);
     setStatus(state.loading ? 'loading' : state.truncated ? 'truncated' :
       state.finished ? 'finished' : state.paused ? 'paused' : 'running');
+    if (!pendingPolicy && state.controller) {
+      picker.value = state.controller;
+      for (const item of picker.options) {
+        if (item.value.endsWith('_relief')) item.disabled = state.scenario !== 'heavy';
+      }
+      const name = picker.selectedOptions[0].textContent;
+      byId('policyScope').textContent = name+' · '+state.scenario+' · Experiment '+state.experiment;
+      byId('flowDetails').textContent = state.loading ? 'جارٍ بدء تشغيل جديد' :
+        'ميعادها جه ولسه ما دخلتش '+state.outside+' · دخلت وما وصلتش '+state.unfinished+
+        ' · ثواني بدون وصول '+state.sinceArrival+
+        (state.controller.endsWith('_relief') ? ' · تدخلات القاعدة '+state.overrides : '')+
+        (state.sinceArrival>=120 && state.unfinished>0 ? ' · تنبيه لفحص الركود' : '');
+    }
     if (previous?.speed !== state.speed) fillSpeed();
     if (state.scheduled !== previous?.scheduled || state.arrived !== previous?.arrived) {
       byId('percentage').textContent = state.scheduled

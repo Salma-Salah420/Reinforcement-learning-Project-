@@ -58,7 +58,11 @@ function bake(object, front) {
 }
 
 export async function loadVehicles(url, atlas, onProgress, {requireOriginal = false} = {}) {
-  const root = await new FBXLoader().loadAsync(url, onProgress);
+  // Both packs use the same palette. Resolve their embedded relative texture names locally.
+  const manager = new THREE.LoadingManager();
+  if (atlas?.image?.src) manager.setURLModifier(path =>
+    /\/color_(512x512|1024x1024)\.jpg$/i.test(path) ? atlas.image.src : path);
+  const root = await new FBXLoader(manager).loadAsync(url, onProgress);
   const shared = edgeFade(new THREE.MeshStandardMaterial({map: atlas, color: atlas ? '#ffffff' : '#9aa3a8', roughness: .5, metalness: .2}));
   const protos = {};
   for (const [kind, names] of Object.entries(VEHICLE_MODELS)) {

@@ -1,0 +1,4 @@
+episode,checkpoint,scenario,mean_waiting_time_s,completion_rate,arrived,scheduled,episode_return
+12,ep_012,light,4.845150375939842,1.0,266,266,-499.0
+12,ep_012,medium,7.158355855855857,1.0,444,444,-973.0
+12,ep_012,heavy,1355.8562762762767,0.5570570570570571,371,666,-63237.0

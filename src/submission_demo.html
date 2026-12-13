@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galaa Square | Decision replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#162f32;font:16px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1120px;margin:auto;padding:24px}
+header{background:#10383a;color:white;border-bottom:4px solid #edaf53}header>div,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font:normal 36px Georgia;margin-top:4px}h2{font-size:21px;margin:5px 0 12px}h3{font-size:16px}small,footer{color:#4e6466;font-size:14px}header small{color:#cae6dd}
+.tag{font-weight:700;letter-spacing:2px;color:#ffca78;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+article,section{padding:20px;background:white;border:1px solid #d6e1de;border-radius:14px}
+article{border-top:4px solid #13796b}article+article{border-color:#d6e1de;border-top-color:#a65b21}
+button,select{border:1px solid #c2d4cc;border-radius:8px;background:white;color:#163936;font:600 15px 'Segoe UI',Arial;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{background:#dbede6}button.active{background:#0c635b;color:white}
+nav{justify-content:start;gap:6px}input{accent-color:#0a7367;flex:1;min-width:100px;cursor:pointer}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:15px;margin:10px 0}
+td,th{padding:9px 6px;border-bottom:1px solid #e2ebe8;white-space:nowrap}th{color:#506669;font-size:13px}td:first-child,th:first-child{text-align:left}
+.selected{background:#e9f5ef}td button{padding:4px 6px;font-size:14px}strong{color:#095e54}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}.stats b{font-size:21px;display:block}
+.note{padding:12px 14px;background:#edf5f0;border-radius:8px;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
+.warn{background:#fff0dc;color:#804219}
+.bar{display:grid;grid-template-columns:60px 1fr 54px 92px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.track{background:#e5eeeb;height:9px;border-radius:4px}.track i{display:block;height:100%;background:#11766a;border-radius:4px}article+article i{background:#ae692c}
+.scroll{overflow:auto}footer{margin-top:18px}#stamp{font-weight:700;min-width:65px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}article,section,main{padding:12px}h1{font-size:28px}.grid>*{min-width:0}.bar{gap:6px;font-size:13px}}
+</style>
+<header><div><div><div class="tag">HEKAWY EL MIDAN &nbsp; / &nbsp; SUMO 1.28.0</div><h1>Galaa Square · Medium replay</h1></div>
+<small>Recorded episodes · Medium demand<br>444 scheduled trips · SUMO seed 13</small></div></header>
+<main>
+<section>
+<div class="row"><nav><button id="play" class="active">Play</button><button id="initial">150 s example</button><button id="miss">Original tree mismatch</button></nav>
+<label>Inspect agent &nbsp;<select id="agent"><option value="tahrir">Tahrir</option><option value="bridge">Bridge</option><option value="mesaha">Mesaha</option><option value="degaulle">De Gaulle</option></select></label></div>
+<div class="row" style="margin:14px 0 6px"><span id="stamp"></span><input aria-label="Simulation step" type="range" min="0" value="50" id="seek"><span id="end"></span></div>
+<small>Scrub in 3 s steps. Each panel shows the full episode totals above the selected decision. The two policies see the same schedule. Earlier choices can produce different queues.</small>
+</section>
+<div class="grid" id="views"></div>
+<section>
+<div class="row"><h2>Original evaluation · two schedules per level</h2><nav id="levels"><button>Light</button><button class="active">Medium</button><button>Heavy</button></nav></div>
+<small>Two schedules per demand level, including the second Medium schedule. The published DQN runs exclude RingRelief.</small>
+<div id="scores" class="scroll"></div>
+<small>Wait includes delayed entry and time accumulated by unfinished trips. Completion uses every scheduled vehicle. The time limit is 3,600 s per run.</small>
+</section>
+<footer>One Medium schedule is replayed above. The table aggregates two matched schedules per load. Tree v2 predicts the proposal only on free choices. The one-vehicle probe changes one count at a time with the same action mask. Queues show halted vehicles for phases 0 and 1. Reward is the negative sum of both queues after the interval. The tree approximates a request. Timing rules can force a phase. Importance measures how often an input shuffle changed the frozen policy's choice across eligible test decisions. It cannot establish the cause of an individual choice.</footer>
+</main>
+<script id="dataset" type="application/json">__RUN_DATA__</script>
+<script>
+const el=id=>document.getElementById(id), data=JSON.parse(el('dataset').textContent);
+const names={tahrir:'Tahrir',mesaha:'Mesaha',degaulle:'De Gaulle',bridge:'Bridge'}, seek=el('seek'), agent=el('agent');
+const percent=x=>(100*x).toFixed(1)+'%', tables={dqn:'DQN',sarsa:'SARSA',fixed_time:'Fixed time',longest_queue:'Longest queue'};
+seek.max=Math.max(...Object.values(data.runs).map(r=>r.frames.length))-1;
+el('end').textContent=seek.max*3+' s';
+function panel(p){
+ const {frames,metrics:m}=data.runs[p],f=frames[+seek.value],a=agent.value;
+ let html='<article><h2>'+tables[p]+'</h2><div class="stats">'+[['Arrivals',m.arrived+' / '+m.scheduled],['Mean wait',m.mean_waiting_time_s.toFixed(2)+' s'],['Return',m.episode_return],['Last arrival',m.last_arrival_s==null?'Timeout':m.last_arrival_s.toFixed(1)+' s']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>';
+ if(!f)return html+'<p>Episode ended at '+m.end_time_s+' s.</p></article>';
+ html+='<div class="scroll"><table><tr><th>Agent</th><th>Queues</th><th>Phase</th><th>Request</th><th>Applied</th><th>Reward</th></tr>';
+ for(const [k,u] of Object.entries(f.agents)){
+ const o=u.obs;
+ html+='<tr class="'+(k===a?'selected':'')+'"><td><button data-agent="'+k+'">'+names[k]+'</button></td><td>'+o.queue_0+' / '+o.queue_1+'</td><td>'+o.phase+'</td><td>'+u.request+'</td><td>'+u.executed+'</td><td>'+u.reward+'</td></tr>'}
+ const d=f.agents[a],ok=d.tree===d.request,fit=data.quality.find(x=>x.policy===p&&x.agent===a);
+ html+='</table></div><h3>'+names[a]+' at '+f.time+' s · '+d.obs.green_seconds+' s green</h3><small>Q(0) '+d.q[0].toFixed(3)+' &nbsp; Q(1) '+d.q[1].toFixed(3)+' &nbsp; · &nbsp; '+(d.guard?'Forced by '+d.guard:'Both phases available')+'</small>';
+ if(d.guard) html+='<div class="note"><b>Only phase '+d.request+' is legal.</b> Timing determines the request. This step is excluded from tree scores.'+(d.visits?'<br>Training visits per action '+d.visits.join(' / '):'')+'</div>';
+ else {
+ html+='<div class="note '+(ok?'':'warn')+'"><b>Tree v2 '+d.tree+' · Policy '+d.request+' &nbsp; '+(ok?'Match':'Mismatch')+'</b><br>'+d.rule.join(' → ')+'</div>';
+ html+='<div class="note">Original tree P'+d.original+(d.original===d.request?' (match)':' (mismatch)')+' · '+(d.guard?'Forced action excluded from switch scores':d.probe)+(d.visits?'<br>Training visits per action '+d.visits.join(' / '):'')+'</div>';
+ html+='<small>Switches detected '+fit.tp+' / '+(+fit.tp + +fit.fn)+' · False switches '+fit.fp+' · Always hold '+percent(fit.always_hold)+'</small><br>';
+ }
+ html+='<small>Tree agreement on two-choice tests &nbsp; '+percent(fit.fidelity)+' ('+(+fit.tp + +fit.tn)+' / '+fit.n+')</small><h3 style="margin-top:16px">Conditional permutation importance</h3>';
+ for(const x of data.importance.filter(x=>x.policy===p&&x.agent===a)){
+ html+='<div class="bar"><span>'+x.group+'</span><div class="track"><i style="width:'+percent(x.change_fraction)+'"></i></div><b>'+percent(x.change_fraction)+'</b><small>'+x.eligible+' / '+x.two_choice+' eligible</small></div>'}
+ return html+'</article>';
+}
+function draw(){el('stamp').textContent=seek.value*3+' s';el('views').innerHTML=Object.keys(data.runs).map(panel).join('')}
+function score(level){
+ const rows=data.evaluation.filter(x=>x.scenario===level.toLowerCase());
+ el('scores').innerHTML='<table><tr><th>Controller</th><th>Mean wait</th><th>Completion</th><th>Arrived / scheduled</th><th>Unfinished</th><th>Timeouts</th></tr>'+rows.map(r=>'<tr><td>'+tables[r.controller]+'</td><td>'+Number(r.wait_seconds).toFixed(2)+' s</td><td>'+percent(r.completion)+'</td><td>'+r.arrived+' / '+r.scheduled+'</td><td>'+r.unfinished+'</td><td>'+r.truncated_runs+'</td></tr>').join('')+'</table>';
+ el('levels').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.textContent===level))
+}
+let timer;
+function pause(){clearInterval(timer);timer=null;el('play').textContent='Play'}
+function go(i,k){pause();seek.value=i;agent.value=k;draw()}
+el('play').onclick=()=>{if(timer)return pause();if(seek.value===seek.max)seek.value=0;el('play').textContent='Pause';timer=setInterval(()=>{seek.stepUp();draw();if(seek.value===seek.max)pause()},500)};
+el('initial').onclick=()=>go(50,'tahrir');
+el('miss').onclick=()=>{for(let n=1;n<=data.runs.dqn.frames.length;n++){const i=(+seek.value+n)%data.runs.dqn.frames.length;for(const [a,d] of Object.entries(data.runs.dqn.frames[i].agents))if(!d.guard&&d.original!==d.request)return go(i,a)}};
+el('views').onclick=e=>{if(e.target.dataset.agent)go(seek.value,e.target.dataset.agent)};
+el('levels').onclick=e=>{if(e.target.tagName==='BUTTON')score(e.target.textContent)};
+seek.oninput=()=>{pause();draw()};agent.onchange=draw;draw();score('Medium')
+</script></html>

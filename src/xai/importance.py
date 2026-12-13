@@ -11,7 +11,7 @@ import pandas as pd
 
 from src.agents.controllers import load_policy
 from src.agents.features import AGENTS, legal_mask
-from .data import FEATURES, OUT, POLICIES, ROOT, log_path, records, route_rows
+from .data import FEATURES, OUT, POLICIES, ROOT, checked_log, records, route_rows
 
 GROUPS = {"queues": (0,1), "phase": (2,), "timing": (3,4)}
 SEED = 51
@@ -35,7 +35,7 @@ def analyze():
                 if row["split"] != "test":
                     continue
                 steps = set()
-                for r in records(log_path(name,row)):
+                for r in records(checked_log(name,row)):
                     if r["agent"] != agent:
                         continue
                     obs = r["observation"]

@@ -32,7 +32,10 @@ FIELDS = ["controller", "policy_spec", "checkpoint", "split", "scenario", "route
           "demand_seed", "sumo_seed", "horizon_s", "scheduled", "departed", "arrived", "remaining",
           "completion_rate", "mean_waiting_time_s", "mean_waiting_time_arrived_s", "last_arrival_s",
           "end_time_s", "terminated", "truncated", "episode_return", "decisions", "wallclock_s", "commit",
-          "run_id", "evaluation_id", "decision_log"]
+          "run_id", "evaluation_id", "decision_log", "never_inserted", "inserted_unfinished",
+          "collisions", "teleports", "emergencyStops", "emergencyBraking", "collision_events",
+          "direct_scheduled", "direct_arrived", "direct_mean_wait",
+          "bypass_scheduled", "bypass_arrived", "bypass_mean_wait"]
 
 
 def git_commit():

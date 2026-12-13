@@ -14,6 +14,24 @@ const panel = $('signalList') ? createDashboard(dashboard, $('signalList')) : nu
 const sceneTools = document.querySelectorAll('[data-scene-tools]');
 const speedInput = $('speed');
 const scenarioInput = $('liveScenario');
+const experimentSelect = $('liveExperiment');
+const experimentButtons = [...document.querySelectorAll('[data-experiment]')];
+let changingExperiment=false;
+async function switchExperiment(id) {
+  if(changingExperiment)return;
+  changingExperiment=true;
+  const controls=experimentSelect ? [experimentSelect] : experimentButtons;
+  controls.forEach(control=>control.disabled=true);
+  try{
+    await sendCommand('/experiment/'+id);
+  }catch(error){connectionStatus(error.message)}
+  finally{
+    changingExperiment=false;
+    controls.forEach(control=>control.disabled=false);
+  }
+}
+for(const button of experimentButtons)button.onclick=()=>switchExperiment(button.dataset.experiment);
+if(experimentSelect)experimentSelect.onchange=()=>switchExperiment(experimentSelect.value);
 let showSceneTools = false;
 let speedEditing = false;
 let pendingScenario = false;
@@ -129,7 +147,7 @@ async function build() {
 
 // ---------- Live state ----------
 function connectionStatus(message) {
-  $('live').textContent = message || (state?.paused ? 'متوقفة مؤقتًا' : 'مباشر');
+  $('live').textContent = message || (state?.paused ? '' : 'مباشر');
   if (panel) $('live').hidden = !message;
 }
 
@@ -141,6 +159,13 @@ async function poll() {
       $('speedValue').textContent = speedInput.value + '×';
     }
     if (!pendingScenario) scenarioInput.value = s.scenario;
+    if(!changingExperiment){
+      if(experimentSelect)experimentSelect.value=String(s.experiment);
+      for(const b of experimentButtons){
+        const active=String(s.experiment)===b.dataset.experiment;
+        if (b.getAttribute('aria-pressed')!==String(active)) b.setAttribute('aria-pressed',String(active));
+      }
+    }
 
     if (s.loading) {
       state = {...s, cars: [], lightString: ''};
@@ -159,7 +184,7 @@ async function poll() {
       $('arrived').textContent = s.arrived;
       $('play').disabled = false;
       $('play').textContent = s.paused ? 'تشغيل' : 'إيقاف مؤقت';
-      connectionStatus(s.paused && panel ? 'المحاكاة متوقفة مؤقتًا' : '');
+      connectionStatus('');
     }
     if (!s.error) panel?.update(s);
   } catch {

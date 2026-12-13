@@ -1,0 +1,11 @@
+{
+  "policy": "dqn",
+  "checkpoint": "e8a09e4ff5c244260105c83f44f526542286ad41447cced04c8de32c9271b996",
+  "route": "4e288f693cc1a1a1a0cdf330e7102fa3b8e659914f11f851c5768448d8867fee",
+  "sumo_seed": 7,
+  "network": "2168de908b00a5f187eab10e8ae9ca06e6b00963361ebf806b0e4c6b3d85669c",
+  "environment": "b9fc0954df31a86f53a6e0c7aa221dedfcd1dc94c3a44ccf5a2e38f573898f4f",
+  "features": "3ebf64331cbbdcf1ba1cb58061098ab2df241d005eec65b89f9a60fa3e33bf5f",
+  "controller": "517ef92f8ee5a2ccd6065d63f80591d950f7d6da30920b7d447a4697f62a8d8a",
+  "log": "e9a746a2ea43ce9c4192b38907cec848139c50fca83a4ff00682fc035c80decf"
+}

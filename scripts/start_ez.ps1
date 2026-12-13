@@ -3,6 +3,7 @@ param(
     [switch]$CheckOnly,
     [switch]$NoBrowser,
     [switch]$Headless,
+    [switch]$SubmissionDemo,
     [ValidateSet('Light', 'Medium', 'Heavy')][string]$Demand = 'Medium'
 )
 
@@ -135,6 +136,16 @@ try {
     $env:SUMO_HOME = $sumo
     Write-Host "  Python: $python"
     Write-Host "  SUMO: $sumo"
+
+    if ($SubmissionDemo) {
+        if ($CheckOnly) { Write-Host 'Project checks passed.'; exit 0 }
+        Write-Host '[4/4] Running full DQN and SARSA episodes on identical Medium traffic...'
+        $env:MKL_THREADING_LAYER = 'SEQUENTIAL'
+        & $python -u -m src.submission_demo
+        if ($LASTEXITCODE -ne 0) { throw 'The demonstration failed. See the output above.' }
+        if (-not $NoBrowser) { Start-Process -FilePath (Join-Path $root 'logs/Working-Demonstration.html') }
+        exit 0
+    }
 
     if ($Headless) {
         if ($CheckOnly) { Write-Host 'Project checks passed.'; exit 0 }

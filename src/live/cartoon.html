@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' width='20' height='32' rx='7' fill='%23153f39'/%3E%3Ccircle cx='16' cy='7' r='3' fill='%23ff8156'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ffc655'/%3E%3Ccircle cx='16' cy='25' r='3' fill='%237cd3ac'/%3E%3C/svg%3E">
   <title>حكاوي الميدان · ميدان الجلاء</title>
   <link rel="preload" href="/assets/alexandria.ttf" as="font" type="font/ttf" crossorigin>
   <link href="/cartoon.css" rel="stylesheet">
@@ -43,7 +44,7 @@
   <div class="simulation">
     <section class="viewport">
       <div id="map" aria-label="مجسّم ميدان الجلاء">
-        <canvas id="world" aria-label="ميدان الجلاء ثلاثي الأبعاد"></canvas>
+        <canvas id="world" aria-label="حركة المرور"></canvas>
         <div class="map-tools" data-scene-tools hidden>
           <button id="full" aria-label="ملء الشاشة">⛶</button>
           <button id="plus" aria-label="تكبير">＋</button>
@@ -58,6 +59,15 @@
         </div>
         <div id="rideInfo" dir="ltr" hidden></div>
         <div id="loading" role="status"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i><span>جاري تجهيز الميدان…</span></div>
+      </div>
+      <div class="experiment-bar" dir="ltr" lang="en">
+        <div class="switcher" id="liveExperiments" role="group" aria-label="Live simulation experiment">
+          <button data-experiment="1" aria-pressed="true">Experiment 1</button>
+          <button data-experiment="2" aria-pressed="false">Experiment 2</button>
+        </div>
+        <a href="#evaluation" id="selectedOutcome" aria-label="View the selected experiment results">
+          <small id="outcomeType">Recorded result</small><strong id="outcomeInfo">—</strong>
+        </a>
       </div>
       <div class="controls" role="group" aria-label="تشغيل المحاكاة">
         <button id="play" disabled>إيقاف مؤقت</button>
@@ -126,11 +136,23 @@
     </aside>
   </div>
 
+  <section class="review-strip" aria-label="نطاق التشغيل">
+    <label>التحكم المباشر
+      <select id="livePolicy" dir="ltr">
+        <option value="dqn">DQN</option><option value="sarsa">SARSA</option>
+        <option value="dqn_relief" disabled>DQN + RingRelief</option>
+        <option value="sarsa_relief" disabled>SARSA + RingRelief</option>
+      </select>
+    </label>
+    <div><b id="policyScope"></b><p id="flowDetails"></p></div>
+    <small>تغيير التحكم يعيد التشغيل. قاعدة تفريغ الحلقة اختيارية في Heavy فقط. جدول التقييم الأصلي مستقل عن البث.</small>
+  </section>
+  <section id="runHistory" lang="en" dir="ltr" hidden aria-label="Latest completed simulations"></section>
   <section class="insight" id="explanations">
     <div class="section-top">
       <div class="title"><h2>تفسير القرارات</h2><span id="decisionBadge" class="badge">قرار مباشر</span></div>
       <div class="selectors">
-        <label>مصدر القرار <select id="decisionSource"><option value="live">DQN مباشر</option><option value="dqn">تجربة DQN المسجّلة</option><option value="sarsa">تجربة SARSA المسجّلة</option></select></label>
+        <label>مصدر القرار <select id="decisionSource"><option value="live">التشغيل الحالي</option><option value="dqn">تجربة DQN المسجّلة</option><option value="sarsa">تجربة SARSA المسجّلة</option></select></label>
         <label>Agent <select id="decisionAgent"></select></label>
         <button id="freezeDecision" aria-pressed="false">تثبيت القرار</button>
       </div>
@@ -144,19 +166,19 @@
           <div id="phasePair" dir="ltr"></div>
           <p id="execution"></p>
           <div id="observations"></div>
-          <p id="guard"></p>
+          <p id="guard"></p><p dir="auto" id="values"></p>
         </article>
-        <article class="tree-card">
+        <article class="tree-card" id="treeCard" aria-label="شجرة القرار">
           <div class="tree-head">
-            <h3 dir="ltr">Surrogate Decision Tree</h3>
+            <h3 dir="ltr">Surrogate Tree · v2</h3>
             <div class="switcher">
               <button id="pathMode" aria-pressed="true">مسار القرار</button>
-              <button id="fullTree" aria-pressed="false">الشجرة كاملة</button>
+              <button id="fullTree" aria-pressed="false">عرض الكل ⛶</button><button id="exitTree" hidden>إغلاق ×</button>
             </div>
           </div>
           <div id="treeZoom" dir="ltr" hidden>
-            <button id="fitTree">عرض الكل</button>
-            <input type="range" id="scaleTree" min="10" max="140" value="100" aria-label="تكبير الشجرة">
+            <button id="fitTree">ضبط المقاس</button><bdi id="treeScope"></bdi>
+            <input type="range" id="scaleTree" min="1" max="240" value="100" aria-label="تكبير الشجرة">
             <output id="scaleValue" for="scaleTree">100%</output>
           </div>
           <div id="treeScroll" tabindex="0" dir="ltr" aria-label="رسم شجرة القرار"><div id="treeCanvas"></div></div>
@@ -173,7 +195,7 @@
         <article>
           <h3>Feature Importance</h3>
           <p>نسبة القرارات اللي اتغيّرت لما بدّلنا قيم كل عامل في بيانات الاختبار.</p>
-          <div id="rankings"></div><p id="fidelity"></p>
+          <div id="rankings"></div><p id="fidelity"></p><p id="switchQuality"></p>
         </article>
       </div>
     </div>
@@ -181,22 +203,41 @@
 
   <section class="insight" id="evaluation">
     <div class="section-top">
-      <h2>نتائج التقييم</h2>
-      <label>كثافة المرور <select id="scenario"><option value="light">خفيفة</option><option value="medium" selected>متوسطة</option><option value="heavy">عالية</option></select></label>
-    </div>
-    <article>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>طريقة التحكم</th><th>متوسط الانتظار (ث)</th><th>نسبة الوصول</th><th>وصلت / مجدولة</th><th>ما وصلتش</th><th>تجارب بلغت حد الوقت</th></tr></thead>
-          <tbody id="resultRows"></tbody>
-        </table>
+      <div class="title"><h2>نتائج التقييم</h2><span class="badge">تجارب مسجّلة</span></div>
+      <div class="filters" lang="en" dir="ltr">
+        <div class="switcher" id="compareSet" hidden aria-label="Control mode"><button data-set="base" aria-pressed="true">Original</button><button data-set="hybrid" aria-pressed="false">+ RingRelief</button></div>
+        <div class="switcher" id="loads" aria-label="Traffic demand"><button data-load="light">Light</button><button data-load="medium" aria-pressed="true">Medium</button><button data-load="heavy">Heavy</button></div>
+        <select id="scenario" hidden aria-label="Demand"><option value="light">Light</option><option value="medium" selected>Medium</option><option value="heavy">Heavy</option></select>
       </div>
-      <p>مقارنة محفوظة على نفس الرحلات لكل طريقة. متوسط الانتظار محسوب لكل عربية مجدولة وبيشمل تأخير الدخول والعربيات اللي ما وصلتش.</p>
-    </article>
+    </div>
+    <div lang="en" dir="ltr" class="study">
+      <div class="vistas" id="highlights" aria-live="polite"><section class="vista"><div><span>Lowest mean wait</span><strong id="waitValue">—</strong><small id="waitNote"></small></div><svg class="mini-city timer" viewBox="0 0 200 125" aria-hidden="true"><circle class="city-sun" cx="128" cy="45" r="32"/><path class="wind" d="M20 35h38M34 41h32m57-18h43m-7 5h24M92 50h27"/><path class="birdline" d="M58 21q6-5 10 0 5-6 10-3m-7 9q4-4 8 0 3-4 8-3"/><path class="city" d="M7 97V68h10V48h20v35h9V62h18v28h38V71h12V55h19v23h11V63h14V52h19v46Z"/><path class="etch" d="M22 56h10m-10 6h10m-10 6h10m132-10v10m6-10v10"/><path class="ink" d="M53 103V46l29-19 29 19v57Zm-5-56 34-25 34 25Z"/><circle class="dial" cx="82" cy="65" r="25"/><path class="hand" d="M82 65V48"/><path class="hour" d="m82 65 11 5M82 43v2m22 20h-2M82 87v-2M60 65h2"/><path class="ink" d="M6 101h184v5H6zm131-6V80m-4 4h8m-6-5 2-4 2 4"/><path class="water" d="M21 114h41m72-1h41m-107 6h45"/><path class="etch" d="M55 96h54m-39-2v5m24-5v5"/></svg></section><section class="vista"><div><span>Highest arrival rate</span><strong id="rateValue">—</strong><small id="rateNote"></small></div><svg class="mini-city river" viewBox="0 0 200 125" aria-hidden="true"><circle class="city-sun" cx="128" cy="45" r="32"/><path class="wind" d="M20 35h38M34 41h32m57-18h43m-7 5h24M92 50h27"/><path class="birdline" d="M58 21q6-5 10 0 5-6 10-3m-7 9q4-4 8 0 3-4 8-3"/><path class="city" d="M8 82V64h12V51h13v17h14V55h11v23h32V63h10v-9h18v10h12V52h15v15h15V42h13v23h20V90H8Z"/>
+<path class="city" d="M65 83q6-27 1-50h15q-5 22 1 50ZM64 33l-2-5h23l-2 5Zm3-6v-4h13v4Zm6-5V9"/><path class="etch" d="m68 36 10 10-9 10 10 10-10 10m9-40-9 10 10 10-10 10 10 10M25 55v5m4-5v5m75 0h8m-8 5h8m53-17v11m4-11v11"/>
+<path class="ink" d="M2 89H195v4H2Zm40-22h4v38h-4zm103-2h4v40h-4z"/><path class="etch" d="M0 86q34-5 44-18 50 36 103 0 20 15 46 17M33 77v11m25-11v11m14-5v5m46-6v6m13-11v11m28-13v13M6 94h184"/>
+<g class="boat"><path class="ink" d="m80 108 48-2-9 7H89Z"/><path class="light" d="M101 71 87 104h16Zm5 7 2 25 12-1Z"/></g><path class="water" d="M6 106h24m-9 6h41m14 6h44m9-5h32m-21 5h12m10-11h31"/></svg></section><section class="vista"><div><span>Scheduled per controller</span><strong id="loadValue">—</strong><small id="loadNote"></small></div><svg class="mini-city street" viewBox="0 0 200 125" aria-hidden="true"><circle class="city-sun" cx="128" cy="45" r="32"/><path class="wind" d="M20 35h38M34 41h32m57-18h43m-7 5h24M92 50h27"/><path class="birdline" d="M58 21q6-5 10 0 5-6 10-3m-7 9q4-4 8 0 3-4 8-3"/><path class="city" d="M5 92V59h20v10h10V43h20v15h18v18h26V52h22v17h18V39h17v39h24v15Z"/><path class="etch" d="M41 50v6m7-6v6m-7 6v6m7-6v6m12-5h8m-8 6h8m39-10v6m6-6v6m32-19v9m5-9v9"/>
+<path class="ink" d="M6 102h184v8H6zm27-49h4v50h-4z"/><rect class="ink" x="24" y="24" width="22" height="42" rx="6"/>
+<circle cx="35" cy="33" r="4" fill="#f58a68"/><circle cx="35" cy="45" r="4" fill="#ffcb54"/><circle class="lightbulb" cx="35" cy="57" r="4" fill="#72e8ad"/>
+<g class="cab"><path class="light" d="M65 97v-9l8-4 11-16h33l13 14 16 3q5 2 4 13H66Z"/><path class="ink" d="m82 82 7-10h9v10zm21 0V72h12l9 10zM94 67l3-5h10l3 5z"/><path class="ink" d="M72 88h70M93 92h21"/><circle class="ink" cx="83" cy="97" r="7"/><circle class="ink" cx="131" cy="97" r="7"/><circle class="wheel" cx="83" cy="97" r="2"/><circle class="wheel" cx="131" cy="97" r="2"/></g>
+<path class="water" d="M15 115h35m9 0h17m69 0h37M28 120h9m87-1h12"/></svg></section></div>
+      <article class="comparison">
+        <div class="table-title"><h3 id="comparisonName">Controller comparison</h3><span id="sampleSize"></span></div>
+        <div class="table-scroll"><table aria-labelledby="comparisonName"><thead><tr><th>Controller</th><th>Mean wait (s)</th><th>Arrival rate</th><th>Arrived / Scheduled</th><th>Unfinished</th><th>Timeouts</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+        <p id="readingKey">Mean wait includes delayed entry and waiting by unfinished vehicles. A timeout means the network was still occupied at 3,600 s.</p>
+      </article>
+      <article class="breakdown">
+        <div class="table-title"><h3>Inside the results</h3><select id="focusPolicy" aria-label="Inspect controller"></select></div>
+        <div class="seeds" id="experimentPair"></div>
+        <div id="arithmetic"></div>
+        <p>Each experiment uses a different departure schedule. All controllers get the same trips within that experiment.</p>
+      </article>
+      <details class="detail-review">
+        <summary>All experiment details</summary>
+        <div class="table-scroll"><table aria-label="Individual experiment results"><thead><tr><th>Controller</th><th>Experiment</th><th>Arrived / Scheduled</th><th>Never entered</th><th>Still inside</th><th>Mean wait (s)</th><th>Collisions</th><th>Teleports</th></tr></thead><tbody id="runDetails"></tbody></table></div>
+      </details>
+    </div>
   </section>
   <p id="reportStatus" role="status"></p>
 </main>
-<footer class="shell"><small dir="ltr">© OpenStreetMap · Overture Maps</small><span dir="ltr">SUMO 1.28 <i></i> DQN</span></footer>
 <script src="/panel.js"></script>
 <script src="/visuals.js"></script>
 <script src="/insights.js"></script>

@@ -1,6 +1,7 @@
 """Collect independent non-test episodes with frozen Task 4 controllers."""
 import csv
 import gzip
+import hashlib
 import json
 import os
 from concurrent.futures import ProcessPoolExecutor
@@ -72,12 +73,55 @@ def records(path):
             yield json.loads(line)
 
 
+def source_digest(path):
+    # Git may check text out as CRLF on Windows and LF in CI.
+    if path.suffix in (".py", ".xml", ".json"):
+        return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    return sha256(path)
+
+
+def model_digest(folder):
+    files = [p for p in sorted(Path(folder).iterdir()) if p.suffix in (".pt",".npz",".json")]
+    if not files:
+        raise ValueError("No checkpoint files")
+    return hashlib.sha256(json.dumps([(p.name,source_digest(p)) for p in files]).encode()).hexdigest()
+
+
+def identity(policy, row):
+    return dict(policy=policy, checkpoint=model_digest(ROOT / f"models/{policy}/main/best"),
+                route=sha256(ROOT / row["file"]), sumo_seed=row["sumo_seed"],
+                network=source_digest(ROOT / "scenarios/galaa/03-Multi-Agent-RL/Circle.net.xml"),
+                environment=source_digest(ROOT / "scenarios/galaa/03-Multi-Agent-RL/galaa_env.py"),
+                features=source_digest(ROOT / "src/agents/features.py"),
+                controller=source_digest(ROOT / "src/agents/controllers.py"))
+
+
+def is_current(path, fingerprint):
+    meta = path.with_suffix(".identity.json")
+    if not (path.is_file() and meta.is_file()):
+        return False
+    try:
+        return json.loads(meta.read_text()) == {**fingerprint, "log":sha256(path)}
+    except (ValueError, OSError):
+        return False
+
+
+def checked_log(policy, row):
+    path = log_path(policy, row)
+    if not is_current(path, identity(policy,row)):
+        raise ValueError(f"Missing or stale log for {path}. Refresh train/val logs or re-evaluate the test checkpoint.")
+    return path
+
+
 def collect(job):
     from src.agents.controllers import load_policy
     from src.rl.episode import run_episode
     policy, row = job
     path = log_path(policy, row)
-    if path.exists():
+    if row["split"] == "test":
+        raise ValueError("Published test records must be generated through evaluation")
+    fingerprint = identity(policy,row)
+    if is_current(path, fingerprint):
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     model = load_policy(ROOT / f"models/{policy}/main/best")
@@ -88,7 +132,10 @@ def collect(job):
         with gzip.open(stage, "wt", encoding="utf-8") as stream:
             run_episode(model, ROOT / row["file"], row["sumo_seed"], run_id=run_id,
                         scenario=row["scenario"], split=row["split"], decision_log=stream)
+        if fingerprint != identity(policy, row):
+            raise ValueError("Inputs changed during collection")
         os.replace(stage, path)
+        path.with_suffix(".identity.json").write_text(json.dumps({**fingerprint,"log":sha256(path)}, indent=2))
     finally:
         stage.unlink(missing_ok=True)
     print(path.name, flush=True)

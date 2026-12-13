@@ -1,0 +1,169 @@
+{
+  "root": {
+    "feature": "queue_0",
+    "threshold": 0.5,
+    "left": {
+      "feature": "green_seconds",
+      "threshold": 16.5,
+      "left": {
+        "feature": "queue_1",
+        "threshold": 0.5,
+        "left": {
+          "feature": "phase",
+          "threshold": 0.5,
+          "left": {
+            "phase": 0
+          },
+          "right": {
+            "phase": 1
+          }
+        },
+        "right": {
+          "phase": 1
+        }
+      },
+      "right": {
+        "phase": 1
+      }
+    },
+    "right": {
+      "feature": "green_seconds",
+      "threshold": 40.5,
+      "left": {
+        "feature": "queue_0",
+        "threshold": 4.5,
+        "left": {
+          "feature": "phase",
+          "threshold": 0.5,
+          "left": {
+            "feature": "queue_0",
+            "threshold": 3.0,
+            "left": {
+              "phase": 0
+            },
+            "right": {
+              "phase": 1
+            }
+          },
+          "right": {
+            "feature": "queue_1",
+            "threshold": 0.5,
+            "left": {
+              "phase": 0
+            },
+            "right": {
+              "phase": 0
+            }
+          }
+        },
+        "right": {
+          "feature": "queue_0",
+          "threshold": 5.5,
+          "left": {
+            "feature": "queue_1",
+            "threshold": 0.5,
+            "left": {
+              "phase": 0
+            },
+            "right": {
+              "phase": 1
+            }
+          },
+          "right": {
+            "phase": 1
+          }
+        }
+      },
+      "right": {
+        "feature": "queue_0",
+        "threshold": 2.5,
+        "left": {
+          "feature": "green_seconds",
+          "threshold": 49.5,
+          "left": {
+            "feature": "queue_0",
+            "threshold": 1.5,
+            "left": {
+              "phase": 1
+            },
+            "right": {
+              "phase": 0
+            }
+          },
+          "right": {
+            "feature": "queue_1",
+            "threshold": 0.5,
+            "left": {
+              "phase": 1
+            },
+            "right": {
+              "phase": 0
+            }
+          }
+        },
+        "right": {
+          "feature": "queue_0",
+          "threshold": 5.0,
+          "left": {
+            "phase": 0
+          },
+          "right": {
+            "feature": "queue_0",
+            "threshold": 7.0,
+            "left": {
+              "phase": 1
+            },
+            "right": {
+              "phase": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "features": [
+    "queue_0",
+    "queue_1",
+    "phase",
+    "green_seconds",
+    "can_switch"
+  ],
+  "depth": 5,
+  "min_leaf": 2,
+  "weight": 9,
+  "validation_macro_f1": 1.0,
+  "validation": {
+    "n": 1155,
+    "tp": 116,
+    "tn": 1039,
+    "fp": 0,
+    "fn": 0,
+    "fidelity": 1.0,
+    "always_hold": 0.8995670995670996,
+    "switch_precision": 1.0,
+    "switch_recall": 1.0,
+    "switch_f1": 1.0,
+    "hold_f1": 1.0
+  },
+  "n_train": 4373,
+  "checkpoint": "models/dqn/main/best",
+  "agent": "tahrir",
+  "model_sha256": "e8a09e4ff5c244260105c83f44f526542286ad41447cced04c8de32c9271b996",
+  "inputs": {
+    "dqn_train_light_d23523.jsonl.gz": "cfd49678a844e5eef3cfd3dd9a6cf06c561694a3dc2e2af18408e5c223889eef",
+    "dqn_train_medium_d23524.jsonl.gz": "683f5f16516a9df4b511fa1292ed6346e1be1901f9acf264ba90fd61da25a39e",
+    "dqn_train_heavy_d23525.jsonl.gz": "8078157f2b96641fa269779998c684782cd014c6e5ade74deb2ff899f86a8d15",
+    "dqn_train_light_d23533.jsonl.gz": "722e2d01bd5ba9ccebedacb8a4129bb9007e3447dafda5bb7184ad00253a47ce",
+    "dqn_train_medium_d23534.jsonl.gz": "245c74a13366f62318b96a6b6034d235fd7c2a4b50f1673b6c5a5301f81ce7b2",
+    "dqn_train_heavy_d23535.jsonl.gz": "753de26c10220101bdf6d5f6c4170270ab11f506aacf0ac6aa5bc465f85aa2af",
+    "dqn_train_light_d23543.jsonl.gz": "010f1852f656bd86173c0a09dd149926a3d8d31ec28d1cd352d61dda691ac3a5",
+    "dqn_train_medium_d23544.jsonl.gz": "e9a746a2ea43ce9c4192b38907cec848139c50fca83a4ff00682fc035c80decf",
+    "dqn_train_heavy_d23545.jsonl.gz": "12dddc5e674c7e606e8b8c0941f1503bb9b40ba69ef7531ed5c21f5c40d37153",
+    "dqn_train_light_d23553.jsonl.gz": "861446ae48e0f51fcc14613752309a959bb1456699bb7541a658620e0f4c2abb",
+    "dqn_train_medium_d23554.jsonl.gz": "5082348ee2eef593a3c19043d66d1a1fa79897f4fa982f726e6d0c64bccf533f",
+    "dqn_train_heavy_d23555.jsonl.gz": "0ff4b184177dc2d4e000732820e736276452a5d62e770fb4c73a6ca363569378",
+    "dqn_val_light_d23923.jsonl.gz": "280e11fc79c4025fb34e741b27d450c5f6961c9bedcf393973f9c203ddc19b1d",
+    "dqn_val_medium_d23924.jsonl.gz": "4b23f27155ec72dac7bdcb9afad9838fe560bb9a7816faaeb01cb5f7b8ec458c",
+    "dqn_val_heavy_d23925.jsonl.gz": "88693823b19c6193b9b1767735e41dd13302e9e8f305a0d5fda7f84e4e38f5ae"
+  }
+}

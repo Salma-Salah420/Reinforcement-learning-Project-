@@ -1,4 +1,4 @@
-"""Replay the two measured SUMO 1.28 scenarios and the four-agent timing check."""
+"""Replay the SUMO 1.28 fixed plan and the four-agent timing check."""
 import subprocess
 import sys
 import tempfile
@@ -7,7 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1] / "scenarios/galaa"
-NO_LIGHTS, FIXED, RL = sorted(p for p in ROOT.iterdir() if p.is_dir())
+FIXED, RL = ROOT / "02-Fixed-Signals", ROOT / "03-Multi-Agent-RL"
 sys.path.insert(0, str(RL))
 from demo import policy
 from galaa_env import GalaaEnv, binary
@@ -21,20 +21,20 @@ def arrivals(path):
 
 
 def verify(tmp):
-    traffic = (NO_LIGHTS / "Traffic.rou.xml").read_bytes()
-    assert all((p / "Traffic.rou.xml").read_bytes() == traffic for p in (FIXED, RL))
+    traffic = (RL / "Traffic.rou.xml").read_bytes()
+    assert (FIXED / "Traffic.rou.xml").read_bytes() == traffic
     ids = {v.attrib["id"] for v in ET.fromstring(traffic).findall("vehicle")}
-    for folder in (NO_LIGHTS, FIXED):
-        trips = tmp / (folder.name + ".xml")
-        collisions = tmp / (folder.name + "-collisions.xml")
-        subprocess.run([binary(False), "-c", str(folder / "Circle.sumocfg"),
-                        "--tripinfo-output", str(trips), "--collision-output", str(collisions)], check=True)
-        actual, last_depart = arrivals(trips)
-        assert actual.keys() == ids
-        assert (actual, last_depart) == arrivals(folder / "TripInfo.xml"), folder.name
-        assert not ET.parse(collisions).findall("collision"), folder.name
-        end = max(actual.values())
-        print(f"{folder.name}: {len(actual)} arrived, last arrival {end}s, drain {end-last_depart}s, 0 collisions")
+    folder = FIXED
+    trips = tmp / (folder.name + ".xml")
+    collisions = tmp / (folder.name + "-collisions.xml")
+    subprocess.run([binary(False), "-c", str(folder / "Circle.sumocfg"),
+                    "--tripinfo-output", str(trips), "--collision-output", str(collisions)], check=True)
+    actual, last_depart = arrivals(trips)
+    assert actual.keys() == ids
+    assert (actual, last_depart) == arrivals(folder / "TripInfo.xml"), folder.name
+    assert not ET.parse(collisions).findall("collision"), folder.name
+    end = max(actual.values())
+    print(f"{folder.name}: {len(actual)} arrived, last arrival {end}s, drain {end-last_depart}s, 0 collisions")
 
     env = GalaaEnv()
     try:

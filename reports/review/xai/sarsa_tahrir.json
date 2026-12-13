@@ -1,0 +1,190 @@
+{
+  "root": {
+    "feature": "phase",
+    "threshold": 0.5,
+    "left": {
+      "feature": "green_seconds",
+      "threshold": 10.5,
+      "left": {
+        "feature": "queue_1",
+        "threshold": 0.5,
+        "left": {
+          "feature": "queue_0",
+          "threshold": 0.5,
+          "left": {
+            "phase": 0
+          },
+          "right": {
+            "phase": 1
+          }
+        },
+        "right": {
+          "feature": "queue_0",
+          "threshold": 0.5,
+          "left": {
+            "phase": 1
+          },
+          "right": {
+            "phase": 0
+          }
+        }
+      },
+      "right": {
+        "feature": "queue_0",
+        "threshold": 1.5,
+        "left": {
+          "feature": "queue_1",
+          "threshold": 0.5,
+          "left": {
+            "phase": 0
+          },
+          "right": {
+            "feature": "green_seconds",
+            "threshold": 40.5,
+            "left": {
+              "feature": "green_seconds",
+              "threshold": 19.5,
+              "left": {
+                "phase": 1
+              },
+              "right": {
+                "phase": 0
+              }
+            },
+            "right": {
+              "phase": 1
+            }
+          }
+        },
+        "right": {
+          "phase": 0
+        }
+      }
+    },
+    "right": {
+      "feature": "queue_0",
+      "threshold": 0.5,
+      "left": {
+        "phase": 1
+      },
+      "right": {
+        "feature": "queue_0",
+        "threshold": 5.5,
+        "left": {
+          "feature": "green_seconds",
+          "threshold": 19.5,
+          "left": {
+            "feature": "queue_0",
+            "threshold": 2.5,
+            "left": {
+              "feature": "queue_1",
+              "threshold": 0.5,
+              "left": {
+                "phase": 1
+              },
+              "right": {
+                "phase": 0
+              }
+            },
+            "right": {
+              "feature": "queue_1",
+              "threshold": 0.5,
+              "left": {
+                "phase": 0
+              },
+              "right": {
+                "phase": 1
+              }
+            }
+          },
+          "right": {
+            "feature": "queue_0",
+            "threshold": 2.5,
+            "left": {
+              "feature": "queue_1",
+              "threshold": 0.5,
+              "left": {
+                "phase": 0
+              },
+              "right": {
+                "phase": 1
+              }
+            },
+            "right": {
+              "phase": 1
+            }
+          }
+        },
+        "right": {
+          "feature": "queue_1",
+          "threshold": 0.5,
+          "left": {
+            "feature": "green_seconds",
+            "threshold": 31.5,
+            "left": {
+              "feature": "green_seconds",
+              "threshold": 19.5,
+              "left": {
+                "phase": 1
+              },
+              "right": {
+                "phase": 1
+              }
+            },
+            "right": {
+              "phase": 1
+            }
+          },
+          "right": {
+            "phase": 1
+          }
+        }
+      }
+    }
+  },
+  "features": [
+    "queue_0",
+    "queue_1",
+    "phase",
+    "green_seconds",
+    "can_switch"
+  ],
+  "depth": 6,
+  "min_leaf": 2,
+  "weight": 1,
+  "validation_macro_f1": 0.9788625000316127,
+  "validation": {
+    "n": 1194,
+    "tp": 86,
+    "tn": 1101,
+    "fp": 2,
+    "fn": 5,
+    "fidelity": 0.9941373534338358,
+    "always_hold": 0.923785594639866,
+    "switch_precision": 0.9772727272727273,
+    "switch_recall": 0.945054945054945,
+    "switch_f1": 0.9608938547486033,
+    "hold_f1": 0.996831145314622
+  },
+  "n_train": 6698,
+  "checkpoint": "models/sarsa/main/best",
+  "agent": "tahrir",
+  "model_sha256": "e9b309ab534eacb8fb0b0ff63b2e7e73c7f41163a8a73e7ee97e191929614e90",
+  "inputs": {
+    "sarsa_train_light_d23523.jsonl.gz": "e1025370235fac0f14c82b14a9243934eccc2615d97674423fac4049cf67078a",
+    "sarsa_train_medium_d23524.jsonl.gz": "f415429f12bf84d8638524fdeaf3237044e2e0baf7a4011a9de54e4ed8f469e8",
+    "sarsa_train_heavy_d23525.jsonl.gz": "7e1ed6bc6012aff2ee7051b2b0a9de5678a284054cffbc5d6a5a5349c2ad6ba1",
+    "sarsa_train_light_d23533.jsonl.gz": "14a0558c5078253f2eb18086a7877bd16f08e603a49816d6d5b29fa2d8a4bdd3",
+    "sarsa_train_medium_d23534.jsonl.gz": "2c9007ff8c4a38557d754e23f735bcf436c188c77a258af00c21f244f42b3d4f",
+    "sarsa_train_heavy_d23535.jsonl.gz": "62d063216fcc8d9f4424a75557db54556999cdabafce894a5152c256079fe0ff",
+    "sarsa_train_light_d23543.jsonl.gz": "6c328ef5be5c379da9e2b929ebaca1ffe2b7c346233b203ae58bf5f53890ec38",
+    "sarsa_train_medium_d23544.jsonl.gz": "9de241fe5e0147846e73b27073c51dbf6b0c91f7e7b0acd93a800cd5ad0f573f",
+    "sarsa_train_heavy_d23545.jsonl.gz": "6ae8a078517271df123ff7463b873a028a422394af8b5bb3a12350ee5e1142bd",
+    "sarsa_train_light_d23553.jsonl.gz": "ec96c9b8c22184a971f848ca077f9cf9e5d0046656e496cc6cefa7180463c353",
+    "sarsa_train_medium_d23554.jsonl.gz": "2a5e37f8c2e5fd2c1ccba942acf10db1879829da576650fc340bbe93a4ad8dd8",
+    "sarsa_train_heavy_d23555.jsonl.gz": "39ad0f9a0883a0774912d0fbc6407d73d424764e8ed97a1314ffb2a95deb45c2",
+    "sarsa_val_light_d23923.jsonl.gz": "ba6c7a7b565693529ebe62ca9551ef1e5fbed6b977c8527436451b76e88c4a98",
+    "sarsa_val_medium_d23924.jsonl.gz": "1ee2c586cf557346305e412d1d797ed75b69cc8e2e79ccd0ea25973166c9ec45",
+    "sarsa_val_heavy_d23925.jsonl.gz": "226df5a85bc09e6afbb12bd2a87bdf832f92158254a109cff378170ca0baedee"
+  }
+}

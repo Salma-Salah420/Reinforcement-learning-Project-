@@ -1,0 +1,11 @@
+{
+  "policy": "sarsa",
+  "checkpoint": "e9b309ab534eacb8fb0b0ff63b2e7e73c7f41163a8a73e7ee97e191929614e90",
+  "route": "1746033f8e948b91c6d9c26bf8fa316eb1773c0dcf99c41955e52a8cebe64eb4",
+  "sumo_seed": 13,
+  "network": "2168de908b00a5f187eab10e8ae9ca06e6b00963361ebf806b0e4c6b3d85669c",
+  "environment": "b9fc0954df31a86f53a6e0c7aa221dedfcd1dc94c3a44ccf5a2e38f573898f4f",
+  "features": "3ebf64331cbbdcf1ba1cb58061098ab2df241d005eec65b89f9a60fa3e33bf5f",
+  "controller": "517ef92f8ee5a2ccd6065d63f80591d950f7d6da30920b7d447a4697f62a8d8a",
+  "log": "f5bf2830ec2f457d9b3b0dd8f7b93943b6daf0304780b0b51cd6b997f72379eb"
+}

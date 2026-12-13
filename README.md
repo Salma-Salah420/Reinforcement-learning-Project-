@@ -28,28 +28,53 @@
   <a href="src/live/world/world.js"><img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=black" alt="JavaScript"></a>
 </p>
 
-Four traffic-signal agents share a SUMO network. Train or replay DQN and SARSA, compare them with fixed timing and longest queue, and inspect actual decisions in the web GUI.
+**Can four traffic signals clear Galaa Square faster by responding to local queues?** In this SUMO study, longest queue gave the shortest waits in Light and Medium traffic. Under Heavy demand, DQN completed the most trips of the four unassisted controllers. Which vehicles arrived depended strongly on when they left.
+
+<p align="center">
+  <a href="reports/submission/Implementation-Report.pdf">Implementation report</a> ·
+  <a href="reports/submission/Final-Report.pdf">Final report</a> ·
+  <a href="reports/submission/README.md">Offline demo</a> ·
+  <a href="Results.ipynb">Results notebook</a> ·
+  <a href="reports/review/README.md">Experiment records</a>
+</p>
 
 ## Demo
 
-![Recording of the Cartoon City dashboard with the current 3D world, moving vehicles and live traffic counters](docs/readme/traffic-replay.gif)
+[![Medium traffic in the live 3D view with moving cars, seven signal groups and a running clock](docs/readme/traffic-replay.gif)](docs/readme/galaa-3d.png)
 
-*Actual recording of the Cartoon City dashboard using the original 3D art packs. The live counters and entrance signals come from a medium-demand SUMO run controlled by DQN. Fog obscures the ends of the modeled road network.*
+*DQN, Medium, Experiment 1. The clock and counters follow the live SUMO run. Click the recording for a full-resolution screenshot. The [original 3D assets](#original-3d-scene) are optional.*
 
-<details open>
-<summary><strong>3D view with the original buildings and vehicle models</strong></summary>
+### Try the two Heavy experiments
 
-![Galaa Square in the web GUI with the original 3D buildings, bridge and traffic](docs/readme/galaa-3d.jpg)
+1. Launch [Start_ez.cmd](Start_ez.cmd) and select **Heavy** and **DQN**. Leave **RingRelief** off.
+2. Switch between **Experiment 1** and **Experiment 2** below the map. Both use 666 trips with the same route counts. Every departure time changes.
+3. Select the result below the map to inspect the two schedules side by side. The live counters show progress so far. The recorded result describes a complete run.
+4. Open **Decision explanations** and choose the saved **DQN** example for **Tahrir**. At 150 seconds, the entry is clear and one vehicle waits on the ring. The policy requests phase 1, the tree predicts phase 1 and SUMO applies it.
 
-*Project capture with the original city and vehicle packs.* [Run this 3D view locally](#original-3d-scene) · [See the analysis dashboard](docs/readme/analysis-dashboard.jpg)
+[![At 150 seconds the Tahrir surrogate follows queue size and green time to phase 1](docs/readme/tahrir-decision.png)](reports/review/README.md)
+
+<details>
+<summary><strong>Overhead camera · Heavy traffic · Experiment 2</strong></summary>
+
+![Galaa Square, its bridge and approaches viewed from above in Experiment 2](docs/readme/overhead.png)
+
+Press `5` to reveal the camera and fullscreen controls. Press it again to hide them.
 
 </details>
 
 ## Quick start
 
-On Windows, double-click **[Start_ez.cmd](Start_ez.cmd)** from the extracted project folder. It checks the project files, finds or installs Python and SUMO 1.28.0, prepares missing Python packages, and opens the live dashboard once SUMO starts. Keep the launcher window open while using the simulation. First-time setup requires internet access. Run `Start_ez.cmd -CheckOnly` to prepare and verify the setup without launching the dashboard.
+Extract the repository into a writable folder on Windows. Choose one launcher.
 
-Double-click **[Start_ez_no_gui.cmd](Start_ez_no_gui.cmd)** to run a single DQN simulation in the console. It uses Medium demand (444 trips) by default and prints the arrival count and simulated time at the end. From Command Prompt, `Start_ez_no_gui.cmd -Demand Light` or `Start_ez_no_gui.cmd -Demand Heavy` selects another demand level.
+| Launcher | What opens |
+| --- | --- |
+| [Start_ez.cmd](Start_ez.cmd) | Live 3D dashboard with unassisted DQN and Medium demand by default. Keep the console open. |
+| [Start_ez_no_gui.cmd](Start_ez_no_gui.cmd) | One console run with 444 Medium trips. Use `-Demand Light` or `-Demand Heavy` for a different load. |
+| [Start_Demo.cmd](Start_Demo.cmd) | A new Medium comparison of DQN and SARSA followed by a browser replay. |
+
+The launchers check dependencies. First-time setup may download Python, SUMO and required packages. Run `Start_ez.cmd -CheckOnly` to check the setup without starting the dashboard. For an offline walkthrough, open [Working-Demonstration.html](reports/submission/Working-Demonstration.html) from the extracted folder.
+
+### Manual setup
 
 Use Python 3.11 and a browser with WebGL for the 3D view. From the cloned repository, run the following in PowerShell:
 
@@ -64,7 +89,7 @@ If you have a standalone SUMO 1.28.0 installation, set `SUMO_HOME` to its instal
 
 ### Original 3D scene
 
-The screenshot above uses the buildings Ali prepared for the [original 3D scene](https://github.com/Salma-Salah420/Reinforcement-learning-Project-/tree/dc9a5a047a7e64da984f71cb3b2a459e81f85e20). Install the original three art files from your licensed local copies in the paths under [Art assets and credits](#art-assets-and-credits). Stop any server using port 8831, then run:
+The demo uses the buildings Ali prepared for the [original 3D scene](https://github.com/Salma-Salah420/Reinforcement-learning-Project-/tree/dc9a5a047a7e64da984f71cb3b2a459e81f85e20). Install the original three art files from your licensed local copies in the paths under [Art assets and credits](#art-assets-and-credits). Stop any server using port 8831, then run:
 
 ```powershell
 & $python -m src.live.server --ali-assets --port 8831
@@ -82,10 +107,16 @@ For a checkout without the external art packs, launch the same simulation with t
 
 On Windows, `Start-Cartoon-City.cmd` launches the viewer with the Python and SUMO in your current environment. It uses the original art when the required files are present. Use the strict command above for the original presentation.
 
-- **[Cartoon City dashboard](http://127.0.0.1:8831/)** shows live traffic counters and the four entrance signals. Press `5` to show or hide the camera, zoom and fullscreen controls. The speed slider requests `1×` to `200×` real time, subject to machine performance.
-- **Live traffic demand** starts on Medium (444 trips). Choosing Light (266 trips), Medium, or Heavy (666 trips) restarts the run with the selected route file and a 150-second simulated warm-up. The evaluation table keeps its own demand filter.
-- **[Decision explanations](http://127.0.0.1:8831/#explanations)** show live DQN decisions, saved DQN and SARSA examples, decision-tree rules, feature importance and the held-out evaluation. The [standalone 3D viewer](http://127.0.0.1:8831/world/) and [earlier analysis dashboard](http://127.0.0.1:8831/classic) are also available.
-- **SUMO desktop view** is also available. On Windows, open `Start.cmd` inside one of the [three reference scenarios](scenarios/galaa/).
+### Dashboard controls
+
+| Control | Behavior |
+| --- | --- |
+| [Live dashboard](http://127.0.0.1:8831/) | Light schedules 266 trips, Medium 444 and Heavy 666. The simulation opens after a 150-second warm-up. The speed slider requests 1× to 200×, subject to hardware limits. |
+| Experiment | Switch schedules while keeping the controller, speed and pause state. Both use SUMO seed 13. Completed results stay in memory until the server restarts. |
+| Policy | Select DQN or SARSA. Under Heavy demand, the optional RingRelief rule gives priority to circulating traffic and counts the proposals it changes. |
+| [Explanations](http://127.0.0.1:8831/#explanations) | Compare a live or recorded request with the applied phase and inspect the tree path and feature importance. The evaluation section has its own traffic filter. |
+
+Other views include the [standalone 3D viewer](http://127.0.0.1:8831/world/) and [classic dashboard](http://127.0.0.1:8831/classic). For SUMO desktop, run `Start.cmd` inside [Fixed Signals](scenarios/galaa/02-Fixed-Signals/) or [Multi-Agent RL](scenarios/galaa/03-Multi-Agent-RL/).
 
 ## How it works
 
@@ -108,6 +139,8 @@ The controllers serve **Tahrir Street, El Mesaha Street, Charles de Gaulle Stree
 
 ## Results
 
+**Original comparison** · Two experiments per level, no RingRelief.
+
 | Controller | Light mean wait | Medium mean wait | Heavy mean wait | Heavy arrivals |
 | --- | ---: | ---: | ---: | ---: |
 | Fixed timing | 30.1 s | 47.3 s | 2,343.7 s | 332 / 1,332 (24.9%) |
@@ -115,27 +148,38 @@ The controllers serve **Tahrir Street, El Mesaha Street, Charles de Gaulle Stree
 | DQN | 6.6 s | 6.7 s | 1,197.4 s | 852 / 1,332 (64.0%) |
 | SARSA | 6.6 s | 8.7 s | 1,432.2 s | 777 / 1,332 (58.3%) |
 
-The comparison uses two unseen routes per demand level and a 3,600-second cutoff per run. Waiting includes insertion delays and waiting accumulated by unfinished vehicles. All policies completed the light and medium routes. Longest queue had the lowest wait at those two levels. DQN completed the most heavy-demand trips, and both learned policies left one heavy run unfinished. These are results on synthetic demand. [Comparison and run counts](reports/task4/comparison.md) · [Per-run data](reports/task4/runs.csv)
+These 24 runs use six held-out synthetic schedules per controller. The 3,600-second cutoff applies to each run. Mean wait includes insertion delay and accumulated waiting for unfinished trips. All four controllers completed every Light and Medium trip.
 
-The separate 444-trip reference compares priority control with fixed timing using the same schedule. Last arrival was at 1,245.8 s and 1,618.3 s, respectively, with zero recorded collisions in both reference runs. The SUMO environment reproduced all arrival times when driven with the fixed timetable. [Reference report](scenarios/galaa/Report.html)
+**Why does DQN show 852 arrivals when a Heavy run has 666 trips?** Experiment 1 ended with 186 arrivals, 241 trips still waiting to enter and 239 still inside. Experiment 2 completed all 666. Together that gives 852 of 1,332 trips.
+
+<details>
+<summary><strong>Inspect the two Heavy schedules in the dashboard</strong></summary>
+
+![Heavy comparison with four unassisted controllers and the two DQN schedules](docs/readme/heavy-results.jpg)
+
+</details>
+
+RingRelief runs have a separate comparison because the rule can override a learned action. Check collisions and teleports alongside completion. A vehicle can reach its destination after a simulator intervention.
+
+[Original run records](reports/task4/runs.csv) · [Comparison](reports/task4/comparison.md) · [Additional experiments](reports/review/README.md) · [444-trip fixed-schedule check](tests/verify_galaa.py)
 
 ## Team and development
 
-The table shows the primary contribution for each team member. The links lead to the implementation or evidence used in the demonstration.
-
 | Team member | Contribution | Project evidence |
 | --- | --- | --- |
-| **Amr Yasser · Team Lead** | Built the web GUI, gathered and integrated the GUI files, fixed SUMO issues, and leads ongoing GUI development. | <a href="docs/readme/galaa-3d.jpg"><img src="docs/readme/galaa-3d.jpg" width="220" alt="Galaa Square 3D in the web GUI"></a> |
+| **Amr Yasser · Team Lead** | Built the web GUI, gathered and integrated the GUI files, fixed SUMO issues, and integrated the experiment selector and live decision views. | <a href="docs/readme/galaa-3d.png"><img src="docs/readme/galaa-3d.png" width="220" alt="Galaa Square 3D in the web GUI"></a> |
 | **Ali Abdo** | Built the original SUMO road network and signal setup, and prepared the 3D buildings used in the web scene. | <a href="docs/readme/ali-sumo-network.png"><img src="docs/readme/ali-sumo-network.png" width="220" alt="Ali's Galaa Square network running in SUMO"></a> |
 | **Salma Salah** | Delivered the four-agent traffic environment, repeatable demand scenarios, and decision and snapshot handoff for training. | <a href="data/final/SCENARIO_REPORT.md"><img src="docs/readme/traffic-demand.png" width="220" alt="Light, medium and heavy demand generated for SUMO"></a> |
-| **Amira Azzam** | Implemented, trained and compared DQN and tabular SARSA. Published the checkpoints, learning curves and held-out comparisons. | <a href="docs/task4-implementation.md"><img src="reports/task4/heldout_performance.png" width="220" alt="Held-out policy performance compared against the baselines"></a> |
-| **Zeinab Saleh** | Implemented decision-tree explanations and conditional permutation importance, measured fidelity, and audited the decision records. | <a href="reports/task5/README.md"><img src="reports/task5/fidelity.png" width="220" alt="Decision-tree fidelity for each controller and signal agent"></a> |
+| **Amira Magdy Saad Abou El Azayem** | Implemented, trained and compared DQN and tabular SARSA. Published the checkpoints, learning curves and held-out comparisons. | <a href="docs/task4-implementation.md"><img src="reports/task4/heldout_performance.png" width="220" alt="Held-out policy performance compared against the baselines"></a> |
+| **Zeinab Mahmoud Saleh** | Implemented decision-tree explanations and conditional permutation importance, measured fidelity, and audited the decision records. | <a href="reports/task5/README.md"><img src="docs/readme/tahrir-decision.png" width="220" alt="Recorded Tahrir decision and its tree path"></a> |
 
 The implementation progressed from the SUMO network and matched reference routes to the multi-agent environment, training and evaluation, then agent explanations and the integrated web demo. [Team plan](docs/team-plan.pdf) · [Environment acceptance](docs/task3-acceptance.md) · [XAI review](reports/task5/review.md)
 
 ## Reproduce and verify
 
-From the repository root with the configured Python environment:
+Run `python -m src.verify_results` from the repository root to check 70 stored run records without starting SUMO. These include repeated controls and separate studies. The [notebook](Results.ipynb) shows how to reconstruct the tables.
+
+With the configured Python environment and SUMO available, run the following checks.
 
 ```sh
 python -m src.demo_policies

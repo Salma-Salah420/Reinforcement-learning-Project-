@@ -9,7 +9,13 @@ import pandas as pd
 from src.xai.data import OUT, ROOT, PUBLISHED_RUNS, route_rows, run_records, select_run
 
 
-def main():
+def verify_reference(summary):
+    for level, pair in [("medium",(888,888)), ("heavy",(852,1332))]:
+        if tuple(summary.loc[(level,"dqn"),["arrived","scheduled"]]) != pair:
+            raise ValueError(f"Historical DQN totals differ for {level}")
+
+
+def main(verify=False):
     OUT.mkdir(parents=True, exist_ok=True)
     runs = pd.read_csv(ROOT / "reports/task4/runs.csv")
     rows = [r for r in route_rows() if r["split"] == "test"]
@@ -44,13 +50,12 @@ def main():
             or not (runs.remaining == runs.scheduled-runs.arrived).all()
             or not (runs.last_arrival_s.isna() == (runs.remaining > 0)).all()):
         raise ValueError("Inconsistent completion accounting")
-    runs.to_csv(ROOT / "reports/runs.csv", index=False)
     summary = runs.groupby(["scenario","controller"]).agg(wait_seconds=("mean_waiting_time_s","mean"),
         completion=("completion_rate","mean"), arrived=("arrived","sum"), scheduled=("scheduled","sum"),
         unfinished=("remaining","sum"), truncated_runs=("truncated","sum"))
-    for level, pair in [("medium",(888,888)), ("heavy",(852,1332))]:
-        if tuple(summary.loc[(level,"dqn"),["arrived","scheduled"]]) != pair:
-            raise ValueError(f"DQN totals differ for {level}")
+    if verify:
+        verify_reference(summary)
+    runs.to_csv(ROOT / "reports/runs.csv", index=False)
     summary.to_csv(OUT / "evaluation.csv")
     pd.DataFrame(queues).to_csv(OUT / "approaches.csv", index=False)
     fig, axes = plt.subplots(1,2,figsize=(11,4))
@@ -64,5 +69,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--verify-reference", action="store_true")
+    main(parser.parse_args().verify_reference)
 

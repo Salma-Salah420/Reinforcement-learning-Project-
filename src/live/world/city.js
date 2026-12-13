@@ -118,7 +118,11 @@ export function extractModels(root, atlas, spec = BUILDING_MODELS) {
 export const TREE_MODELS = {tree002: 1, tree004: 1, tree008: 1, tree009: 1, tree012: 1, tree013: 1, tree015: 1, tree017: 1, tree003: 1, tree005: 1};
 
 export async function loadCity(url, atlas, onProgress) {
-  const root = await new FBXLoader().loadAsync(url, onProgress);
+  // Both packs use the same palette. Resolve their embedded relative texture names locally.
+  const manager = new THREE.LoadingManager();
+  if (atlas?.image?.src) manager.setURLModifier(path =>
+    /\/color_(512x512|1024x1024)\.jpg$/i.test(path) ? atlas.image.src : path);
+  const root = await new FBXLoader(manager).loadAsync(url, onProgress);
   return {buildings: extractModels(root, atlas, BUILDING_MODELS), trees: extractModels(root, atlas, TREE_MODELS), root};
 }
 

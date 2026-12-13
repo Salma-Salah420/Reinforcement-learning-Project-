@@ -1,0 +1,13 @@
+episode,scenario,file,epsilon,return_total,return_bridge,return_tahrir,return_mesaha,return_degaulle,end_time_s,remaining,terminated,wallclock_s
+1,medium,data/splits/train/offset_100/medium.rou.xml,1.0,-1300.0,-456.0,-246.0,-179.0,-419.0,1266,0,True,14.0
+2,light,data/splits/train/offset_100/light.rou.xml,0.8643,-661.0,-205.0,-189.0,-46.0,-221.0,2007,0,True,17.6
+3,medium,data/splits/train/offset_120/medium.rou.xml,0.7286,-1858.0,-587.0,-350.0,-302.0,-619.0,1254,0,True,13.7
+4,light,data/splits/train/offset_110/light.rou.xml,0.5929,-692.0,-215.0,-192.0,-58.0,-227.0,2031,0,True,17.4
+5,medium,data/splits/train/offset_130/medium.rou.xml,0.4571,-19783.0,-6772.0,-2205.0,-1687.0,-9119.0,3600,65,False,62.2
+6,light,data/splits/train/offset_120/light.rou.xml,0.3214,-759.0,-231.0,-230.0,-51.0,-247.0,2043,0,True,22.4
+7,medium,data/splits/train/offset_110/medium.rou.xml,0.1857,-1290.0,-426.0,-370.0,-78.0,-416.0,1293,0,True,15.7
+8,heavy,data/splits/train/offset_100/heavy.rou.xml,0.05,-77237.0,-35153.0,-10984.0,-20155.0,-10945.0,3600,393,False,227.9
+9,heavy,data/splits/train/offset_130/heavy.rou.xml,0.05,-80728.0,-37843.0,-10936.0,-19924.0,-12025.0,3600,406,False,226.7
+10,heavy,data/splits/train/offset_110/heavy.rou.xml,0.05,-6878.0,-850.0,-1455.0,-3525.0,-1048.0,3600,8,False,50.1
+11,light,data/splits/train/offset_130/light.rou.xml,0.05,-918.0,-255.0,-252.0,-20.0,-391.0,2034,0,True,20.7
+12,heavy,data/splits/train/offset_120/heavy.rou.xml,0.05,-55240.0,-14117.0,-10624.0,-19251.0,-11248.0,3600,239,False,103.1

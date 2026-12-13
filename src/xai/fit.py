@@ -7,7 +7,7 @@ from matplotlib.figure import Figure
 from sklearn.tree import DecisionTreeClassifier
 
 from src.agents.features import AGENTS
-from .data import FEATURES, MODELS, OUT, POLICIES, log_path, records, route_rows
+from .data import FEATURES, MODELS, OUT, POLICIES, checked_log, records, route_rows
 from .explain import explain
 
 
@@ -34,7 +34,7 @@ def fit():
     for policy in POLICIES:
         batches = {a:{"train":[],"val":[],"test":[]} for a in AGENTS}
         for row in routes:
-            path = log_path(policy,row)
+            path = checked_log(policy,row)
             if not path.exists():
                 raise FileNotFoundError(f"Generate independent episodes with python -m src.xai.data: {path}")
             size = Counter()

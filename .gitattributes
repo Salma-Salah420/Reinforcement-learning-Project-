@@ -13,3 +13,7 @@
 /Start_ez.cmd text eol=crlf
 /Start_ez_no_gui.cmd text eol=crlf
 /data/splits/**/*.rou.xml text eol=lf
+/data/review/**/*.rou.xml -text
+/reports/**/*.gz binary
+/models/**/*.pt binary
+/models/**/*.npz binary

@@ -22,19 +22,46 @@ window.decisionVisuals = (() => {
     return item;
   }
 
-  let current, full = false, lastTree, treeWidth, rootX;
-  function zoomTree() {
-    const chart = el('treeCanvas').querySelector('svg');
-    if (!chart || !full) return;
-    const zoom = el('scaleTree').valueAsNumber;
-    el('scaleValue').textContent = zoom+'%';
-    chart.style.width = treeWidth * zoom / 100 + 'px';
+let current, full=false, lastTree, treeWidth, treeHeight, autoFit=true;
+  const card=el('treeCard'), scroll=el('treeScroll'), slider=el('scaleTree');
+  function zoomTree(){
+    const chart=el('treeCanvas').querySelector('svg');
+    if(!chart || !full)return;
+    const zoom=slider.valueAsNumber;
+    el('scaleValue').textContent=zoom+'%';
+    chart.style.width=treeWidth*zoom/100+'px';
+    chart.style.height=treeHeight*zoom/100+'px';
   }
-  el('scaleTree').oninput = zoomTree;
-  el('fitTree').onclick = () => {
-    el('scaleTree').value = Math.floor(100 * el('treeScroll').clientWidth / treeWidth);
+  function fit(){
+    if(!full || !treeHeight || !scroll.clientWidth || !scroll.clientHeight)return;
+    autoFit=true;
+    slider.value=Math.max(1,Math.min(165,Math.floor(100*Math.min((scroll.clientWidth-18)/treeWidth,(scroll.clientHeight-18)/treeHeight))));
     zoomTree();
+    scroll.scrollTo(0,0);
+  }
+  slider.oninput=()=>{
+    const before=el('treeCanvas').querySelector('svg')?.getBoundingClientRect();
+    const view=scroll.getBoundingClientRect();
+    autoFit=false;
+    zoomTree();
+    if(!before?.width)return;
+    const chart=el('treeCanvas').querySelector('svg').getBoundingClientRect();
+    const x=view.x+view.width/2,y=view.y+view.height/2;
+    scroll.scrollBy((x-before.x)*chart.width/before.width+chart.x-x,(y-before.y)*chart.height/before.height+chart.y-y);
   };
+  el('fitTree').onclick=fit;
+  let drag;
+  scroll.addEventListener('pointerdown',e=>{
+    if(!full || e.pointerType!=='mouse' || e.button!==0)return;
+    drag=[e.clientX,e.clientY,scroll.scrollLeft,scroll.scrollTop];scroll.setPointerCapture(e.pointerId);
+  });
+  scroll.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    scroll.scrollTo(drag[2]+drag[0]-e.clientX,drag[3]+drag[1]-e.clientY);
+  });
+  scroll.addEventListener('lostpointercapture',()=>{drag=null});
+  new ResizeObserver(()=>{if(full && autoFit)fit()}).observe(scroll);
+
   function drawTree() {
     if (!current) return;
     const {record, root, labels} = current;
@@ -59,18 +86,40 @@ window.decisionVisuals = (() => {
                          layout(model.right, level+1, selected && !left, 1)];
         node.x = (node.children[0].x + node.children[1].x) / 2;
       } else {
-        node.x = 61 + 122 * leaves++;
+        node.x = 76 + 152 * leaves++;
       }
       if (!full) node.x = level ? (side ? 306 : 102) : 204;
       return node;
     }
-    layout(root, 0, true);
-    const width = full ? Math.max(122, leaves*122) : 408;
-    const height = 68 + depth * 82;
+    const first = layout(root, 0, true);
+    let width = 408;
+    if (full) {
+      // Pack sibling subtrees by their per-level outlines, keeping parents centred.
+      function pack(node) {
+        node.x=0;
+        if (!node.children) return [[0,0]];
+        const [a,b]=node.children.map(pack);
+        let gap=152;
+        for(let i=0;i<Math.min(a.length,b.length);i++)gap=Math.max(gap,152+a[i][1]-b[i][0]);
+        function move(n,dx){n.x+=dx;n.children?.forEach(c=>move(c,dx))}
+        move(node.children[0],-gap/2);move(node.children[1],gap/2);
+        const bounds=[[0,0]];
+        for(let i=0;i<Math.max(a.length,b.length);i++){
+          const points=[...(a[i]||[]).map(x=>x-gap/2),...(b[i]||[]).map(x=>x+gap/2)];
+          bounds.push([Math.min(...points),Math.max(...points)]);
+        }
+        return bounds;
+      }
+      pack(first);
+      const origin=Math.min(...nodes.map(n=>n.x))-76;
+      for(const n of nodes){n.x-=origin;n.y=34+n.level*106}
+      width=Math.max(...nodes.map(n=>n.x))+76;
+    }
+    const height = 68 + depth * (full?106:82);
     const chart = svg(host, 'svg', {viewBox:'0 0 '+width+' '+height, role:'img',
       'aria-label':'Surrogate Decision Tree: ' + record.tree_rule.join(', ') + ' → Phase ' + record.tree_phase});
     treeWidth = width;
-    rootX = nodes[0].x;
+    treeHeight = height;
     if (full) zoomTree();
     chart.style.maxWidth = full ? 'none' : '490px';
     const labelAt = (x,y,value,cls) => svg(chart,'text',{x,y,class:cls,'text-anchor':'middle'},value);
@@ -78,7 +127,7 @@ window.decisionVisuals = (() => {
       if (!node.children) continue;
       const {x,y} = node;
       for (const child of node.children) {
-        const mid = y+41;
+        const mid = (y+child.y)/2;
         const path = 'M'+x+' '+(y+21)+' V'+mid+' H'+child.x+' V'+(child.y-22);
         const selected = child.selected ? ' chosen' : '';
         svg(chart,'path',{d:path,class:'branch'+selected});
@@ -90,7 +139,7 @@ window.decisionVisuals = (() => {
       const {model, x, y, selected} = node;
       const leaf = !model.feature;
       const cls = (selected ? ' chosen' : '') + (leaf ? ' leaf' : '');
-      const w = full ? 110 : 150;
+      const w = full ? 140 : 150;
       svg(chart, 'rect', {x:x-w/2,y:y-22,width:w,height:44,rx:11,class:'box'+cls});
       if (leaf) {
         labelAt(x,y+5,'Phase '+model.phase,'outcome'+cls);
@@ -106,21 +155,62 @@ window.decisionVisuals = (() => {
     outcome.className = record.tree_agrees ? 'agree' : 'disagree';
     outcome.textContent = 'توقّع الشجرة P'+record.tree_phase+' · '+labels.p[record.tree_phase]+
       (record.tree_agrees ? '  ✓  متفق مع ' : '  ≠  مختلف عن ') + record.policy.toUpperCase();
-    if (lastTree !== root && full) {
-      el('treeScroll').scrollLeft = rootX * el('scaleTree').valueAsNumber / 100 - el('treeScroll').clientWidth/2;
+    if (record.timing_guard) {
+      el('treeResult').textContent = 'التوقيت فرض المرحلة P'+record.requested_action+'، والتوقع الخام للشجرة خارج تقييم الاختيارات الحرة.';
+      el('treeResult').className = '';
     }
-    lastTree = root;
+    if (full && (autoFit || lastTree!==root)) fit();
+    lastTree=root;
   }
-  function mode(value) {
-    full = value;
-    lastTree = null;
-    el('treeZoom').hidden = !full;
-    el('fullTree').setAttribute('aria-pressed', String(full));
-    el('pathMode').setAttribute('aria-pressed', String(!full));
+let savedFocus, screenY;
+  function mode(value){
+    full=value;
+    autoFit=true;
+    lastTree=null;
+    card.classList.toggle('expanded',full);
+    document.body.classList.toggle('in-tree',full);
+    el('treeZoom').hidden=!full;
+    el('fullTree').hidden=full;
+    el('exitTree').hidden=!full;
+    el('fullTree').setAttribute('aria-pressed',String(full));
+    el('pathMode').setAttribute('aria-pressed',String(!full));
     drawTree();
+    if(full){requestAnimationFrame(fit);el('exitTree').focus({preventScroll:true})}
   }
-  el('pathMode').onclick = () => mode(false);
-  el('fullTree').onclick = () => mode(true);
+  function restore(){
+    if(!full)return;
+    mode(false);
+    savedFocus?.focus({preventScroll:true});
+    window.scrollTo({top:screenY,behavior:'instant'});
+  }
+  function closeTree(){
+    if(document.fullscreenElement===card)document.exitFullscreen().catch(restore);
+    else restore();
+  }
+  el('pathMode').onclick=closeTree;
+  el('exitTree').onclick=closeTree;
+  el('fullTree').onclick=()=>{
+    savedFocus=el('fullTree');screenY=window.scrollY;
+    mode(true);
+    // The fixed layout also covers browsers that deny element fullscreen.
+    if(document.fullscreenEnabled && card.requestFullscreen)
+      card.requestFullscreen().catch(()=>{if(full)fit()});
+  };
+  document.addEventListener('fullscreenchange',()=>{
+    if(document.fullscreenElement===card)fit();
+    else if(full)restore();
+  });
+  document.addEventListener('keydown',e=>{
+    if(!full)return;
+    if(e.key==='Escape'){e.stopPropagation();closeTree()}
+    if(e.key==='Tab'){
+      const items=[el('pathMode'),el('exitTree'),el('fitTree'),slider,scroll];
+      const idx=items.indexOf(document.activeElement);
+      e.preventDefault();items[(idx+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+    }
+  },true);
+  new MutationObserver(()=>{if(full && el('decisionData').hidden)closeTree()})
+    .observe(el('decisionData'),{attributes:true,attributeFilter:['hidden']});
 
   function rewardChart(record) {
     const plot = el('rewardPlot');
@@ -128,7 +218,7 @@ window.decisionVisuals = (() => {
     const series = record.reward_history || [];
     el('reward').textContent = record.reward ?? '—';
     if (!series.length) {
-      el('rewardNote').textContent = 'المثال المسجّل مفيهوش سجل Reward. اختار DQN مباشر لمتابعة آخر 30 قرار.';
+      el('rewardNote').textContent = 'المثال المسجّل مفيهوش سجل Reward. اختار التشغيل الحالي لمتابعة آخر 30 قرار.';
       return;
     }
     const chart = svg(plot, 'svg', {viewBox:'0 0 440 154',role:'img','aria-label':'Reward · '+series.length+' steps'});
@@ -163,12 +253,22 @@ window.decisionVisuals = (() => {
     field(phases,'Tree','P'+record.tree_phase);
     field(phases,record.policy.toUpperCase(),'P'+record.requested_action);
     field(phases,'Executed','P'+record.executed_action);
-    el('execution').textContent = record.requested_action !== record.executed_action
+    el('execution').textContent = record.ring_override
+      ? 'عدّلت قاعدة التفريغ طلب النموذج لخدمة الحلقة. الشجرة بتشرح الطلب الأصلي.'
+      : record.requested_action !== record.executed_action
       ? 'البيئة رفضت التغيير.' : 'اتنفّذ قرار الوكيل زي ما هو.';
+    const q = record.q_values;
+    let note = q ? 'Q(0) = '+q[0].toFixed(3)+'   ·   Q(1) = '+q[1].toFixed(3) : '';
+    if (record.visits) {
+      note += '  ·  زيارات التدريب للفعلين ' + record.visits.join(' / ');
+      if (!record.visits.some(Boolean) && !record.timing_guard)
+        note += '  ·  خانة غير مزارة. عند التعادل اختار المرحلة الحالية.';
+    }
+    el('values').textContent = note;
     const facts = el('observations');
     facts.replaceChildren();
-    field(facts,'Q0 · '+labels.q[0],obs.queue_0);
-    field(facts,'Q1 · '+labels.q[1],obs.queue_1);
+    field(facts,'Queue 0 · '+labels.q[0],obs.queue_0);
+    field(facts,'Queue 1 · '+labels.q[1],obs.queue_1);
     field(facts,'Phase قبل القرار','P'+obs.phase);
     field(facts,'Green time',obs.green_seconds+' s');
     field(facts,'Can switch',obs.can_switch ? 'Yes' : 'No');

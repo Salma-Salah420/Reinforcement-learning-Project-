@@ -266,12 +266,25 @@ def validate(learner, checkpoint, val_rows):
     return mean_wait, completion, results
 
 
+def balanced_schedule(rows, episodes, seed):
+    """Each full block visits every training file once, independent of exploration."""
+    if not rows:
+        raise ValueError("Empty training set")
+    rng = random.Random(seed)
+    plan = []
+    while len(plan) < episodes:
+        plan.extend(rng.sample(rows, len(rows)))
+    return plan[:episodes]
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--algo", choices=["sarsa", "dqn"], required=True)
     p.add_argument("--episodes", type=int, default=80)
     p.add_argument("--val-every", type=int, default=10)
     p.add_argument("--levels", nargs="+", default=list(LEVELS), choices=LEVELS)
+    p.add_argument("--schedule-seed", type=int, default=None,
+                   help="Freeze a separate, balanced training order shared across algorithms")
     p.add_argument("--seed", type=int, default=0, help="training seed (exploration, file order, init)")
     p.add_argument("--run-name", default="main", help="new directory name under models/<algo>")
     p.add_argument("--gamma", type=float, default=0.99)
@@ -306,7 +319,11 @@ def main(argv=None):
     val_rows = [r for r in load_manifest("val") if r["scenario"] in args.levels]
     learner = SARSALearner(args, rng) if args.algo == "sarsa" else DQNLearner(args, rng)
 
+    plan = (balanced_schedule(train_rows, args.episodes, args.schedule_seed)
+            if args.schedule_seed is not None else None)
     base_meta = {
+        "schedule_seed": args.schedule_seed,
+        "episode_plan": [r["file"] for r in plan] if plan else None,
         "algorithm": args.algo,
         "agents": list(AGENTS),
         "parameter_sharing": False,
@@ -339,7 +356,7 @@ def main(argv=None):
     started = time.time()
     try:
         for ep in range(1, args.episodes + 1):
-            row = rng.choice(train_rows)
+            row = plan[ep - 1] if plan else rng.choice(train_rows)
             eps = epsilon_at(ep - 1, args.episodes, args.eps_start, args.eps_end, args.eps_decay)
             t0 = time.time()
             env.start(row["file"], row["sumo_seed"])

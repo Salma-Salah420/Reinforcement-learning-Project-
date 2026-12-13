@@ -7,7 +7,7 @@
 <script type="importmap">{"imports":{"three":"/world/vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<canvas id="world" aria-label="ميدان الجلاء ثلاثي الأبعاد"></canvas>
+<canvas id="world" aria-label="حركة المرور"></canvas>
 <header class="bar">
   <div class="brand"><strong>حكاوي الميدان</strong><span>ميدان الجلاء · الدقي</span></div>
   <div class="live"><i></i><span id="live">جارٍ الاتصال</span></div>
@@ -25,6 +25,7 @@
   <label for="speed">السرعة <output id="speedValue" for="speed" dir="ltr">1×</output></label>
   <input id="speed" type="range" min="1" max="200" value="1" dir="ltr">
   <label>كثافة المرور <select id="liveScenario" dir="ltr"><option value="light">Light</option><option value="medium" selected>Medium</option><option value="heavy">Heavy</option></select></label>
+  <label>التجربة <select id="liveExperiment" dir="ltr"><option value="1">Experiment 1</option><option value="2">Experiment 2</option></select></label>
   <label class="check"><input id="buildings" type="checkbox" checked> المباني</label>
   <button id="play">إيقاف مؤقت</button>
   <a href="/">لوحة حكاوي الميدان</a>

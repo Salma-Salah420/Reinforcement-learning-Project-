@@ -4,6 +4,7 @@ from collections import deque
 import hashlib
 import math
 import json
+import tempfile
 import threading
 import time
 import traceback
@@ -12,6 +13,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from src.rl.relief import RingRelief
+from src.rl.episode import trip_metrics
+from src.rl.splits import load_manifest, sha256
 from src.live.insights import decisions, reports
 from src.live.world_geometry import surfaces
 from src.agents.controllers import make_policy
@@ -23,10 +27,20 @@ from shapely.ops import unary_union
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SCENARIO = ROOT / "scenarios/galaa/03-Multi-Agent-RL"
-ROUTES = {
-    level: ROOT / "data/splits/test/offset_900" / f"{level}.rou.xml"
-    for level in ("light", "medium", "heavy")
-}
+EXPERIMENTS = {1: 900, 2: 910}
+DEMANDS = ("light", "medium", "heavy")
+
+
+def schedule_for(level, experiment):
+    offset = EXPERIMENTS[experiment]
+    row, = (r for r in load_manifest("test")
+            if r["scenario"] == level and r["seed_offset"] == offset)
+    route_file = ROOT / row["file"]
+    if sha256(route_file) != row["sha256"]:
+        raise ValueError(f"Route checksum mismatch for {level}, experiment {experiment}")
+    return route_file, row["sumo_seed"]
+
+
 MAX_SPEED = 200
 STEP_SECONDS = .1
 SNAPSHOT_SECONDS = .05
@@ -195,6 +209,9 @@ class Simulation:
         self.paused=False
         self.speed=1
         self.scenario="medium"
+        self.experiment=1
+        self.results={}
+        self.controller="dqn"
         self.run_id=0
         self.state={"loading":True}
         self.last_view=time.monotonic()
@@ -202,14 +219,15 @@ class Simulation:
 
     def run(self):
         try:
-            policy=make_policy(str(ROOT/"models/dqn/main/best"))
+            models = {a:make_policy(str(ROOT/f"models/{a}/main/best")) for a in ("dqn", "sarsa")}
             while not self.stop.is_set():
                 with self.lock:
                     self.run_id += 1
-                    scenario, run_id = self.scenario, self.run_id
+                    scenario, run_id, control = self.scenario, self.run_id, self.controller
+                    experiment = self.experiment
                     self.state = {"loading": True}
                 try:
-                    self.episode(policy, scenario, run_id)
+                    self.episode(models[control.split("_")[0]], scenario, run_id, control, experiment)
                 except ScenarioChanged:
                     continue
         except InterruptedError: pass
@@ -217,12 +235,22 @@ class Simulation:
             traceback.print_exc()
             with self.lock: self.state={"error":str(exc)}
 
-    def episode(self, policy, scenario, run_id):
-        route_file = ROUTES[scenario]
+    def episode(self, policy, scenario, run_id, control, experiment):
+        route_file, seed = schedule_for(scenario, experiment)
+        with tempfile.TemporaryDirectory(prefix="galaa-live-") as folder:
+            self.drive(policy, scenario, run_id, control, experiment, route_file, seed, Path(folder)/"trips.xml")
+
+    def drive(self, policy, scenario, run_id, control, experiment, route_file, seed, tripfile):
         env=GalaaEnv(gui=False)
         try:
-            obs=env.reset(seed=13,sumo_args=["--route-files",str(route_file)])
-            scheduled=len(ET.parse(route_file).findall("vehicle"))
+            obs=env.reset(seed=seed,sumo_args=["--route-files",str(route_file),
+                "--tripinfo-output",str(tripfile),"--tripinfo-output.write-unfinished","true"])
+            from bisect import bisect_right
+            schedule = sorted(float(v.get("depart")) for v in ET.parse(route_file).findall("vehicle"))
+            scheduled = len(schedule)
+            rule = RingRelief() if control.endswith("_relief") else None
+            progress_time = 0
+            departed = 0
             arrived=0
             step = 0
             last_decisions = {}
@@ -233,11 +261,14 @@ class Simulation:
                     if self.run_id != run_id:
                         raise ScenarioChanged()
                 before = env.time
-                actions, masks = policy.act(observations)
+                requested, masks = policy.act(observations)
+                actions, intervention = rule.apply(observations, requested, masks) if rule else (requested, None)
                 next_obs, rewards, _, _, info = env.step(actions)
                 step += 1
-                last_decisions = decisions(policy, observations, masks, actions, info, rewards, before, step)
+                last_decisions = decisions(policy, observations, masks, requested, info, rewards, before, step)
                 for agent, record in last_decisions.items():
+                    record["ring_override"] = requested[agent] != actions[agent]
+                    record["ring"] = intervention
                     history[agent].append([env.time, record["reward"]])
                     record["reward_history"] = list(history[agent])
                 return next_obs, info
@@ -245,6 +276,9 @@ class Simulation:
             while env.time<150:
                 obs,info=decision_step(obs)
                 arrived+=len(info["arrived_vehicles"])
+                departed+=len(info["departed_vehicles"])
+                if info["arrived_vehicles"]:
+                    progress_time=env.time
             conn=env.conn
             trips={}
             def track(vehicle):
@@ -264,6 +298,10 @@ class Simulation:
                 lights = conn.trafficlight.getRedYellowGreenState("Galaa")
                 state = dict(time=round(conn.simulation.getTime(), 1), active=len(cars), arrived=arrived,
                              cars=cars, scheduled=scheduled, decisions=last_decisions, lightString=lights,
+                             controller=control, overrides=rule.count if rule else 0,
+                             outside=max(0, bisect_right(schedule, conn.simulation.getTime())-departed),
+                             pending=scheduled-departed, unfinished=departed-arrived,
+                             sinceArrival=round(conn.simulation.getTime()-progress_time),
                              finished=env.done, truncated=env.done and arrived < scheduled)
                 with self.lock:
                     if self.run_id != run_id:
@@ -274,7 +312,7 @@ class Simulation:
             next_snapshot = time.monotonic() + SNAPSHOT_SECONDS
 
             def tick():
-                nonlocal arrived, next_snapshot
+                nonlocal arrived, next_snapshot, progress_time, departed
                 while not self.stop.is_set():
                     with self.lock:
                         if self.run_id != run_id:
@@ -288,10 +326,14 @@ class Simulation:
                     raise InterruptedError()
                 start = time.monotonic()
                 advance()
-                for vehicle in conn.simulation.getDepartedIDList():
+                newly_departed = conn.simulation.getDepartedIDList()
+                departed += len(newly_departed)
+                for vehicle in newly_departed:
                     track(vehicle)
                 done = conn.simulation.getArrivedIDList()
                 arrived += len(done)
+                if done:
+                    progress_time=conn.simulation.getTime()
                 for vehicle in done:
                     trips.pop(vehicle, None)
                 if start >= next_snapshot or speed == 1:
@@ -305,6 +347,16 @@ class Simulation:
                 obs,_=decision_step(obs)
             # The last car can arrive between two browser snapshots at high speed.
             publish()
+            env.close()
+            measured = trip_metrics(route_file, tripfile, cutoff=env.time)
+            with self.lock:
+                if self.run_id != run_id:
+                    raise ScenarioChanged()
+                self.results[scenario,control,experiment] = {
+                    "arrived": measured["arrived"], "scheduled": measured["scheduled"],
+                    "wait": round(measured["mean_waiting_time_s"], 2),
+                    "end": env.time, "runId": run_id
+                }
             until = time.monotonic() + 6
             while not self.stop.wait(.1):
                 with self.lock:
@@ -313,7 +365,14 @@ class Simulation:
         finally:env.close()
 
 
+class DashboardServer(ThreadingHTTPServer):
+    # The 3D scene imports multiple ES modules and textures at once.
+    request_queue_size = 64
+
+
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    timeout = 30
     def log_message(self,*_): pass
 
     def do_GET(self):
@@ -355,7 +414,9 @@ class Handler(BaseHTTPRequestHandler):
             sim=self.server.sim
             with sim.lock:
                 sim.last_view=time.monotonic()
-                state=dict(sim.state, paused=sim.paused, speed=sim.speed, scenario=sim.scenario, runId=sim.run_id)
+                state=dict(sim.state, paused=sim.paused, speed=sim.speed, scenario=sim.scenario, controller=sim.controller,
+                           runId=sim.run_id, experiment=sim.experiment,
+                           results={idx:sim.results.get((sim.scenario,sim.controller,idx)) for idx in EXPERIMENTS})
             data=json.dumps(state,separators=(",",":")).encode()
             kind="application/json"
         else:
@@ -383,13 +444,34 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_error(400, "Speed must be an integer from 1 to 200")
                     return
                 sim.speed = int(value)
+            elif path.startswith("/controller/"):
+                requested = path.removeprefix("/controller/")
+                allowed = {"dqn", "sarsa", "dqn_relief", "sarsa_relief"} if sim.scenario=="heavy" else {"dqn","sarsa"}
+                if requested not in allowed:
+                    self.send_error(400, "Unsupported controller for this demand")
+                    return
+                if sim.controller != requested:
+                    sim.controller = requested
+                    sim.run_id += 1
+                    sim.state = {"loading": True}
+            elif path.startswith("/experiment/"):
+                selected = path.removeprefix("/experiment/")
+                if selected not in {"1","2"}:
+                    self.send_error(400, "Select Experiment 1 or Experiment 2")
+                    return
+                if sim.experiment != int(selected):
+                    sim.experiment = int(selected)
+                    sim.run_id += 1
+                    sim.state = {"loading": True}
             elif path.startswith("/scenario/"):
                 scenario = path.removeprefix("/scenario/")
-                if scenario not in ROUTES:
+                if scenario not in DEMANDS:
                     self.send_error(400, "Scenario must be light, medium or heavy")
                     return
                 if scenario != sim.scenario:
                     sim.scenario = scenario
+                    if sim.controller.endswith("_relief") and scenario != "heavy":
+                        sim.controller = sim.controller.split("_")[0]
                     sim.run_id += 1
                     sim.state = {"loading": True}
             else:self.send_error(404);return
@@ -428,7 +510,7 @@ def main():
                         help="Require the original three local art files from Ali's 3D preview.")
     args = parser.parse_args()
     packs = model_packs(parser, args.ali_assets)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    server = DashboardServer(("127.0.0.1", args.port), Handler)
     server.geometry = json.dumps(map_data(), separators=(",", ":")).encode()
     world_data = surfaces(SCENARIO / "Circle.net.xml")
     world_data["modelPacks"] = packs

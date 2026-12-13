@@ -17,6 +17,7 @@ Metric definitions (agreed denominators, see docs/task4-rl-training.md):
   ``truncated`` = True with ``remaining`` vehicles.
 """
 import json
+from src.rl.diagnostics import measurement_args, measurements
 import tempfile
 import time as wallclock
 import xml.etree.ElementTree as ET
@@ -53,6 +54,8 @@ def trip_metrics(route_file, tripinfo_file, cutoff):
         "departed": len(infos),
         "arrived": a,
         "remaining": n - a,
+        "never_inserted": n - len(infos),
+        "inserted_unfinished": len(infos) - a,
         "completion_rate": a / n,
         "mean_waiting_time_s": total_wait / n,
         "mean_waiting_time_arrived_s": (arrived_wait / a) if a else None,
@@ -72,7 +75,7 @@ def check_horizon(horizon):
 
 def run_episode(policy, route_file, sumo_seed, run_id="run", scenario="", split="",
                 decision_log=None, gui=False, horizon=HORIZON, print_agents=None, print_from=0,
-                evaluation_id=None):
+                evaluation_id=None, network=None):
     """Evaluate a frozen ``MultiAgentPolicy``. Returns a metrics dict.
 
     ``decision_log``: an open text file; one JSON line per agent decision.
@@ -87,6 +90,9 @@ def run_episode(policy, route_file, sumo_seed, run_id="run", scenario="", split=
         args = ["--route-files", str(route_file.resolve()),
                 "--tripinfo-output", str(tripinfo),
                 "--tripinfo-output.write-unfinished", "true"]
+        args += measurement_args(Path(tmp))
+        if network is not None:
+            args += ["--net-file", str(Path(network).resolve())]
         try:
             obs = env.reset(seed=sumo_seed, sumo_args=args)
             total_reward, step, info = 0.0, 0, {"time": 0}
@@ -139,6 +145,7 @@ def run_episode(policy, route_file, sumo_seed, run_id="run", scenario="", split=
         finally:
             env.close()
         metrics = trip_metrics(route_file, tripinfo, cutoff=float(info["time"]))
+        metrics.update(measurements(Path(tmp), route_file, tripinfo, float(info["time"])))
     metrics.update({
         "episode_return": total_reward,
         "decisions": step,
