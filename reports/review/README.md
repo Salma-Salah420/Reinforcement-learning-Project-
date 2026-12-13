@@ -38,7 +38,7 @@ In the original replay, fixed timing recorded a collision and a teleport at dema
 
 ## Explanations
 
-The original trees and metrics are archived under models/xai and reports/task5. Eight revised trees are in [xai](xai/). Each predicts the policy proposal only for free decisions. Training uses train decisions. Selection uses validation macro F1 across hold and switch, followed by fidelity and simpler trees. Original test weaknesses motivated the revision. Their revised scores are retrospective. The three extra stress files provide an additional check. The trees do not control SUMO.
+Eight revised trees in [xai](xai/) are the official explanations. The first version and its metrics stay under models/xai and reports/task5 for comparison. Each predicts the policy proposal only for free decisions. Training uses train decisions. Selection uses validation macro F1 across hold and switch, followed by fidelity and simpler trees. Original test weaknesses motivated the revision. Their revised scores are retrospective. The three extra stress files provide an additional check. The trees do not control SUMO.
 
 Compare [original schedules](xai/original_switch.csv) with [stress schedules](xai/fresh_switch.csv). Filter agent, scenario and seed to all for the aggregate. Each file also includes subtotals. Switch means requesting a different phase from the current one. A permanent hold classifier scores 92.48% on original DQN free choices and catches zero switches. Revised DQN catches 901/909 with 1,085 false positives. SARSA Mesaha originally caught zero of 29 switches and now catches 18 with two false positives.
 

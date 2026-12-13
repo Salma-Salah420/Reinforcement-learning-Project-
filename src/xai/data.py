@@ -1,4 +1,4 @@
-"""Collect independent non-test episodes with frozen Task 4 controllers."""
+"""Collect independent non-test episodes with frozen controllers."""
 import csv
 import gzip
 import hashlib
@@ -11,7 +11,8 @@ from tempfile import NamedTemporaryFile
 from src.rl.splits import ROOT, load_manifest, sha256
 
 OUT = ROOT / "reports/task5"
-MODELS = ROOT / "models/xai"
+MODELS = ROOT / "models/xai"             # first version, kept for the v1/v2 comparison
+REVIEWED = ROOT / "reports/review/xai"   # official trees used for explanations
 POLICIES = ("dqn", "sarsa")
 FEATURES = ("queue_0", "queue_1", "phase", "green_seconds", "can_switch")
 PUBLISHED_RUNS = ROOT / "reports/task4/runs.csv"

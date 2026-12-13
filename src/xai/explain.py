@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from src.agents.features import legal_mask, policy_mask
-from .data import FEATURES, MODELS, OUT, POLICIES, PUBLISHED_RUNS, route_rows, run_records, select_run
+from .data import FEATURES, OUT, POLICIES, PUBLISHED_RUNS, REVIEWED, route_rows, run_records, select_run
 
 
 def explain(record, tree=None):
@@ -11,7 +11,7 @@ def explain(record, tree=None):
     if policy not in POLICIES or record["checkpoint"] != f"models/{policy}/main/best":
         raise ValueError("Unsupported policy or checkpoint")
     if tree is None:
-        tree = json.loads((MODELS / f"{policy}_{agent}.json").read_text())
+        tree = json.loads((REVIEWED / f"{policy}_{agent}.json").read_text())
     if (tree["checkpoint"], tree["agent"], tuple(tree["features"])) != (record["checkpoint"], agent, FEATURES):
         raise ValueError("Tree and record do not match")
     obs = record["observation"]
@@ -70,10 +70,10 @@ def demo():
         for ranking_row in item["importance"]:
             lines.append(f"  {ranking_row['group']}: changed fraction {ranking_row['change_fraction']}"
                          f" across {ranking_row['eligible']} eligible decisions")
-    with (OUT / "fidelity.csv").open(encoding="utf-8", newline="") as stream:
+    with (REVIEWED / "original_switch.csv").open(encoding="utf-8", newline="") as stream:
         bridge_fidelity = next(
             float(row["fidelity"]) for row in csv.DictReader(stream)
-            if (row["policy"], row["agent"], row["subset"]) == ("dqn", "bridge", "two_choices")
+            if (row["policy"], row["tree"], row["agent"], row["scenario"]) == ("dqn", "reviewed", "bridge", "all")
         )
     lines.extend([
         "",

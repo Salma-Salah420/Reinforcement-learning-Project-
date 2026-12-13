@@ -4,16 +4,14 @@ import json
 from functools import lru_cache
 
 from src.agents.features import legal_mask
-from src.xai.data import ROOT, OUT, model_digest
-
-MODELS = ROOT / "reports/review/xai"
+from src.xai.data import ROOT, OUT, REVIEWED, model_digest
 from src.xai.explain import explain
 from src.env.traffic_env import JUNCTIONS
 
 
 @lru_cache(maxsize=8)
 def tree(policy, agent):
-    saved = json.loads((MODELS / f"{policy}_{agent}.json").read_text(encoding="utf-8"))
+    saved = json.loads((REVIEWED / f"{policy}_{agent}.json").read_text(encoding="utf-8"))
     if saved["model_sha256"] != model_digest(ROOT / saved["checkpoint"]):
         raise ValueError("Checkpoint changed. Regenerate the explanation tree before replay.")
     return saved
@@ -51,7 +49,7 @@ def reports():
             result[name] = list(csv.DictReader(stream))
     result["examples"] = json.loads((OUT / "gui_example.json").read_text(encoding="utf-8"))
     result["examples"] = [explain(r, tree(r["policy"], r["agent"])) for r in result["examples"]]
-    with (MODELS/"original_switch.csv").open(newline="",encoding="utf-8") as stream:
+    with (REVIEWED/"original_switch.csv").open(newline="",encoding="utf-8") as stream:
         result["switches"] = [r for r in csv.DictReader(stream)
                               if r["tree"]=="reviewed" and r["scenario"]=="all"]
     result["trees"] = {

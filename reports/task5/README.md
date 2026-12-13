@@ -1,8 +1,8 @@
-# Task 5 | Traffic policy evaluation and explanation
+# Traffic policy evaluation and explanation
 
 ## Evaluation
 
-[Per-run measurements](../runs.csv) and the [summary](evaluation.csv) cover four controllers and six held-out routes. Each controller faced the same demand, SUMO seed and 3,600-second horizon. The runner verifies the route hash against the split manifest. Task 4's waiting metric includes insertion delays and waiting accumulated by unfinished vehicles. Completion divides arrivals by scheduled vehicles. Each demand level has only two test files.
+[Per-run measurements](../task4/runs.csv) and the [summary](evaluation.csv) cover four controllers and six held-out routes. Each controller faced the same demand, SUMO seed and 3,600-second horizon. The runner verifies the route hash against the split manifest. Task 4's waiting metric includes insertion delays and waiting accumulated by unfinished vehicles. Completion divides arrivals by scheduled vehicles. Each demand level has only two test files.
 
 ![Wait and completion by demand](evaluation.png)
 
@@ -40,7 +40,13 @@ python -m src.xai.validate
 python -m unittest discover -s tests
 ```
 
-## Decision tree fidelity
+## Decision trees: the official version
+
+Explanations in the dashboard, in `python -m src.xai.explain` and in the discussion notebook use the revised trees in [reports/review/xai](../review/xai/). On two-choice test decisions they match DQN on 90.95% and find 901 of 909 phase changes. For SARSA they match 99.51% and find 733 of 779. [Scores for both versions](../review/xai/original_switch.csv).
+
+The section below describes the first version. It is kept because the final report compares the two: the first version looked accurate yet missed phase changes, which is why the trees were revised. The revision was designed after seeing those test errors, so the [three extra stress schedules](../review/xai/fresh_switch.csv) are the independent check.
+
+## First version of the trees
 
 Each of four agents has a separate [saved tree](../../models/xai/) for each frozen policy. The 24 training episodes contain 58,532 decisions. Six validation episodes contain 12,384 decisions. Validation accuracy selected the depth from 2 through 5, with the shallower tree winning ties. The final test covers 12 held-out episodes and 30,908 decisions. [Split files, route hashes, seeds and counts](split_counts.csv).
 
@@ -53,12 +59,12 @@ Each of four agents has a separate [saved tree](../../models/xai/) for each froz
 
 The Bridge DQN tree matched 70.6% of two-choice decisions, compared with 99.7% at Mesaha. A timing guard allows only one phase, which guarantees agreement after applying the mask. The two-choice column measures how well the trees imitate an actual choice. Counts are pooled across agents. [Per-agent counts and scores](fidelity.csv).
 
-## Demo and GUI handoff
+## Demo
 
-[GUI JSON for Amr](gui_example.json) and the [demo transcript](demo_output.txt) show Bridge and Tahrir at 150 seconds for both policies. At Tahrir the DQN started in phase 0 with queues of 0 and 1 vehicles. Both phases were available. The tree predicted phase 1 and the controller requested and executed phase 1. At Bridge the minimum-green constraint allowed only one phase. Each JSON record includes its run, agent, time, masks, traversed rule, raw and masked predictions and aggregate importance ranking.
+[Dashboard examples](gui_example.json) and the [demo transcript](demo_output.txt) show Bridge and Tahrir at 150 seconds for both policies. At Tahrir the DQN started in phase 0 with queues of 0 and 1 vehicles. Both phases were available. The tree predicted phase 1 and the controller requested and executed phase 1. At Bridge the minimum-green constraint allowed only one phase. Each JSON record includes its run, agent, time, masks, traversed rule, raw and masked predictions and aggregate importance ranking.
 
-The [rule examples](rules.json) include disagreements. At Bridge on step 504 of the first light DQN test run the tree predicted phase 0 and DQN requested phase 1. A displayed rule describes the surrogate's prediction and fidelity quantifies how closely it tracks the controller.
+The [rule examples](rules.json) come from the first version and include disagreements. At Bridge on step 504 of the first light DQN test run the tree predicted phase 0 and DQN requested phase 1. A displayed rule describes the surrogate's prediction and fidelity quantifies how closely it tracks the controller.
 
 ## Verification
 
-[Per-check counts](quality_checks.csv) cover all three splits. [Missing fields](quality_missing_fields.csv) and [failure details](quality_failures.csv) identify each affected log, line and reason. The validator checks policy eligibility and SUMO execution separately, continues after a malformed record and returns a failure after writing the reports. See the [review and verification report](review.md) for the regression cases, results and GUI handoff assessment.
+[Per-check counts](quality_checks.csv) cover all three splits. [Missing fields](quality_missing_fields.csv) and [failure details](quality_failures.csv) identify each affected log, line and reason. The validator checks policy eligibility and SUMO execution separately, continues after a malformed record and returns a failure after writing the reports.

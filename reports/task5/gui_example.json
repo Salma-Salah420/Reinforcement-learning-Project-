@@ -28,7 +28,7 @@
       "phase > 0.5",
       "queue_0 <= 1.5",
       "queue_0 <= 0.5",
-      "queue_1 <= 2.5"
+      "queue_1 <= 1.5"
     ],
     "tree_phase": 1,
     "tree_agrees": true,
@@ -102,10 +102,9 @@
     "executed_action": 1,
     "rejection": null,
     "tree_rule": [
-      "phase <= 0.5",
-      "can_switch > 0.5",
-      "queue_1 > 0.5",
-      "queue_0 <= 0.5"
+      "queue_0 <= 0.5",
+      "green_seconds <= 16.5",
+      "queue_1 > 0.5"
     ],
     "tree_phase": 1,
     "tree_agrees": true,
@@ -179,11 +178,10 @@
     "executed_action": 1,
     "rejection": null,
     "tree_rule": [
-      "phase > 0.5",
-      "green_seconds <= 118.5",
-      "queue_1 <= 0.5",
       "queue_0 <= 0.5",
-      "green_seconds <= 61.5"
+      "green_seconds <= 61.5",
+      "queue_1 <= 0.5",
+      "phase > 0.5"
     ],
     "tree_phase": 1,
     "tree_agrees": true,
@@ -258,10 +256,10 @@
     "rejection": null,
     "tree_rule": [
       "phase > 0.5",
-      "green_seconds <= 118.5",
       "queue_0 > 0.5",
       "queue_0 > 5.5",
-      "queue_1 <= 0.5"
+      "queue_1 <= 0.5",
+      "green_seconds > 31.5"
     ],
     "tree_phase": 1,
     "tree_agrees": true,
